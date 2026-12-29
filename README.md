@@ -24,13 +24,14 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 
 ## Building it
 
-You'll need JDK 17, the Android SDK (API 36) and Gradle 8.14.3. The Gradle wrapper script isn't in the repo yet, so use your own Gradle install:
+You'll need JDK 17 and the Android SDK (API 36).
 
 ```
-gradle :app:assembleDebug
+./gradlew :app:testDebugUnitTest   # run the tests
+./gradlew :app:assembleDebug       # build the app
 ```
 
-GitHub Actions builds every pull request and attaches the APK to the run.
+GitHub Actions runs the tests on every pull request that touches the app, builds it and attaches the APK to the run. The plan is in [the roadmap](docs/ROADMAP.md), and notes for coding agents are in [AGENTS.md](AGENTS.md).
 
 The app is written in Kotlin with Jetpack Compose. Transactions are stored with Room, and budget settings with DataStore. It runs on Android 10 and up.
 
