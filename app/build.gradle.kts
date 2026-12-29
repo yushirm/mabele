@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dagger.hilt.android.plugin")
+    id("androidx.room")
     id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.compose") version "2.2.0"
 }
@@ -15,11 +16,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-        testInstrumentationRunner = "com.danilkinkin.buckwheat.CustomTestRunner"
     }
 
     ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
         arg("dagger.hilt.disableModulesHaveInstallInCheck", "true")
     }
 
@@ -66,6 +65,10 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     bundle {
         language {
             enableSplit = false
@@ -79,6 +82,18 @@ android {
         resources.excludes += "/META-INF/LGPL2.1"
     }
     namespace = "com.danilkinkin.buckwheat"
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+// List every test in the log, so CI shows what actually ran.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
 
 dependencies {
@@ -124,15 +139,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest:1.8.3")
 
     // Testing
-    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
-    androidTestImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test:core:1.6.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
-    androidTestImplementation("androidx.test:rules:1.6.1")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.compose.ui:ui-test:1.8.3")
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.8.3")
-    androidTestImplementation("com.google.dagger:hilt-android-testing:2.57")
-    kspAndroidTest("com.google.dagger:hilt-android-compiler:2.57")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
