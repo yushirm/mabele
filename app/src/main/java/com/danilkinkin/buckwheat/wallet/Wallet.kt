@@ -283,6 +283,8 @@ fun Wallet(
                         }
 
                         val exportCSVLaunch = rememberExportCSV(
+                            appViewModel = appViewModel,
+                            spendsViewModel = spendsViewModel,
                             activityResultRegistryOwner = activityResultRegistryOwner
                         )
 

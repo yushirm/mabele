@@ -5,8 +5,10 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -79,6 +81,8 @@ class EditBudgetTest {
         it.startPeriodDate.await()
         it.finishPeriodDate.await()
         it.currency.await()
+        it.spends.await()
+        it.topUps.await()
     }
 
     private fun shownAmount() = compose.onNode(hasSetTextAction()).fetchSemanticsNode()
@@ -101,6 +105,7 @@ class EditBudgetTest {
         runBlocking { repository.finishBudget(Date()) }
         val spendsViewModel = loadedViewModel()
         assertNotNull(spendsViewModel.finishPeriodActualDate.await())
+        spendsViewModel.finishPeriodActualDate.observeForever { }
         compose.setContent {
             BuckwheatTheme {
                 Wallet(forceChange = true, appViewModel = appViewModel, spendsViewModel = spendsViewModel)
@@ -151,6 +156,7 @@ class EditBudgetTest {
 
         compose.onNodeWithText("Top-up: 500").assertIsDisplayed()
         // 1500 / 10 days
+        compose.onNodeWithText("150", substring = true).assert(hasText("per day", substring = true))
         compose.onNodeWithText("150", substring = true).assertIsDisplayed()
         printScreenshot("edit", compose.activity)
 
@@ -161,6 +167,8 @@ class EditBudgetTest {
         }
         assertEquals(BigDecimal("500.00"), spendsViewModel.topUps.value!!.single().value)
         compose.mainClock.advanceTimeBy(1000)
+        tap("Cancel editing")
+        compose.onNodeWithText("Includes 500 top-up").assertIsDisplayed()
         printScreenshot("summary", compose.activity)
     }
 
