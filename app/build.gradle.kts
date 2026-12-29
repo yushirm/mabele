@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dagger.hilt.android.plugin")
+    id("androidx.room")
     id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.compose") version "2.2.0"
 }
@@ -18,7 +19,6 @@ android {
     }
 
     ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
         arg("dagger.hilt.disableModulesHaveInstallInCheck", "true")
     }
 
@@ -82,6 +82,18 @@ android {
         resources.excludes += "/META-INF/LGPL2.1"
     }
     namespace = "com.danilkinkin.buckwheat"
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+// List every test in the log, so CI shows what actually ran.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
 
 dependencies {

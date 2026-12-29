@@ -7,9 +7,9 @@ A wrong number on screen is the worst bug this app can have. Losing data is the 
 ## Rules
 
 - **This repo is public.** Never commit real salaries, balances, spends or bank exports. Use made-up round numbers. Never commit signing keys.
-- **PRs go to `yushirm/mabele`, base `master`.** This is a fork, so `gh pr create` can target Buckwheat by default. Always name the repo. Never open anything on `danilkinkin/buckwheat`.
-- Never commit to `master`. One branch and one PR per change, not a draft. Yushir merges.
-- Ask before changing how data is stored, or how the daily amount is worked out, unless the roadmap says it's agreed.
+- **PRs go to `yushirm/mabele`, base `master`.** This is a fork, so tools can target Buckwheat by default. Never open anything on `danilkinkin/buckwheat`. `gh pr create` doesn't work in Claude cloud sessions; use `gh api repos/yushirm/mabele/pulls -f title=... -f head=<branch> -f base=master -f body=...`.
+- Never commit to `master`. One branch and one PR per change, not a draft. Yushir merges, unless he asks you to.
+- Ask before changing how data is stored, or how the daily amount is worked out, unless that item is marked **Agreed** in the roadmap.
 - Keep the copyright and credit to Buckwheat. The licence is GPLv3.
 - Keep the `com.danilkinkin.buckwheat` packages and the `buckwheat-db` file name. Renaming the packages makes upstream merges painful, and renaming the database loses data. Only the app ID is ours: `io.github.yushirm.mabele`.
 
@@ -27,10 +27,10 @@ Needs JDK 17 and the Android SDK (API 36).
 
 ```
 gh api repos/yushirm/mabele/commits/$(git rev-parse HEAD)/check-runs --jq '.check_runs[]|[.id,.status,.conclusion]|@tsv'
-gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -E 'e: |FAILED|expected|Caused by|went wrong' -A3
+gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -E ' e: file|PASSED|FAILED|expected:|Caused by|went wrong' -A3
 ```
 
-Say a change works only once that run is green. Say plainly when nobody has tried it on a phone.
+Say a change works only once that run is green, and check that your new tests are listed as `PASSED`. You can't download the APK or reports from a cloud session, so read the log. Say plainly when nobody has tried it on a phone.
 
 ## Where things are
 
@@ -66,14 +66,14 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 ## Changing the database
 
 1. Raise `version` in `DatabaseModule.kt` and write a migration. Never rely on a destructive one.
-2. Commit the new file Room generates in `app/schemas`. CI can't commit it for you.
+2. Commit the new file Room generates in `app/schemas`. If you can't build locally, push anyway: CI fails and prints the file for you to commit. Never edit an old one.
 3. Add a test that upgrades from the previous version with data in it.
 
 ## Tests
 
 - They live in `app/src/test` and run with Robolectric.
 - Money changes need a test with the sums written out, like the existing ones.
-- Use `assertEquals`, not Kotlin's `assert`. Android ignores `assert`, so a test can pass with the wrong number.
+- Use `assertEquals(expected, actual)`, not Kotlin's `assert`, so a failure shows both amounts.
 
 ## Text and UI
 

@@ -2,9 +2,11 @@
 
 One PR per item, in this order. Amounts here are made up.
 
-## Agreed
+Only items marked **Agreed** are ready to build. For the others, the direction is set but the details need Yushir's yes first.
 
-### 1. Keep history (next)
+## Plan
+
+### 1. Keep history (**Agreed**)
 
 Today, starting a new budget deletes every transaction.
 
