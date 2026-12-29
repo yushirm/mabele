@@ -60,7 +60,7 @@ fun BottomSheetWrapper(
     // After a rotation the sheet comes back already open, but without its args.
     // Restore them before the content is drawn, because the content may need them.
     remember(state) {
-        // switched off for one run
+        appViewModel.sheetStates.value?.get(name)?.let { state.args = it.args }
     }
 
     observeLiveData(appViewModel.sheetStates) { sheets ->
