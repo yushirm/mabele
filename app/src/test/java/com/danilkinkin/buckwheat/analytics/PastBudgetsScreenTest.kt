@@ -100,6 +100,7 @@ class PastBudgetsScreenTest {
         dao.insert(Transaction(TransactionType.SPENT, BigDecimal(225), day(2)))
         dao.closeCurrent(BudgetPeriod(BigDecimal(1000), "ZAR", day(1), day(10), null))
         dao.closeCurrent(BudgetPeriod(BigDecimal(6000), "ZAR", day(11), day(30), day(20)))
+        dao.closeCurrent(BudgetPeriod(BigDecimal(6000), "ZAR", day(21), day(30), day(21)))
 
         compose.setContent {
             BuckwheatTheme { PastBudgets(spendsViewModel, appViewModel) }
@@ -110,6 +111,7 @@ class PastBudgetsScreenTest {
 
         // Ended early, so it shows the day it really ended
         compose.onNodeWithText("11 Mar – 20 Mar 2025").assertIsDisplayed()
+        compose.onNodeWithText("21 Mar 2025").assertIsDisplayed()
         compose.onNodeWithText("Spent R225 of R1", substring = true).assertIsDisplayed()
     }
 }

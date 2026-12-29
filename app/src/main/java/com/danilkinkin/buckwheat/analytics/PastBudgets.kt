@@ -38,6 +38,7 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -191,6 +192,10 @@ fun PastBudgetDetails(
 private fun datesOf(budget: PastBudget): String {
     val startDate = budget.period.startDate
     val finishDate = budget.endDate
+    val finish = prettyDate(finishDate, pattern = "d MMM yyyy", simplifyIfToday = false)
+
+    if (isSameDay(startDate, finishDate)) return finish
+
     val isSameYear = startDate.toLocalDate().year == finishDate.toLocalDate().year
 
     val start = prettyDate(
@@ -198,7 +203,6 @@ private fun datesOf(budget: PastBudget): String {
         pattern = if (isSameYear) "d MMM" else "d MMM yyyy",
         simplifyIfToday = false,
     )
-    val finish = prettyDate(finishDate, pattern = "d MMM yyyy", simplifyIfToday = false)
 
     return "$start – $finish"
 }
