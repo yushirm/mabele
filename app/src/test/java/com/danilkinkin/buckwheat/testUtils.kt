@@ -5,13 +5,13 @@ import androidx.lifecycle.LiveData
 import org.robolectric.Shadows.shadowOf
 
 /** Waits for the first value of a LiveData that Room fills in the background. */
-fun <T : Any> LiveData<T>.await(): T {
-    var result: T? = null
-    observeForever { result = it }
+fun <T> LiveData<T>.await(): T {
+    var result: Result<T>? = null
+    observeForever { result = Result.success(it) }
 
     repeat(500) {
         shadowOf(Looper.getMainLooper()).idle()
-        result?.let { value -> return value }
+        result?.let { return it.getOrThrow() }
         Thread.sleep(10)
     }
 
