@@ -5,10 +5,9 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +16,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.analytics.printScreenshot
@@ -32,7 +32,12 @@ import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Before
@@ -64,6 +69,7 @@ class EditBudgetTest {
             .transactionDao(),
         GetCurrentDateUseCase(),
     )
+    private val viewModels = mutableListOf<SpendsViewModel>()
     private val appViewModel = AppViewModel(SavedStateHandle(), SettingsRepository(context))
 
     // 1000 for 10 days, 100 of it spent
@@ -74,7 +80,19 @@ class EditBudgetTest {
         repository.addSpent(Transaction(TransactionType.SPENT, BigDecimal(100), Date()))
     }
 
+    // A save still waiting for the main thread would block the next test's setup for good
+    @After
+    fun finishSaving() {
+        viewModels.forEach { it.viewModelScope.cancel() }
+        val flushed = CoroutineScope(Dispatchers.IO).launch { context.budgetDataStore.edit { } }
+        compose.waitUntil(5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            flushed.isCompleted
+        }
+    }
+
     private fun loadedViewModel() = SpendsViewModel(SavedStateHandle(), repository).also {
+        viewModels += it
         it.budget.await()
         it.spent.await()
         it.spentFromDailyBudget.await()
@@ -126,14 +144,6 @@ class EditBudgetTest {
     }
 
     private fun openWallet(spendsViewModel: SpendsViewModel) {
-        val main = Thread.currentThread() // TEMP
-        kotlin.concurrent.thread(isDaemon = true) { // TEMP
-            Thread.sleep(25000)
-            repeat(3) { n ->
-                println("STACK $n\n" + main.stackTrace.take(70).joinToString("\n") { "STK $it" })
-                Thread.sleep(2000)
-            }
-        }
         // The summary animates forever, so the clock never goes idle by itself
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -164,8 +174,8 @@ class EditBudgetTest {
 
         compose.onNodeWithText("Top-up: 500").assertIsDisplayed()
         // 1500 / 10 days
-        compose.onNodeWithText("150", substring = true).assert(hasText("per day", substring = true))
-        compose.onNodeWithText("150", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("per day", substring = true)
+            .assertTextContains("150", substring = true)
         printScreenshot("edit", compose.activity)
 
         compose.onNodeWithText("Change budget").performClick()
