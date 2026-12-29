@@ -16,7 +16,6 @@ import com.danilkinkin.buckwheat.util.toLocalDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -38,14 +37,12 @@ class TopUpsTest {
     fun setUp() {
         runBlocking { context.budgetDataStore.edit { it.clear() } }
 
+        // Never closed: closing it while a LiveData is still reading fails the next test
         database = Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
             .allowMainThreadQueries()
             .build()
         repository = SpendsRepository(context, database.transactionDao(), clock)
     }
-
-    @After
-    fun tearDown() = database.close()
 
     private fun money(value: Int): BigDecimal = value.toBigDecimal().setScale(2)
 
