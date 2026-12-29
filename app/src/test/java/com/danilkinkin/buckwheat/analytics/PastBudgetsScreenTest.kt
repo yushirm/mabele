@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
@@ -32,22 +33,23 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h1600dp-xhdpi")
-class PastBudgetDetailsTest {
+class PastBudgetsScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun day(day: Int) = LocalDate.of(2025, 3, day).toDate()
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val dao = Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
+        .allowMainThreadQueries()
+        .build()
+        .transactionDao()
+    private val appViewModel = AppViewModel(SavedStateHandle(), SettingsRepository(context))
+    private val spendsViewModel by lazy {
+        SpendsViewModel(SavedStateHandle(), SpendsRepository(context, dao, GetCurrentDateUseCase()))
+    }
+
     private fun show(vararg spends: Pair<Int, Int>) {
-        val context: Context = ApplicationProvider.getApplicationContext()
-        val database = Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
-            .allowMainThreadQueries()
-            .build()
-        val appViewModel = AppViewModel(SavedStateHandle(), SettingsRepository(context))
-        val spendsViewModel = SpendsViewModel(
-            SavedStateHandle(),
-            SpendsRepository(context, database.transactionDao(), GetCurrentDateUseCase()),
-        )
         val budget = PastBudget(
             period = BudgetPeriod(BigDecimal(1000), "ZAR", day(1), day(10), null),
             transactions = (1..10).map {
@@ -71,8 +73,10 @@ class PastBudgetDetailsTest {
     fun showsABudget() {
         show(1 to 50, 2 to 150, 4 to 25)
 
-        compose.onNodeWithText("01 Mar 2025 – 10 Mar 2025").assertIsDisplayed()
+        compose.onNodeWithText("1 Mar – 10 Mar 2025").assertIsDisplayed()
         compose.onNodeWithText("Starting budget").assertIsDisplayed()
+        // 1 March 2025 is a Saturday, so it's alone in the first week of the calendar
+        compose.onNodeWithText("1").assertExists()
         compose.onNodeWithText("Export to CSV").assertExists()
         printScreenshot("details", compose.activity)
     }
@@ -90,5 +94,24 @@ class PastBudgetDetailsTest {
 
         compose.onNodeWithText("Wow, you haven't spent anything in this period").assertIsDisplayed()
         compose.onNodeWithText("Export to CSV").assertDoesNotExist()
+    }
+
+    @Test
+    fun listsPastBudgets() {
+        dao.insert(Transaction(TransactionType.SPENT, BigDecimal(225), day(2)))
+        dao.closeCurrent(BudgetPeriod(BigDecimal(1000), "ZAR", day(1), day(10), null))
+        dao.closeCurrent(BudgetPeriod(BigDecimal(6000), "ZAR", day(11), day(30), day(20)))
+
+        compose.setContent {
+            BuckwheatTheme { PastBudgets(spendsViewModel, appViewModel) }
+        }
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText("1 Mar – 10 Mar 2025").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // Ended early, so it shows the day it really ended
+        compose.onNodeWithText("11 Mar – 20 Mar 2025").assertIsDisplayed()
+        compose.onNodeWithText("Spent R225 of R1", substring = true).assertIsDisplayed()
+        printScreenshot("list", compose.activity)
     }
 }

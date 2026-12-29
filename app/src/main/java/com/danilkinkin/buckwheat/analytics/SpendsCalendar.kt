@@ -199,7 +199,7 @@ fun SpendsCalendar(
                             beginningWeek.with(TemporalAdjusters.previousOrSame(getWeek(locale)[0]))
 
                         if (
-                            currentDay.plusDays(6).isAfter(calendarUiState.disabledBefore) &&
+                            !currentDay.plusDays(6).isBefore(calendarUiState.disabledBefore) &&
                             currentDay.isBefore(calendarUiState.disabledAfter!!.plusDays(1))
                         ) {
                             Week(

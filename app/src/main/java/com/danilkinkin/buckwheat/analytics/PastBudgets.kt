@@ -40,6 +40,7 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
+import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
 
 const val PAST_BUDGETS_SHEET = "pastBudgets"
@@ -188,12 +189,16 @@ fun PastBudgetDetails(
 
 @Composable
 private fun datesOf(budget: PastBudget): String {
-    val start = prettyDate(budget.period.startDate, showTime = false, shortMonth = true)
-    val finish = prettyDate(
-        budget.period.actualFinishDate ?: budget.period.finishDate,
-        showTime = false,
-        shortMonth = true,
+    val startDate = budget.period.startDate
+    val finishDate = budget.period.actualFinishDate ?: budget.period.finishDate
+    val isSameYear = startDate.toLocalDate().year == finishDate.toLocalDate().year
+
+    val start = prettyDate(
+        startDate,
+        pattern = if (isSameYear) "d MMM" else "d MMM yyyy",
+        simplifyIfToday = false,
     )
+    val finish = prettyDate(finishDate, pattern = "d MMM yyyy", simplifyIfToday = false)
 
     return "$start – $finish"
 }
