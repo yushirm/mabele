@@ -25,9 +25,9 @@ import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -92,6 +92,7 @@ class EditBudgetTest {
     fun newBudgetIsTheAmountOnScreen() {
         runBlocking { repository.finishBudget(Date()) }
         val spendsViewModel = loadedViewModel()
+        assertNotNull(spendsViewModel.finishPeriodActualDate.await())
         compose.setContent {
             BuckwheatTheme {
                 Wallet(forceChange = true, appViewModel = appViewModel, spendsViewModel = spendsViewModel)
@@ -103,9 +104,8 @@ class EditBudgetTest {
         assertEquals("900", shownAmount())
         compose.onNodeWithText("Apply").performScrollTo().performClick()
 
-        compose.waitUntil(5000) {
-            runBlocking { repository.getFinishPeriodActualDate().first() } == null
-        }
-        assertEquals(BigDecimal("900.00"), runBlocking { repository.getBudget().first() })
+        // Read it from LiveData: runBlocking here would block the save itself
+        compose.waitUntil(5000) { spendsViewModel.finishPeriodActualDate.value == null }
+        assertEquals(BigDecimal("900.00"), spendsViewModel.budget.value)
     }
 }
