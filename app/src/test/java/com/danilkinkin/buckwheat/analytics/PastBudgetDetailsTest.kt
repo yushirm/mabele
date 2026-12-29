@@ -1,8 +1,9 @@
 package com.danilkinkin.buckwheat.analytics
 
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
@@ -33,7 +34,7 @@ import java.time.LocalDate
 @Config(qualifiers = "en-rZA-w360dp-h1600dp-xhdpi")
 class PastBudgetDetailsTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun day(day: Int) = LocalDate.of(2025, 3, day).toDate()
 
@@ -73,7 +74,7 @@ class PastBudgetDetailsTest {
         compose.onNodeWithText("01 Mar 2025 – 10 Mar 2025").assertIsDisplayed()
         compose.onNodeWithText("Starting budget").assertIsDisplayed()
         compose.onNodeWithText("Export to CSV").assertExists()
-        compose.printScreenshot("details")
+        printScreenshot("details", compose.activity)
     }
 
     @Test

@@ -1,16 +1,17 @@
 package com.danilkinkin.buckwheat.analytics
 
+import android.app.Activity
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.util.Base64
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.onRoot
 import java.io.ByteArrayOutputStream
 
-fun ComposeContentTestRule.printScreenshot(name: String) {
+fun printScreenshot(name: String, activity: Activity) {
+    val view = activity.window.decorView
+    val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+    view.draw(Canvas(bitmap))
     val out = ByteArrayOutputStream()
-    onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 70, out)
+    bitmap.compress(Bitmap.CompressFormat.JPEG, 75, out)
     Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(4000).forEachIndexed { i, part ->
         println("SHOT:$name:$i:$part")
     }
