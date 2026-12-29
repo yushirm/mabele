@@ -144,6 +144,7 @@ fun Wallet(
             }
             Column(
                 modifier = Modifier
+                    // Before the scroll, so everything can be scrolled clear of the keyboard
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = navigationBarHeight)
             ) {
@@ -180,6 +181,8 @@ fun Wallet(
                 ) { targetIsEdit ->
                     if (targetIsEdit) {
                         BudgetConstructor(
+                            appViewModel = appViewModel,
+                            spendsViewModel = spendsViewModel,
                             forceChange = forceChange,
                             onChange = { newBudget, finishDate ->
                                 budgetCache = newBudget
