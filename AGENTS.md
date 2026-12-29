@@ -8,7 +8,7 @@ A wrong number on screen is the worst bug this app can have. Losing data is the 
 
 - **This repo is public.** Never commit real salaries, balances, spends or bank exports. Use made-up round numbers. Never commit signing keys.
 - **PRs go to `yushirm/mabele`, base `master`.** This is a fork, so tools can target Buckwheat by default. Never open anything on `danilkinkin/buckwheat`. `gh pr create` doesn't work in Claude cloud sessions; use `gh api repos/yushirm/mabele/pulls -f title=... -f head=<branch> -f base=master -f body=...`.
-- Never commit to `master`. One branch and one PR per change, not a draft. Yushir merges, unless he asks you to.
+- Never commit to `master`. It only takes changes through a PR with a green `apk` check, so don't rename or skip that job. One branch and one PR per change, not a draft. Yushir merges, unless he asks you to.
 - Ask before changing how data is stored, or how the daily amount is worked out, unless that item is marked **Agreed** in the roadmap.
 - Keep the copyright and credit to Buckwheat. The licence is GPLv3.
 - Keep the `com.danilkinkin.buckwheat` packages and the `buckwheat-db` file name. Renaming the packages makes upstream merges painful, and renaming the database loses data. Only the app ID is ours: `io.github.yushirm.mabele`.

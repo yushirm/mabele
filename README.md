@@ -31,7 +31,7 @@ You'll need JDK 17 and the Android SDK (API 36).
 ./gradlew :app:assembleDebug       # build the app
 ```
 
-GitHub Actions runs the tests on every pull request that touches the app, builds it and attaches the APK to the run. The plan is in [the roadmap](docs/ROADMAP.md), and notes for coding agents are in [AGENTS.md](AGENTS.md).
+GitHub Actions runs the tests on every pull request, builds the app and attaches the APK to the run. The plan is in [the roadmap](docs/ROADMAP.md), and notes for coding agents are in [AGENTS.md](AGENTS.md).
 
 The app is written in Kotlin with Jetpack Compose. Transactions are stored with Room, and budget settings with DataStore. It runs on Android 10 and up.
 
