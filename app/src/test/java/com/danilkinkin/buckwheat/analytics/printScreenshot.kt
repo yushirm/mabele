@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.util.Base64
 import java.io.ByteArrayOutputStream
 
+/** For looking at a screen from the CI log. See AGENTS.md. Take calls out before merging. */
 fun printScreenshot(name: String, activity: Activity) {
     val view = activity.window.decorView
     val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)

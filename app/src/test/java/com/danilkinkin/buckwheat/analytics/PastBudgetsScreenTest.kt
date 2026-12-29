@@ -78,7 +78,6 @@ class PastBudgetsScreenTest {
         // 1 March 2025 is a Saturday, so it's alone in the first week of the calendar
         compose.onNodeWithText("1").assertExists()
         compose.onNodeWithText("Export to CSV").assertExists()
-        printScreenshot("details", compose.activity)
     }
 
     @Test
@@ -112,6 +111,5 @@ class PastBudgetsScreenTest {
         // Ended early, so it shows the day it really ended
         compose.onNodeWithText("11 Mar – 20 Mar 2025").assertIsDisplayed()
         compose.onNodeWithText("Spent R225 of R1", substring = true).assertIsDisplayed()
-        printScreenshot("list", compose.activity)
     }
 }

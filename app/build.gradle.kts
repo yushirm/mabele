@@ -92,7 +92,6 @@ room {
 tasks.withType<Test>().configureEach {
     testLogging {
         events("passed", "skipped", "failed")
-        showStandardStreams = true // TEMP
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }
