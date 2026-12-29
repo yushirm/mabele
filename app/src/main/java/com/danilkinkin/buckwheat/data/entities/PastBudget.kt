@@ -20,6 +20,9 @@ data class PastBudget(
     val spends: List<Transaction>
         get() = transactionsByDate.filter { it.type == TransactionType.SPENT }
 
+    val topUps: List<Transaction>
+        get() = transactionsByDate.filter { it.type == TransactionType.TOP_UP }
+
     val spent: BigDecimal
         get() = spends.fold(BigDecimal.ZERO) { total, spend -> total + spend.value }
 

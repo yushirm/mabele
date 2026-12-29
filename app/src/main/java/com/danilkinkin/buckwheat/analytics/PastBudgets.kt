@@ -99,6 +99,7 @@ fun PastBudgetDetails(
                 startDate = period.startDate,
                 finishDate = period.finishDate,
                 actualFinishDate = period.actualFinishDate,
+                topUps = budget.topUps,
             )
             Spacer(Modifier.height(16.dp))
             if (spends.isEmpty()) {

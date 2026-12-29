@@ -9,7 +9,10 @@ import java.util.*
 enum class TransactionType {
     SET_DAILY_BUDGET,
     INCOME,
-    SPENT
+    SPENT,
+
+    /** A change to the budget after it started. Negative when money was taken out. */
+    TOP_UP
 }
 
 @Entity(tableName = "transactions")

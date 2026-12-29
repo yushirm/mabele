@@ -105,7 +105,10 @@ class EditBudgetTest {
         compose.onNodeWithText("Apply").performScrollTo().performClick()
 
         // Read it from LiveData: runBlocking here would block the save itself
-        compose.waitUntil(5000) { spendsViewModel.finishPeriodActualDate.value == null }
+        compose.waitUntil(5000) {
+            compose.waitForIdle()
+            spendsViewModel.finishPeriodActualDate.value == null
+        }
         assertEquals(BigDecimal("900.00"), spendsViewModel.budget.value)
     }
 }

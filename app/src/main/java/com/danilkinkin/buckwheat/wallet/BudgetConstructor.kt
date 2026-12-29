@@ -44,6 +44,13 @@ import java.time.LocalDate
 import java.util.*
 
 
+/**
+ * The amount the budget screen starts with. A new budget suggests what was left of the last one.
+ * Editing starts with the whole budget, because that's what gets saved.
+ */
+fun startingAmount(isNewBudget: Boolean, budget: BigDecimal, spent: BigDecimal): BigDecimal =
+    if (isNewBudget) (budget - spent).coerceAtLeast(BigDecimal.ZERO) else budget
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun BudgetConstructor(
@@ -69,7 +76,7 @@ fun BudgetConstructor(
         }
 
         val restBudget =
-            (budget - spent - spentFromDailyBudget)
+            startingAmount(forceChange, budget, spent + spentFromDailyBudget)
                 .setScale(2, RoundingMode.HALF_UP)
                 .stripTrailingZeros()
                 .toPlainString()
@@ -84,7 +91,7 @@ fun BudgetConstructor(
     }
     var budgetCache by remember {
         val restBudget =
-            (budget - spent - spentFromDailyBudget)
+            startingAmount(forceChange, budget, spent + spentFromDailyBudget)
                 .setScale(2, RoundingMode.HALF_UP)
                 .stripTrailingZeros()
                 .toPlainString()
@@ -112,7 +119,7 @@ fun BudgetConstructor(
         ))
 
         mutableStateOf(
-            useBudget || useDate
+            forceChange && (useBudget || useDate)
         )
     }
 

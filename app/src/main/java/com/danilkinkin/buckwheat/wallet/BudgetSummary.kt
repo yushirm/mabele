@@ -17,6 +17,7 @@ fun BudgetSummary(
     onEdit: () -> Unit = {},
 ) {
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val wholeBudget = spendsViewModel.budget.value!!
 
     Column(Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp)) {
@@ -38,6 +39,7 @@ fun BudgetSummary(
                 currency = currency,
                 startDate = spendsViewModel.startPeriodDate.value!!,
                 finishDate = spendsViewModel.finishPeriodDate.value!!,
+                topUps = topUps,
             )
             DaysLeftCard(
                 startDate = spendsViewModel.startPeriodDate.value!!,

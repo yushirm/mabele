@@ -61,6 +61,7 @@ fun Analytics(
     val periodFinished by spendsViewModel.periodFinished.observeAsState(false)
     val transactions by spendsViewModel.transactions.observeAsState(emptyList())
     val spends by spendsViewModel.spends.observeAsState(emptyList())
+    val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
 
@@ -102,6 +103,7 @@ fun Analytics(
                             startDate = spendsViewModel.startPeriodDate.value!!,
                             finishDate = spendsViewModel.finishPeriodDate.value!!,
                             actualFinishDate = finishPeriodActualDate,
+                            topUps = topUps,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         if (spends.isNotEmpty()) {

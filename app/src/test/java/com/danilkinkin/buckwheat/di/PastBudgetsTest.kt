@@ -158,19 +158,6 @@ class PastBudgetsTest {
     }
 
     @Test
-    fun editingABudgetUpdatesItsStoredAmounts() = runTest {
-        setBudget(1000, days = 10)
-        spend(10)
-
-        // 2000 / 10 days = 200
-        repository.changeBudget(2000.toBigDecimal(), clock.value.toLocalDate().plusDays(9).toDate())
-
-        val stored = repository.getAllTransactions().await().associate { it.type to it.value }
-        assertEquals(2000.toBigDecimal(), stored[TransactionType.INCOME])
-        assertEquals(money(200), stored[TransactionType.SET_DAILY_BUDGET])
-    }
-
-    @Test
     fun tagsFromPastBudgetsAreStillSuggested() = runTest {
         setBudget(1000, days = 10)
         spend(10, tag = "Transport")

@@ -62,6 +62,7 @@ fun History(
 
     var historyList by remember { mutableStateOf<List<RowEntity>>(emptyList()) }
     val budget = spendsViewModel.budget.observeAsState(initial = BigDecimal.ZERO)
+    val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val currentCurrency = spendsViewModel.currency.observeAsState(initial = ExtendCurrency.none())
     val currency = pastBudget?.currency ?: currentCurrency.value
     val spends = remember(pastBudget) {
@@ -304,6 +305,7 @@ fun History(
                             currency = currency,
                             startDate = startPeriodDate.value,
                             finishDate = finishPeriodDate.value,
+                            topUps = topUps,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,

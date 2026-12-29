@@ -140,6 +140,13 @@
   <string name="history_title">History</string>
   <string name="view_analytics">View analytics</string>
   <string name="analytics_title">Analytics</string>
+  <string name="adding_top_up">Top-up: %1$s</string>
+  <string name="taking_out">Taking out: %1$s</string>
+  <string name="budget_at_start">%1$s at the start</string>
+  <string name="top_up_on">+ %1$s on %2$s</string>
+  <string name="taken_out_on">− %1$s on %2$s</string>
+  <string name="includes_top_ups">Includes %1$s top-up</string>
+  <string name="after_taking_out">After taking out %1$s</string>
   <string name="past_budgets">Past budgets</string>
   <string name="past_budget_spent">Spent %1$s of %2$s</string>
   <string name="finish_early">Finish early</string>
