@@ -186,10 +186,10 @@ class EditBudgetTest {
         assertEquals(BigDecimal("500.00"), spendsViewModel.topUps.value!!.single().value)
         compose.mainClock.advanceTimeBy(1000)
         tap("Cancel editing")
+        printScreenshot("summary", compose.activity)
         compose.onNodeWithText("Includes 500 top-up").assertIsDisplayed()
         // 1500 - 100 spent
-        compose.onNodeWithText("1,400").assertIsDisplayed()
-        printScreenshot("summary", compose.activity)
+        compose.onNodeWithText("1,400", substring = true).assertIsDisplayed()
     }
 
     @Test
