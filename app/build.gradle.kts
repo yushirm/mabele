@@ -96,7 +96,6 @@ tasks.withType<Test>().configureEach {
     timeout.set(Duration.ofMinutes(8))
     testLogging {
         events("passed", "skipped", "failed")
-        showStandardStreams = true // TEMP
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }

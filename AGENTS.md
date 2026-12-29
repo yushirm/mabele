@@ -80,6 +80,8 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 - `PastBudgetsTest` uses a real in-memory database. Copy that for new storage tests; the fake DAO is only for the older sums.
 - To see a screen without a phone, call `printScreenshot` in a test and set `showStandardStreams = true` in `app/build.gradle.kts`. The image is in the CI log as base64 `SHOT:` lines. Take both out before merging.
 - Don't use `runBlocking` in a UI test after the screen is up. Saving needs the main thread, so it deadlocks. Wait on LiveData instead.
+- A test that saves through a `SpendsViewModel` must finish those saves before it ends, like `EditBudgetTest.finishSaving`. Otherwise the next test can hang.
+- Don't close an in-memory database in a test. A LiveData may still be reading it, and the next test fails.
 - Money changes need a test with the sums written out, like the existing ones.
 - Use `assertEquals(expected, actual)`, not Kotlin's `assert`, so a failure shows both amounts.
 

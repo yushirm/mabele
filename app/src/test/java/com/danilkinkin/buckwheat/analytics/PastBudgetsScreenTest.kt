@@ -129,6 +129,5 @@ class PastBudgetsScreenTest {
         compose.onNodeWithText("R800 at the start").assertIsDisplayed()
         compose.onNodeWithText("+ R300 on 4 Mar").assertIsDisplayed()
         compose.onNodeWithText("− R100 on 6 Mar").assertIsDisplayed()
-        printScreenshot("past", compose.activity)
     }
 }

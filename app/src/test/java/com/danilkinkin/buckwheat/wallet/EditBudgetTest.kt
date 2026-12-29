@@ -19,7 +19,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -47,14 +46,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
 
 /** What the screen shows must be what gets saved. */
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h1200dp-xhdpi")
 class EditBudgetTest {
     @get:Rule
@@ -176,7 +173,6 @@ class EditBudgetTest {
         // 1500 / 10 days
         compose.onNodeWithText("per day", substring = true)
             .assertTextContains("150", substring = true)
-        printScreenshot("edit", compose.activity)
 
         compose.onNodeWithText("Change budget").performClick()
         compose.waitUntil(5000) {
@@ -186,7 +182,6 @@ class EditBudgetTest {
         assertEquals(BigDecimal("500.00"), spendsViewModel.topUps.value!!.single().value)
         compose.mainClock.advanceTimeBy(1000)
         tap("Cancel editing")
-        printScreenshot("summary", compose.activity)
         compose.onNodeWithText("Includes 500 top-up").assertIsDisplayed()
         // 1500 - 100 spent
         compose.onNodeWithText("1,400", substring = true).assertIsDisplayed()
