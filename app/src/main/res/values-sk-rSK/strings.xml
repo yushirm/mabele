@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat rozšírené</string>
-  <string name="app_widget_minimal_name">Buckwheat krátky</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele rozšírené</string>
+  <string name="app_widget_minimal_name">Mabele krátky</string>
   <string name="rest_budget_for_today">Na dnes</string>
   <string name="new_daily_budget_short">Nový denný</string>
   <string name="new_daily_budget">Nový denný rozpočet</string>
@@ -63,7 +63,7 @@
   <string name="locale_system">Jazyk systému</string>
   <string name="version">Verzia: %1$s</string>
   <string name="about">O aplikácii</string>
-  <string name="description">Buckwheat je aplikáciou ktorá pomáha minúť peniaze z rozumom. Vypísanie každého výdavku vás vytriezvie a dá vám predstavu koľko môžete minúť.</string>
+  <string name="description">Mabele je aplikáciou ktorá pomáha minúť peniaze z rozumom. Vypísanie každého výdavku vás vytriezvie a dá vám predstavu koľko môžete minúť.</string>
   <string name="report_bug">Nahlásiť chybu</string>
   <string name="contribute">Prispieť</string>
   <string name="developer">Vývoj &amp; dizajn:</string>
@@ -90,7 +90,7 @@
   <string name="advice_title">Dobré ste na tom</string>
   <string name="advice_description">Vypisujte všetky svoje výdavky a neobávajte sa o prekročení rozpočtu, peniaze sa neminú pevné.</string>
   <string name="hello">Dobrý deň!</string>
-  <string name="onboarding_title">Vitajte v Buckwheat, poďme šetriť spolu</string>
+  <string name="onboarding_title">Vitajte v Mabele, poďme šetriť spolu</string>
   <string name="set_period_title">Nastavte rozpočet</string>
   <string name="help_set_budget_title">Určite rozpočet</string>
   <string name="help_set_budget_description">Vypočítajte koľko priemerné potrebujete prostriedkov na určite obdobie, napríklad mesiac, a zadajte to do aplikácie. Ak nemôžete vypočítať, nastavte to veľmi približne, napríklad polovica výplaty, potom dokážete to vedieť presnejšie</string>

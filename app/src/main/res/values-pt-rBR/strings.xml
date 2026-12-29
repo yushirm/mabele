@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
+  <string name="app_name">Mabele</string>
   <string name="app_widget_extend_name">trigo mourisco estender</string>
   <string name="app_widget_minimal_name">Trigo mourisco mínimo</string>
   <string name="rest_budget_for_today">Para hoje</string>
@@ -61,7 +61,7 @@
   <string name="locale_system">Sistema</string>
   <string name="version">Versão: %1$s</string>
   <string name="about">Sobre o App</string>
-  <string name="description">Buckwheat é um aplicativo que ajuda você a gastar dinheiro com sabedoria. Anotar cada gasto deixa a mente sóbria e dá uma ideia de quanto e como você pode gastar.</string>
+  <string name="description">Mabele é um aplicativo que ajuda você a gastar dinheiro com sabedoria. Anotar cada gasto deixa a mente sóbria e dá uma ideia de quanto e como você pode gastar.</string>
   <string name="report_bug">Reportar um erro</string>
   <string name="contribute">Contribuir</string>
   <string name="developer">Desenvolvimento &amp; design:</string>
@@ -88,7 +88,7 @@
   <string name="advice_title">Você está indo bem</string>
   <string name="advice_description">Anote todas as seus gastos e não se preocupe em ultrapassar o orçamento, os gastos não são constantes.</string>
   <string name="hello">Olá!</string>
-  <string name="onboarding_title">Bem-vindo ao Buckwheat, vamos economizar dinheiro juntos</string>
+  <string name="onboarding_title">Bem-vindo ao Mabele, vamos economizar dinheiro juntos</string>
   <string name="set_period_title">Faça um orçamento</string>
   <string name="help_set_budget_title">Estabeleça um orçamento</string>
   <string name="help_set_budget_description">Calcule aproximadamente quanto dinheiro você precisa para um determinado período, como um mês, e insira-o no aplicativo. Se você não pode calcular, indique muito aproximadamente, por exemplo, metade do salário, com o tempo você indicará cada vez com mais precisão</string>

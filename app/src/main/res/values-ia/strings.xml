@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat extendite</string>
-  <string name="app_widget_minimal_name">Buckwheat minime</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele extendite</string>
+  <string name="app_widget_minimal_name">Mabele minime</string>
   <string name="rest_budget_for_today">Pro hodie</string>
   <string name="new_daily_budget_short">Nove die</string>
   <string name="new_daily_budget">Nove budget quotidian</string>
@@ -59,7 +59,7 @@
   <string name="locale_system">Systema</string>
   <string name="version">Version: %1$s</string>
   <string name="about">A proposito del app</string>
-  <string name="description">Buckwheat es un application que te adjuta a expender pecunia con prudentia. Notar cata expendimento da pace mental e te da un idea de quanto e como tu pote expender.</string>
+  <string name="description">Mabele es un application que te adjuta a expender pecunia con prudentia. Notar cata expendimento da pace mental e te da un idea de quanto e como tu pote expender.</string>
   <string name="report_bug">Signalar un defecto</string>
   <string name="contribute">Contribuer</string>
   <string name="developer">Disveloppamento &amp; designo:</string>
@@ -86,7 +86,7 @@
   <string name="advice_title">Tu es facente ben</string>
   <string name="advice_description">Scribe tote tu expensas e non te preoccupa super ultrapassar le budget, expensar non es constante.</string>
   <string name="hello">Salute!</string>
-  <string name="onboarding_title">Benvenite in Buckwheat, nos sparnia pecunia insumul</string>
+  <string name="onboarding_title">Benvenite in Mabele, nos sparnia pecunia insumul</string>
   <string name="set_period_title">Stabilir un budget</string>
   <string name="help_set_budget_title">Face un budget</string>
   <string name="help_set_budget_description">Calcula approximativemente quante pecunia tu besonia pro un certe periodo, como un mense, e insere lo in le application. Si tu non pote calcular, indica lo troppo approximativemente; per exemplo, le medie del salario, con le tempore tu indicara isto multe plus precise</string>
@@ -118,7 +118,7 @@
   <string name="cancel_editing">Cancellar le modification</string>
   <string name="over">super</string>
   <string name="home_widgets_label">Widgets del schermo de initio</string>
-  <string name="try_home_widgets_desc">Buckwheat ora ha widgets. Proba lo e mantene le controlo de tu budget ab le schermo de initio</string>
+  <string name="try_home_widgets_desc">Mabele ora ha widgets. Proba lo e mantene le controlo de tu budget ab le schermo de initio</string>
   <string name="tutorial_open_wallet">Clicca pro vider le detalios del budget</string>
   <string name="tutorial_open_history">Traher pro vider le historia de expendimentos</string>
   <string name="recalc_budget_on_last_day">Hodie es le ultime die, il non ha senso in distribuer</string>

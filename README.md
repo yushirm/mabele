@@ -8,14 +8,14 @@ It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by
 
 ## Where it's at
 
-Early days. Right now this is the same app as Buckwheat 4.8.0, and it still says Buckwheat inside. There's no Mabele build to download yet.
+Early days. It has its own name and icon, but it still works the same as Buckwheat 4.8.0. There's no release to download yet.
 
 If you'd like a budgeting app today, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
 
 ## What I'm changing
 
-- [ ] Give it its own name, icon and app ID, so it can sit next to Buckwheat on the same phone
-- [ ] Build it with GitHub Actions
+- [x] Give it its own name, icon and app ID, so it can sit next to Buckwheat on the same phone
+- [x] Build it with GitHub Actions
 - [ ] Keep the history when a new budget starts
 - [ ] Show top-ups, instead of replacing the original budget amount
 - [ ] Support refunds and money that arrives mid-month
@@ -30,7 +30,7 @@ You'll need JDK 17, the Android SDK (API 36) and Gradle 8.14.3. The Gradle wrapp
 gradle :app:assembleDebug
 ```
 
-I haven't tested this on the fork yet.
+GitHub Actions builds every pull request and attaches the APK to the run.
 
 The app is written in Kotlin with Jetpack Compose. Transactions are stored with Room, and budget settings with DataStore. It runs on Android 10 and up.
 
@@ -38,7 +38,7 @@ The app is written in Kotlin with Jetpack Compose. Transactions are stored with 
 
 There's no account, no ads and no tracking. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
 
-If the app crashes, it offers to write an email with the error details. Nothing is sent unless you send it. Until the rename is done, that email is addressed to Buckwheat's developer, so please don't send him crashes from this fork.
+If the app crashes, it offers to write an email with the error details. Nothing is sent unless you send it.
 
 ## Credits and licence
 

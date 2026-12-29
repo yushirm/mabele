@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "buckwheat"
+rootProject.name = "mabele"
 include(":app")

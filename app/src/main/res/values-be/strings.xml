@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Грэчка</string>
-  <string name="app_widget_extend_name">Грэчка пашыраны</string>
-  <string name="app_widget_minimal_name">Грэчка мінімальны</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele пашыраны</string>
+  <string name="app_widget_minimal_name">Mabele мінімальны</string>
   <string name="rest_budget_for_today">На сёння</string>
   <string name="new_daily_budget_short">Новы дзённы</string>
   <string name="new_daily_budget">Новы дзённы бюджэт</string>
@@ -63,7 +63,7 @@
   <string name="locale_system">Сістэмны</string>
   <string name="version">Версія: %1$s</string>
   <string name="about">Пра праграму</string>
-  <string name="description">Грэчка — гэта праграма, якая дапамагае свядома марнаваць грошы. Запісванне кожнай марнаванні выцвярэжвае розум і дае разуменне колькі і як вы можаце марнаваць.</string>
+  <string name="description">Mabele — гэта праграма, якая дапамагае свядома марнаваць грошы. Запісванне кожнай марнаванні выцвярэжвае розум і дае разуменне колькі і як вы можаце марнаваць.</string>
   <string name="report_bug">Паведаміць пра памылку</string>
   <string name="contribute">Зрабіць уклад</string>
   <string name="developer">Распрацоўка і дызайн:</string>
@@ -90,7 +90,7 @@
   <string name="advice_title">У вас добра атрымліваецца</string>
   <string name="advice_description">Запісваеце ўсе марнаванні і не турбуйцеся аб тым што вы перавысілі бюджэт, марнаванні гэта рэч не сталая.</string>
   <string name="hello">Прывітанне!</string>
-  <string name="onboarding_title">Сардэчна запрашаем у грэчку, давай вучыцца эканоміць разам</string>
+  <string name="onboarding_title">Сардэчна запрашаем у Mabele, давай вучыцца эканоміць разам</string>
   <string name="set_period_title">Наладзіць бюджэт</string>
   <string name="help_set_budget_title">Усталюйце бюджэт</string>
   <string name="help_set_budget_description">Палічыце прыкладна колькі вам трэба грошай на пэўны перыяд, напрыклад месяц і пазначце яго ў праграме. Калі не можаце палічыць укажыце яго вельмі набліжана, напрыклад палову заробку, з часам вы будзеце ўказваць яго ўсё дакладней і дакладней</string>

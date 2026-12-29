@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat拡張</string>
-  <string name="app_widget_minimal_name">Buckwheatミニマル</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele拡張</string>
+  <string name="app_widget_minimal_name">Mabeleミニマル</string>
   <string name="rest_budget_for_today">今日の残高</string>
   <string name="new_daily_budget_short">新しい予算</string>
   <string name="new_daily_budget">新しい 1 日の予算</string>
@@ -57,7 +57,7 @@
   <string name="locale_system">システム</string>
   <string name="version">バージョン: %1$s</string>
   <string name="about">アプリについて</string>
-  <string name="description">Buckwheatはお金を賢く使うのに役立つアプリです。それぞれの支出を書き留めることで心が落ち着き、どれくらいの金額をどのように使えるのかがわかります。</string>
+  <string name="description">Mabeleはお金を賢く使うのに役立つアプリです。それぞれの支出を書き留めることで心が落ち着き、どれくらいの金額をどのように使えるのかがわかります。</string>
   <string name="report_bug">バグを報告</string>
   <string name="contribute">貢献する</string>
   <string name="developer">開発 &amp; デザイン:</string>
@@ -84,7 +84,7 @@
   <string name="advice_title">あなたは良くやっている</string>
   <string name="advice_description">すべての支出を書き留めてください。予算を超過することを心配する必要はありません。支出は一定のものではありません。</string>
   <string name="hello">こんにちは！</string>
-  <string name="onboarding_title">Buckwheatへようこそ、一緒にお金を節約しましょう</string>
+  <string name="onboarding_title">Mabeleへようこそ、一緒にお金を節約しましょう</string>
   <string name="set_period_title">予算を設定する</string>
   <string name="help_set_budget_title">予算を立てる</string>
   <string name="help_set_budget_description">1か月など一定期間に必要なおおよその金額を計算し、申請書に入力します。計算できない場合は、給与の半分など、おおよその額を示してください。時間が経つにつれて、より正確に示されるようになります。</string>
@@ -116,7 +116,7 @@
   <string name="cancel_editing">編集を取り消す</string>
   <string name="over">以上</string>
   <string name="home_widgets_label">ホーム画面ウィジェット</string>
-  <string name="try_home_widgets_desc">Buckwheatのウィジェットを追加して、ホーム画面から予算を確認してみてください</string>
+  <string name="try_home_widgets_desc">Mabeleのウィジェットを追加して、ホーム画面から予算を確認してみてください</string>
   <string name="tutorial_open_wallet">クリックして予算の詳細を表示します</string>
   <string name="tutorial_open_history">下にスワイプして支出履歴を表示します</string>
   <string name="recalc_budget_on_last_day">今日は最終日なので分配できません</string>

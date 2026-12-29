@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat geniş</string>
-  <string name="app_widget_minimal_name">Buckwheat minimal</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele geniş</string>
+  <string name="app_widget_minimal_name">Mabele minimal</string>
   <string name="rest_budget_for_today">Bugün için</string>
   <string name="new_daily_budget_short">Yeni günlük</string>
   <string name="new_daily_budget">Yeni günlük bütçe</string>
@@ -59,7 +59,7 @@
   <string name="locale_system">Sistem</string>
   <string name="version">Sürüm: %1$s</string>
   <string name="about">Uygulama hakkında</string>
-  <string name="description">Buckwheat akıllıca para harcamanıza yardımcı olan bir uygulamadır. Her harcamayı yazmak zihni ayıltır ve size ne kadar ve nasıl harcayabileceğiniz konusunda bir fikir verir.</string>
+  <string name="description">Mabele akıllıca para harcamanıza yardımcı olan bir uygulamadır. Her harcamayı yazmak zihni ayıltır ve size ne kadar ve nasıl harcayabileceğiniz konusunda bir fikir verir.</string>
   <string name="report_bug">Hata bildirin</string>
   <string name="contribute">Katkıda bulunun</string>
   <string name="developer">Geliştirici &amp; tasarımcı:</string>
@@ -86,7 +86,7 @@
   <string name="advice_title">İyi gidiyorsun</string>
   <string name="advice_description">Tüm harcamalarınızı yazın ve bütçenizi aşma konusunda endişelenmeyin, harcama sabit bir şey değildir.</string>
   <string name="hello">Merhaba!</string>
-  <string name="onboarding_title">Buckwheat\'e hoş geldiniz, birlikte tasarruf edelim</string>
+  <string name="onboarding_title">Mabele\'e hoş geldiniz, birlikte tasarruf edelim</string>
   <string name="set_period_title">Bütçe ayarlayın</string>
   <string name="help_set_budget_title">Bir bütçe oluşturun</string>
   <string name="help_set_budget_description">Bir ay gibi belirli bir süre için yaklaşık olarak ne kadar paraya ihtiyacınız olduğunu hesaplayın ve uygulamaya girin. Hesaplayamıyorsanız, bunu yaklaşık olarak belirtin, örneğin maaşın yarısı, zamanla bunu giderek daha doğru bir şekilde belirteceksiniz</string>
@@ -118,7 +118,7 @@
   <string name="cancel_editing">Düzenlemeyi iptal et</string>
   <string name="over">üzerinde</string>
   <string name="home_widgets_label">Ana ekran widgetları</string>
-  <string name="try_home_widgets_desc">Buckwheat artık widget\'lara sahip. Deneyin ve bütçenizi ana ekrandan takip edin</string>
+  <string name="try_home_widgets_desc">Mabele artık widget\'lara sahip. Deneyin ve bütçenizi ana ekrandan takip edin</string>
   <string name="tutorial_open_wallet">Bütçe ayrıntılarını görüntülemek için tıklayın</string>
   <string name="tutorial_open_history">Harcama geçmişini görüntülemek için sürükleyin</string>
   <string name="recalc_budget_on_last_day">Bugün son gün, dağıtmanın anlamı yok</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat擴展</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele擴展</string>
   <string name="app_widget_minimal_name">小份</string>
   <string name="rest_budget_for_today">今日剩餘</string>
   <string name="new_daily_budget_short">每日新增</string>
@@ -57,7 +57,7 @@
   <string name="locale_system">跟隨系統</string>
   <string name="version">版本: %1$s</string>
   <string name="about">關於此程式</string>
-  <string name="description">Buckwheat 是一款幫助您明智消費的應用程式。寫下每筆花費讓腦袋清醒，讓您知道可以花多少錢、如何花。</string>
+  <string name="description">Mabele 是一款幫助您明智消費的應用程式。寫下每筆花費讓腦袋清醒，讓您知道可以花多少錢、如何花。</string>
   <string name="report_bug">回報錯誤</string>
   <string name="contribute">立刻捐款</string>
   <string name="developer">開發 &amp; 設計：</string>
@@ -84,7 +84,7 @@
   <string name="advice_title">做的不錯</string>
   <string name="advice_description">記下您所有的支出，不要擔心超出預算，花錢不是一成不變的事</string>
   <string name="hello">您好！</string>
-  <string name="onboarding_title">歡迎來到 Buckwheat，讓我們一起省錢吧</string>
+  <string name="onboarding_title">歡迎來到 Mabele，讓我們一起省錢吧</string>
   <string name="set_period_title">設定預算</string>
   <string name="help_set_budget_title">建立預算</string>
   <string name="help_set_budget_description">計算出您在某個期間（例如一個月）大概需要多少錢，然後輸入到申請表中。如果您無法計算，請非常近似地輸入，例如工資的一半，隨著時間的推移，您會輸入得越來越準確。</string>
@@ -116,7 +116,7 @@
   <string name="cancel_editing">取消編輯</string>
   <string name="over">結束</string>
   <string name="home_widgets_label">主畫面小工具</string>
-  <string name="try_home_widgets_desc">Buckwheat 現在有小工具了。試試看，從主畫面追蹤您的預算。</string>
+  <string name="try_home_widgets_desc">Mabele 現在有小工具了。試試看，從主畫面追蹤您的預算。</string>
   <string name="tutorial_open_wallet">按一下以檢視預算細節</string>
   <string name="tutorial_open_history">拖曳檢視消費記錄</string>
   <string name="recalc_budget_on_last_day">今天是最後一天，分配沒有任何意義</string>

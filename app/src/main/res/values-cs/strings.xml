@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat dlouhý</string>
-  <string name="app_widget_minimal_name">Buckwheat minimum</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele dlouhý</string>
+  <string name="app_widget_minimal_name">Mabele minimum</string>
   <string name="rest_budget_for_today">Pro dnešek</string>
   <string name="new_daily_budget_short">Nový den</string>
   <string name="new_daily_budget">Nový denní rozpočet</string>
@@ -63,7 +63,7 @@
   <string name="locale_system">Systémový</string>
   <string name="version">Verze: %1$s</string>
   <string name="about">O aplikaci</string>
-  <string name="description">Buckwheat je aplikace, která vám pomůže rozumně utrácet peníze. Zapisování jednotlivých výdajů vás vystřízliví a dá vám představu o tom, kolik a jak můžete utratit.</string>
+  <string name="description">Mabele je aplikace, která vám pomůže rozumně utrácet peníze. Zapisování jednotlivých výdajů vás vystřízliví a dá vám představu o tom, kolik a jak můžete utratit.</string>
   <string name="report_bug">Nahlásit chybu</string>
   <string name="contribute">Přispět</string>
   <string name="developer">Vývoj a design:</string>
@@ -90,7 +90,7 @@
   <string name="advice_title">Vedete si skvěle</string>
   <string name="advice_description">Zapište si všechny výdaje a nebojte se, že překročíte rozpočet, výdaje nejsou konstantní záležitostí.</string>
   <string name="hello">Ahoj!</string>
-  <string name="onboarding_title">Vítejte v aplikaci Buckwheat! Pojďme společně ušetřit vaše peníze</string>
+  <string name="onboarding_title">Vítejte v aplikaci Mabele! Pojďme společně ušetřit vaše peníze</string>
   <string name="set_period_title">Nastavit rozpočet</string>
   <string name="help_set_budget_title">Sestavte si rozpočet</string>
   <string name="help_set_budget_description">Vypočítejte si, kolik peněz přibližně potřebujete na určité období, například na měsíc, a zadejte je do aplikace. Pokud to neumíte spočítat, uveďte to velmi přibližně, například polovinu platu, časem to budete uvádět stále přesněji</string>
@@ -122,7 +122,7 @@
   <string name="cancel_editing">Zrušit úpravu</string>
   <string name="over">přes</string>
   <string name="home_widgets_label">Widgety na domovské obrazovce</string>
-  <string name="try_home_widgets_desc">Buckwheat má nyní vlastní widgety. Vyzkoušejte je a sledujte svůj rozpočet přímo z domovské obrazovky</string>
+  <string name="try_home_widgets_desc">Mabele má nyní vlastní widgety. Vyzkoušejte je a sledujte svůj rozpočet přímo z domovské obrazovky</string>
   <string name="tutorial_open_wallet">Kliknutím zobrazíte podrobnosti o rozpočtu</string>
   <string name="tutorial_open_history">Přetažením zobrazíte historii výdajů</string>
   <string name="recalc_budget_on_last_day">Dnes je poslední den, nemá smysl rozdávat</string>

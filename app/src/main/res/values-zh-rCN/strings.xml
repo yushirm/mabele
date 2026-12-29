@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat 扩展</string>
-  <string name="app_widget_minimal_name">Buckwheat 极简</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele 扩展</string>
+  <string name="app_widget_minimal_name">Mabele 极简</string>
   <string name="rest_budget_for_today">今日剩余</string>
   <string name="new_daily_budget_short">新的每日预算</string>
   <string name="new_daily_budget">新的每日预算</string>
@@ -57,7 +57,7 @@
   <string name="locale_system">系统默认</string>
   <string name="version">版本：%1$s</string>
   <string name="about">关于应用</string>
-  <string name="description">Buckwheat 助您理性消费。记录每笔开销能让您更清楚地了解自己的消费水平及习惯。</string>
+  <string name="description">Mabele 助您理性消费。记录每笔开销能让您更清楚地了解自己的消费水平及习惯。</string>
   <string name="report_bug">报告漏洞</string>
   <string name="contribute">捐赠</string>
   <string name="developer">开发 &amp; 设计：</string>
@@ -84,7 +84,7 @@
   <string name="advice_title">您做得很好</string>
   <string name="advice_description">记录您的每一笔支出，但也别担心超支，消费并非是一成不变的</string>
   <string name="hello">您好！</string>
-  <string name="onboarding_title">欢迎使用 Buckwheat，让我们一起来省钱吧</string>
+  <string name="onboarding_title">欢迎使用 Mabele，让我们一起来省钱吧</string>
   <string name="set_period_title">制定预算</string>
   <string name="help_set_budget_title">设定预算</string>
   <string name="help_set_budget_description">请估算并输入您在特定周期内（例如一个月）的大致消费金额。无法准确估计时也可以进行预估，例如工资的一半，随着时间推移，您的预估也会越来越准确</string>
@@ -116,7 +116,7 @@
   <string name="cancel_editing">取消编辑</string>
   <string name="over">结束</string>
   <string name="home_widgets_label">主屏小组件</string>
-  <string name="try_home_widgets_desc">Buckwheat 有小组件了。试试在主屏跟踪您的预算吧</string>
+  <string name="try_home_widgets_desc">Mabele 有小组件了。试试在主屏跟踪您的预算吧</string>
   <string name="tutorial_open_wallet">点击查看预算详情</string>
   <string name="tutorial_open_history">拖动查看支出记录</string>
   <string name="recalc_budget_on_last_day">今天是最后一天，平均分配没有意义</string>

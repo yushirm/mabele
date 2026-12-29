@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat przedłużona</string>
-  <string name="app_widget_minimal_name">Buckwheat minimalny</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele przedłużona</string>
+  <string name="app_widget_minimal_name">Mabele minimalny</string>
   <string name="rest_budget_for_today">Na dzisiaj</string>
   <string name="new_daily_budget_short">Nowe dzienne</string>
   <string name="new_daily_budget">Nowy dzienny budżet</string>
@@ -63,7 +63,7 @@
   <string name="locale_system">Systemowy</string>
   <string name="version">Wersja: %1$s</string>
   <string name="about">O aplikacji</string>
-  <string name="description">Buckwheat to aplikacja, która pomaga mądrze wydawać pieniądze. Zapisywanie każdego wydatku daje wyobrażenie o tym, ile i jak możesz wydać.</string>
+  <string name="description">Mabele to aplikacja, która pomaga mądrze wydawać pieniądze. Zapisywanie każdego wydatku daje wyobrażenie o tym, ile i jak możesz wydać.</string>
   <string name="report_bug">Zgłoś błąd</string>
   <string name="contribute">Współtwórz</string>
   <string name="developer">Development &amp; design:</string>
@@ -90,7 +90,7 @@
   <string name="advice_title">Dobrze ci idzie</string>
   <string name="advice_description">Zapisz wszystkie swoje wydatki i nie martw się o przekroczenie budżetu, wydatki nie są rzeczą stałą.</string>
   <string name="hello">Witaj!</string>
-  <string name="onboarding_title">Witamy w Buckwheat, oszczędzajmy razem pieniądze</string>
+  <string name="onboarding_title">Witamy w Mabele, oszczędzajmy razem pieniądze</string>
   <string name="set_period_title">Ustaw nowy budżet</string>
   <string name="help_set_budget_title">Tworzenie budżetu</string>
   <string name="help_set_budget_description">Oblicz w przybliżeniu, ile pieniędzy potrzebujesz na dany okres, np. miesiąc, i wpisz ją w aplikacji. Jeśli nie potrafisz policzyć, podaj to w przybliżeniu, np. połowę pensji, z biegiem czasu będziesz mógł podać swój budżet coraz dokładniej</string>
@@ -122,7 +122,7 @@
   <string name="cancel_editing">Porzuć zmiany</string>
   <string name="over">powyżej</string>
   <string name="home_widgets_label">Widżety na ekranie głównym</string>
-  <string name="try_home_widgets_desc">Buckwheat ma teraz widżety. Wypróbuj i śledź swój budżet na ekranie głównym</string>
+  <string name="try_home_widgets_desc">Mabele ma teraz widżety. Wypróbuj i śledź swój budżet na ekranie głównym</string>
   <string name="tutorial_open_wallet">Kliknij, aby wyświetlić szczegóły budżetu</string>
   <string name="tutorial_open_history">Przeciągnij, aby wyświetlić historię wydatków</string>
   <string name="recalc_budget_on_last_day">Dzisiaj jest ostatni dzień, rozłożenie nie ma sensu</string>

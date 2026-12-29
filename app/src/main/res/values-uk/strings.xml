@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Гречка</string>
-  <string name="app_widget_extend_name">Гречана крупа подовжується</string>
-  <string name="app_widget_minimal_name">Мінімум гречки</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele розширений</string>
+  <string name="app_widget_minimal_name">Мінімум Mabele</string>
   <string name="rest_budget_for_today">На сьогодні</string>
   <string name="new_daily_budget_short">Новий денний</string>
   <string name="new_daily_budget">Новий денний бюджет</string>
@@ -63,7 +63,7 @@
   <string name="locale_system">Системний</string>
   <string name="version">Версія: %1$s</string>
   <string name="about">Про програму</string>
-  <string name="description">Гречка — це програма, яка допомагає усвідомлено витрачати гроші. Записування кожної витрати протверезить розум і дає розуміння скільки і як ви можете витрачати</string>
+  <string name="description">Mabele — це програма, яка допомагає усвідомлено витрачати гроші. Записування кожної витрати протверезить розум і дає розуміння скільки і як ви можете витрачати</string>
   <string name="report_bug">Повідомити про помилку</string>
   <string name="contribute">Зробити вклад</string>
   <string name="developer">Розробка та дизайн:</string>
@@ -90,7 +90,7 @@
   <string name="advice_title">У вас добре виходить</string>
   <string name="advice_description">Записуєте всі витрати і не турбуйтеся про те, що ви перевищили бюджет, витрати це річ не постійна</string>
   <string name="hello">Привіт!</string>
-  <string name="onboarding_title">Ласкаво просимо до гречки, давай вчиться економити разом</string>
+  <string name="onboarding_title">Ласкаво просимо до Mabele, давай вчиться економити разом</string>
   <string name="set_period_title">Налаштувати бюджет</string>
   <string name="help_set_budget_title">Встановіть бюджет</string>
   <string name="help_set_budget_description">Порахуйте приблизно скільки потрібно грошей на певний період, наприклад місяць і вкажіть його в додатку. Якщо не можете порахувати вкажіть його дуже приблизно, наприклад половину зарплати, згодом ви вказуватимете його все точніше і точніше</string>
@@ -122,7 +122,7 @@
   <string name="cancel_editing">Скасувати редагування</string>
   <string name="over">понад</string>
   <string name="home_widgets_label">Віджети на головному екрані</string>
-  <string name="try_home_widgets_desc">Тепер у гречки є віджети. Спробуйте і слідкуйте за своїм бюджетом з головного екрану</string>
+  <string name="try_home_widgets_desc">Тепер у Mabele є віджети. Спробуйте і слідкуйте за своїм бюджетом з головного екрану</string>
   <string name="tutorial_open_wallet">Натисніть, щоб переглянути деталі бюджету</string>
   <string name="tutorial_open_history">Потягніть, щоб переглянути історію витрат</string>
   <string name="recalc_budget_on_last_day">Сьогодні останній день, розподіляти немає сенсу</string>

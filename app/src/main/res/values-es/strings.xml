@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
+  <string name="app_name">Mabele</string>
   <string name="app_widget_extend_name">Widget ancho</string>
   <string name="app_widget_minimal_name">Widget mínimo</string>
   <string name="rest_budget_for_today">Para hoy</string>
@@ -61,7 +61,7 @@
   <string name="locale_system">Idioma del sistema</string>
   <string name="version">Versión: %1$s</string>
   <string name="about">Acerca de la app</string>
-  <string name="description">Buckwheat es una app que te ayuda a gastar tu dinero sabiamente. Anotar cada gasto da paz mental y te ayuda a entender cuánto y cómo puedes gastar.</string>
+  <string name="description">Mabele es una app que te ayuda a gastar tu dinero sabiamente. Anotar cada gasto da paz mental y te ayuda a entender cuánto y cómo puedes gastar.</string>
   <string name="report_bug">Notifica un fallo</string>
   <string name="contribute">Contribuye</string>
   <string name="developer">Desarrollo &amp; diseño:</string>
@@ -88,7 +88,7 @@
   <string name="advice_title">Lo estás haciendo bien</string>
   <string name="advice_description">Anota todos tus gastos y no temas pasarte del presupuesto, los gastos no son siempre regulares.</string>
   <string name="hello">¡Hola!</string>
-  <string name="onboarding_title">Bienvenido a Buckwheat, ahorremos juntos</string>
+  <string name="onboarding_title">Bienvenido a Mabele, ahorremos juntos</string>
   <string name="set_period_title">Establece un presupuesto</string>
   <string name="help_set_budget_title">Establece un presupuesto</string>
   <string name="help_set_budget_description">Calcula cuánto necesitas para un periodo determinado, como un mes, e introdúcelo en la aplicación. Si no puedes calcularlo, indícalo de forma muy aproximada; por ejemplo, la mitad del salario. Con el tiempo, mejorarás tu estimación.</string>
@@ -120,7 +120,7 @@
   <string name="cancel_editing">Cancelar edición</string>
   <string name="over">Por encima de</string>
   <string name="home_widgets_label">Widgets de la pantalla de inicio</string>
-  <string name="try_home_widgets_desc">Buckwheat ahora tiene widgets. Pruébalo y lleva un seguimiento de tu presupuesto desde la pantalla de inicio</string>
+  <string name="try_home_widgets_desc">Mabele ahora tiene widgets. Pruébalo y lleva un seguimiento de tu presupuesto desde la pantalla de inicio</string>
   <string name="tutorial_open_wallet">Haz clic para ver los detalles del presupuesto</string>
   <string name="tutorial_open_history">Arrastra para ver el historial de gastos</string>
   <string name="recalc_budget_on_last_day">Hoy es el último día, no tiene sentido repartir el sobrante</string>

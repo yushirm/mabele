@@ -51,7 +51,7 @@ fun About(
 
             val annotatedString = buildAnnotatedString {
                 withStyle(style = SpanStyle(color = contentColor)) {
-                    append("${stringResource(R.string.developer)} ")
+                    append("${stringResource(R.string.based_on)} ")
                 }
 
                 pushStringAnnotation(
