@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -91,7 +93,7 @@ room {
 // List every test in the log, so CI shows what actually ran.
 tasks.withType<Test>().configureEach {
     // A stuck test fails here instead of holding up the build
-    timeout.set(java.time.Duration.ofMinutes(8))
+    timeout.set(Duration.ofMinutes(8))
     testLogging {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
