@@ -3,6 +3,9 @@ package com.danilkinkin.buckwheat.wallet
 import android.content.Context
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -24,6 +27,7 @@ import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +61,10 @@ class WalletKeyboardTest {
         compose.runOnUiThread {
             WindowCompat.setDecorFitsSystemWindows(compose.activity.window, false)
         }
+        var keyboardSeen = 0
         compose.setContent {
+            keyboardSeen = WindowInsets.ime.getBottom(LocalDensity.current)
+
             BuckwheatTheme {
                 Wallet(
                     forceChange = true,
@@ -66,18 +73,11 @@ class WalletKeyboardTest {
                 )
             }
         }
+        openKeyboard()
         compose.waitForIdle()
-        compose.runOnUiThread {
-            val content = compose.activity.findViewById<ViewGroup>(android.R.id.content)
-            val height = with(compose.density) { keyboardHeight.roundToPx() }
 
-            ViewCompat.dispatchApplyWindowInsets(
-                content.getChildAt(0),
-                WindowInsetsCompat.Builder()
-                    .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
-                    .build(),
-            )
-        }
+        // Otherwise the test below would check nothing
+        assertEquals(with(compose.density) { keyboardHeight.roundToPx() }, keyboardSeen)
 
         val apply = compose.onNodeWithText("Apply")
         apply.performScrollTo()
@@ -85,5 +85,18 @@ class WalletKeyboardTest {
         val keyboardTop = compose.onRoot().getUnclippedBoundsInRoot().bottom - keyboardHeight
         val applyBottom = apply.getUnclippedBoundsInRoot().bottom
         assertTrue("Apply ends at $applyBottom, keyboard starts at $keyboardTop", applyBottom <= keyboardTop)
+    }
+
+    /** Every inset update from now on says the keyboard is open. */
+    private fun openKeyboard() = compose.runOnUiThread {
+        val content = compose.activity.findViewById<ViewGroup>(android.R.id.content)
+        val height = with(compose.density) { keyboardHeight.roundToPx() }
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
+            .setVisible(WindowInsetsCompat.Type.ime(), true)
+            .build()
+
+        ViewCompat.setOnApplyWindowInsetsListener(content) { _, _ -> insets }
+        ViewCompat.requestApplyInsets(content)
     }
 }
