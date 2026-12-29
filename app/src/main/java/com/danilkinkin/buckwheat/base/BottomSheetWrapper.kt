@@ -57,6 +57,12 @@ fun BottomSheetWrapper(
 ) {
     val coroutineScope = rememberCoroutineScope()
 
+    // After a rotation the sheet comes back already open, but without its args.
+    // Restore them before the content is drawn, because the content may need them.
+    remember(state) {
+        appViewModel.sheetStates.value?.get(name)?.let { state.args = it.args }
+    }
+
     observeLiveData(appViewModel.sheetStates) { sheets ->
         if (sheets.containsKey(name)) {
             state.bindCallback(sheets[name]!!.callback)
@@ -99,6 +105,7 @@ fun BottomSheetWrapper(
         },
         key = state.targetValue,
         confirmChange = { state.targetValue !== ModalBottomSheetValue.Hidden },
+        appViewModel = appViewModel,
     )
 
     val statusBarFillProgress = if (statusBarHeight == 0.dp) {
@@ -145,6 +152,7 @@ fun BottomSheetWrapper(
                 },
                 key = statusBarFillProgress,
                 confirmChange = { statusBarFillProgress > 0.5F },
+                appViewModel = appViewModel,
             )
 
             Box {

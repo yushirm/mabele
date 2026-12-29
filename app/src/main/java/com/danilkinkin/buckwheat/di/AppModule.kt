@@ -1,7 +1,6 @@
 package com.danilkinkin.buckwheat.di
 
 import android.content.Context
-import androidx.room.Room
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,15 +15,7 @@ object AppModule {
     @Provides
     fun provideYourDatabase(
         @ApplicationContext app: Context
-    ) = Room.databaseBuilder(
-        app.applicationContext,
-        DatabaseModule::class.java,
-        "buckwheat-db",
-    )
-        .fallbackToDestructiveMigration()
-        .allowMainThreadQueries()
-        .addMigrations(*DatabaseModule.MANUAL_MIGRATIONS)
-        .build()
+    ) = DatabaseModule.open(app.applicationContext)
 
     @Singleton
     @Provides

@@ -59,9 +59,15 @@ import com.danilkinkin.buckwheat.util.titleCase
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import java.util.Currency
+import java.util.Date
 
 fun getCurrencies(): MutableList<Currency> {
-    val currencies = Currency.getAvailableCurrencies().toMutableList()
+    val now = Date()
+
+    // Android also lists old currencies, like ZAL, a second South African rand that ended in 1995
+    val currencies = Currency.getAvailableCurrencies()
+        .filter { android.icu.util.Currency.isAvailable(it.currencyCode, now, now) }
+        .toMutableList()
 
     currencies.sortBy { it.displayName.uppercase() }
 
@@ -87,7 +93,8 @@ fun WorldCurrencyChooserContent(
         coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val index = list.indexOfFirst { it.currencyCode == defaultCurrency.currencyCode }
 
-            scrollState.scrollToItem(index)
+            // Not in the list if it's an old currency picked before those were left out
+            if (index >= 0) scrollState.scrollToItem(index)
         }
     }
 

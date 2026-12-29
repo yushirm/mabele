@@ -21,11 +21,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.di.TUTORIAL_STAGE
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.editor.EditorViewModel
@@ -51,7 +53,8 @@ fun History(
     spendsViewModel: SpendsViewModel = viewModel(),
     appViewModel: AppViewModel = viewModel(),
     editorViewModel: EditorViewModel = viewModel(),
-    readOnly: Boolean = false,
+    pastBudget: PastBudget? = null,
+    readOnly: Boolean = pastBudget != null,
     onClose: () -> Unit = {}
 ) {
     val scrollState = rememberLazyListState()
@@ -59,14 +62,18 @@ fun History(
 
     var historyList by remember { mutableStateOf<List<RowEntity>>(emptyList()) }
     val budget = spendsViewModel.budget.observeAsState(initial = BigDecimal.ZERO)
-    val currency = spendsViewModel.currency.observeAsState(initial = ExtendCurrency.none())
+    val currentCurrency = spendsViewModel.currency.observeAsState(initial = ExtendCurrency.none())
+    val currency = pastBudget?.currency ?: currentCurrency.value
+    val spends = remember(pastBudget) {
+        pastBudget?.let { MutableLiveData(it.spends) } ?: spendsViewModel.spends
+    }
     val startPeriodDate = spendsViewModel.startPeriodDate.observeAsState(initial = Date())
     val finishPeriodDate = spendsViewModel.finishPeriodDate.observeAsState(initial = Date())
     val scrollToBottom = remember { mutableStateOf(true) }
     val tutorial by appViewModel.getTutorialStage(TUTORS.SWIPE_EDIT_SPENT).observeAsState(TUTORIAL_STAGE.NONE)
     var isUserTrySwipe by remember { mutableStateOf(false) }
 
-    observeLiveData(spendsViewModel.spends) { transactions ->
+    observeLiveData(spends) { transactions ->
         val composedList = emptyList<RowEntity>().toMutableList()
         var lastSpentDate: LocalDate? = null
         var lastDayTotal: BigDecimal = BigDecimal.ZERO
@@ -191,7 +198,7 @@ fun History(
                         RowEntityType.DayDivider -> HistoryDateDivider(row.day)
                         RowEntityType.DayTotal -> TotalPerDay(
                             spentPerDay = row.dayTotal!!,
-                            currency = currency.value,
+                            currency = currency,
                         )
                         RowEntityType.Spent -> if (!readOnly) SwipeActions(
                             startActionsConfig = SwipeActionsConfig(
@@ -276,14 +283,14 @@ fun History(
                                 ) {
                                     SpentItem(
                                         transaction = row.transaction!!,
-                                        currency = currency.value
+                                        currency = currency
                                     )
                                 }
                             }
                         } else {
                             SpentItem(
                                 transaction = row.transaction!!,
-                                currency = currency.value
+                                currency = currency
                             )
                         }
                     }
@@ -294,7 +301,7 @@ fun History(
                         WholeBudgetCard(
                             modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp),
                             budget = budget.value,
-                            currency = currency.value,
+                            currency = currency,
                             startDate = startPeriodDate.value,
                             finishDate = finishPeriodDate.value,
                             colors = CardDefaults.cardColors(

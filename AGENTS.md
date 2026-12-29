@@ -45,7 +45,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `home/` | Main screen, and the list of bottom sheets |
 | `editor/`, `keyboard/` | Typing in a spend |
 | `wallet/` | Setting and editing a budget, currency, CSV export |
-| `analytics/`, `history/` | Budget summary, charts, list of spends |
+| `analytics/`, `history/` | Budget summary, charts, list of spends, past budgets |
 | `recalcBudget/` | Asks what to do with money left over from yesterday |
 | `widget/` | Home screen widgets (Glance) |
 | `base/`, `ui/`, `util/`, `effects/` | Shared UI, theme, helpers |
@@ -54,12 +54,15 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 
 State lives in two places that must stay in step, so change them only through `SpendsRepository`:
 
-- **Room `transactions`**: every spend, plus one `INCOME` row (the starting budget) and a `SET_DAILY_BUDGET` row per day.
+- **Room `transactions`**: every spend, plus one `INCOME` row (the starting budget) and a `SET_DAILY_BUDGET` row per day. No `periodId` means it belongs to the current budget.
 - **DataStore `budget`**: the running figures. `budget` is the total, `spent` is everything before today, `dailyBudget` is today's amount and `spentFromDailyBudget` is today's spending.
+
+Past budgets live only in Room. `setBudget` closes the current one: it saves a `budget_periods` row from DataStore and stamps the current transactions with its id. A budget with nothing spent and time left is replaced instead, because that's someone correcting a typo.
 
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
 
 - Money is `BigDecimal` at scale 2, rounded `HALF_EVEN`. Never `Double` or `Float`. `equals` cares about scale, so `100` and `100.00` are different in tests.
+- `Transaction.copy()` drops `uid`. Set it again before an update, or nothing is saved.
 - In the repository, get the time from `GetCurrentDateUseCase`, never `Date()`. Tests depend on it.
 - `INCOME` does not mean salary yet. It's only the starting budget.
 
@@ -72,6 +75,8 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 ## Tests
 
 - They live in `app/src/test` and run with Robolectric.
+- `PastBudgetsTest` uses a real in-memory database. Copy that for new storage tests; the fake DAO is only for the older sums.
+- To see a screen without a phone, call `printScreenshot` in a test and set `showStandardStreams = true` in `app/build.gradle.kts`. The image is in the CI log as base64 `SHOT:` lines. Take both out before merging.
 - Money changes need a test with the sums written out, like the existing ones.
 - Use `assertEquals(expected, actual)`, not Kotlin's `assert`, so a failure shows both amounts.
 
@@ -79,7 +84,7 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 
 - Text goes in `res/values/strings.xml`, in plain English. Leave the other languages alone; they fall back to English.
 - UI is Jetpack Compose. Reuse what's in `base/` before adding something new.
-- New sheets are registered in `home/BottomSheets.kt`.
+- New sheets are registered in `home/BottomSheets.kt`. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
 
 ## Before opening a PR
 

@@ -56,7 +56,6 @@ import com.danilkinkin.buckwheat.ui.colorNotGood
 import com.danilkinkin.buckwheat.util.combineColors
 import com.danilkinkin.buckwheat.util.getWeek
 import com.danilkinkin.buckwheat.util.harmonize
-import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.isZero
 import com.danilkinkin.buckwheat.util.prettyWeekDay
 import com.danilkinkin.buckwheat.util.prettyYearMonth
@@ -79,6 +78,34 @@ data class SpendingDay(
     val spending: BigDecimal,
 )
 
+/** [transactions] must be sorted by date. */
+fun groupByDay(transactions: List<Transaction>): Map<LocalDate, SpendingDay> {
+    val days = mutableMapOf<LocalDate, SpendingDay>()
+    var dailyBudget = BigDecimal.ZERO
+
+    transactions.forEach {
+        if (it.type == TransactionType.INCOME) return@forEach
+
+        val date = it.date.toLocalDate()
+        val day = days[date] ?: SpendingDay(
+            date = it.date,
+            spends = emptyList(),
+            spending = BigDecimal.ZERO,
+            budget = dailyBudget,
+        )
+
+        // The daily budget can come after a spend, when the spend was given an earlier time
+        days[date] = if (it.type == TransactionType.SET_DAILY_BUDGET) {
+            dailyBudget = it.value
+            day.copy(budget = it.value)
+        } else {
+            day.copy(spends = day.spends + it, spending = day.spending + it.value)
+        }
+    }
+
+    return days
+}
+
 @Composable
 fun SpendsCalendar(
     modifier: Modifier = Modifier,
@@ -92,53 +119,7 @@ fun SpendsCalendar(
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
 
-    val spendingDays = remember(transactions) {
-        val days: MutableMap<LocalDate, SpendingDay> =
-            emptyMap<LocalDate, SpendingDay>().toMutableMap()
-        var currDay: SpendingDay? = null
-
-        transactions.forEach {
-            if (it.type == TransactionType.INCOME) {
-                return@forEach
-            }
-
-            if (currDay == null || !isSameDay(currDay!!.date.time, it.date.time)) {
-                if (currDay !== null) {
-                    days[currDay!!.date.toLocalDate()] = currDay!!
-                }
-
-                if (it.type == TransactionType.SET_DAILY_BUDGET) {
-                    currDay = SpendingDay(
-                        date = it.date,
-                        spends = listOf(),
-                        spending = BigDecimal.ZERO,
-                        budget = it.value,
-                    )
-
-                    return@forEach
-                }
-
-                currDay = SpendingDay(
-                    date = it.date,
-                    spends = listOf(it),
-                    spending = it.value,
-                    budget = currDay?.budget ?: BigDecimal.ZERO,
-                )
-
-                return@forEach
-            }
-
-            currDay = currDay!!.copy(
-                spending = currDay!!.spending + it.value, spends = currDay!!.spends.plus(it)
-            )
-        }
-
-        if (currDay != null) {
-            days[currDay!!.date.toLocalDate()] = currDay!!
-        }
-
-        days.toMutableMap()
-    }
+    val spendingDays = remember(transactions) { groupByDay(transactions) }
 
     val calendarState by remember {
         mutableStateOf(
@@ -199,7 +180,7 @@ fun SpendsCalendar(
                             beginningWeek.with(TemporalAdjusters.previousOrSame(getWeek(locale)[0]))
 
                         if (
-                            currentDay.plusDays(6).isAfter(calendarUiState.disabledBefore) &&
+                            !currentDay.plusDays(6).isBefore(calendarUiState.disabledBefore) &&
                             currentDay.isBefore(calendarUiState.disabledAfter!!.plusDays(1))
                         ) {
                             Week(

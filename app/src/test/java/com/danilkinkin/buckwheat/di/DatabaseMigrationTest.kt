@@ -1,0 +1,62 @@
+package com.danilkinkin.buckwheat.di
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+import java.math.BigDecimal
+import java.util.Date
+
+@RunWith(RobolectricTestRunner::class)
+class DatabaseMigrationTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+
+    /** Creates an empty database exactly as that version of the app would have. */
+    private fun createDatabase(name: String, version: Int): SQLiteDatabase {
+        val schema = JSONObject(
+            File("schemas/${DatabaseModule::class.java.name}/$version.json").readText()
+        ).getJSONObject("database")
+        val file = context.getDatabasePath(name).apply { parentFile!!.mkdirs() }
+        val database = SQLiteDatabase.openOrCreateDatabase(file, null)
+
+        schema.getJSONArray("entities").objects().forEach {
+            database.execSQL(it.getString("createSql").replace("\${TABLE_NAME}", it.getString("tableName")))
+        }
+        val setup = schema.getJSONArray("setupQueries")
+        (0 until setup.length()).forEach { database.execSQL(setup.getString(it)) }
+        database.version = version
+
+        return database
+    }
+
+    @Test
+    fun upgradeFrom5KeepsTheCurrentBudget() {
+        createDatabase("upgrade-test", version = 5).use {
+            it.execSQL("INSERT INTO transactions (type, value, date) VALUES ('INCOME', '1000', 1)")
+            it.execSQL("INSERT INTO transactions (type, value, date, comment) VALUES ('SPENT', '12.50', 2, 'Groceries')")
+        }
+
+        // Opens it the way the app does
+        val database = DatabaseModule.open(context, "upgrade-test")
+        val transactions = database.transactionDao().getAll().await()
+
+        assertEquals(listOf(TransactionType.INCOME, TransactionType.SPENT), transactions.map { it.type })
+        assertEquals(BigDecimal("12.50"), transactions[1].value)
+        assertEquals(Date(2), transactions[1].date)
+        assertEquals("Groceries", transactions[1].comment)
+        assertTrue(database.transactionDao().getPastBudgets().await().isEmpty())
+
+        database.close()
+    }
+}

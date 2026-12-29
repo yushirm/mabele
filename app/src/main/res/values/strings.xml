@@ -140,6 +140,8 @@
   <string name="history_title">History</string>
   <string name="view_analytics">View analytics</string>
   <string name="analytics_title">Analytics</string>
+  <string name="past_budgets">Past budgets</string>
+  <string name="past_budget_spent">Spent %1$s of %2$s</string>
   <string name="finish_early">Finish early</string>
   <string name="confirm_finish_budget_title">Finish budget</string>
   <string name="confirm_finish_budget_description">Your current budget will be completed, and you will no longer be able to make any further expenses</string>

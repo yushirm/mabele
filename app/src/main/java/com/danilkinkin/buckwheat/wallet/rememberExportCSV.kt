@@ -13,6 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.errorForReport
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
@@ -28,6 +29,7 @@ fun rememberExportCSV(
     appViewModel: AppViewModel = hiltViewModel(),
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
+    pastBudget: PastBudget? = null,
 ): () -> Unit {
     if (activityResultRegistryOwner === null) return {}
 
@@ -37,10 +39,10 @@ fun rememberExportCSV(
     val context = LocalContext.current
 
     val startPeriodDate by remember {
-        mutableStateOf(spendsViewModel.startPeriodDate.value?.toLocalDate())
+        mutableStateOf((pastBudget?.period?.startDate ?: spendsViewModel.startPeriodDate.value)?.toLocalDate())
     }
     val finishPeriodDate by remember {
-        mutableStateOf(spendsViewModel.finishPeriodDate.value?.let {
+        mutableStateOf((pastBudget?.endDate ?: spendsViewModel.finishPeriodDate.value)?.let {
             LocalDate.now().coerceAtMost(it.toLocalDate())
         })
     }
@@ -86,7 +88,7 @@ fun rememberExportCSV(
                 )
                 val dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
 
-                spendsViewModel.spends.value!!.forEach { spent ->
+                (pastBudget?.spends ?: spendsViewModel.spends.value!!).forEach { spent ->
                     printer.printRecord(
                         spent.value,
                         spent.comment,

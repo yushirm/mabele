@@ -31,6 +31,7 @@ import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
+import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
@@ -59,6 +60,7 @@ fun Wallet(
     val dateToValue = remember { mutableStateOf(spendsViewModel.finishPeriodDate.value) }
     val currency by spendsViewModel.currency.observeAsState()
     val spends by spendsViewModel.spends.observeAsState()
+    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val restedBudgetDistributionMethod by spendsViewModel.restedBudgetDistributionMethod.observeAsState()
 
     val restBudget =
@@ -142,6 +144,8 @@ fun Wallet(
             }
             Column(
                 modifier = Modifier
+                    // Before the scroll, so everything can be scrolled clear of the keyboard
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = navigationBarHeight)
             ) {
@@ -178,6 +182,8 @@ fun Wallet(
                 ) { targetIsEdit ->
                     if (targetIsEdit) {
                         BudgetConstructor(
+                            appViewModel = appViewModel,
+                            spendsViewModel = spendsViewModel,
                             forceChange = forceChange,
                             onChange = { newBudget, finishDate ->
                                 budgetCache = newBudget
@@ -231,6 +237,15 @@ fun Wallet(
                         else -> ""
                     },
                 )
+                if (pastBudgets.isNotEmpty()) {
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_calendar),
+                        text = stringResource(R.string.past_budgets),
+                        onClick = {
+                            appViewModel.openSheet(PathState(PAST_BUDGETS_SHEET))
+                        },
+                    )
+                }
                 AnimatedVisibility(
                     visible = !isChange && !isEdit,
                     enter = fadeIn(
