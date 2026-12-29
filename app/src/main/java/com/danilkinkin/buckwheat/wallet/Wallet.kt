@@ -145,6 +145,7 @@ fun Wallet(
             Column(
                 modifier = Modifier
                     // Before the scroll, so everything can be scrolled clear of the keyboard
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = navigationBarHeight)
             ) {
