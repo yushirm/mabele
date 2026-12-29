@@ -126,6 +126,14 @@ class EditBudgetTest {
     }
 
     private fun openWallet(spendsViewModel: SpendsViewModel) {
+        val main = Thread.currentThread() // TEMP
+        kotlin.concurrent.thread(isDaemon = true) { // TEMP
+            Thread.sleep(25000)
+            repeat(3) { n ->
+                println("STACK $n\n" + main.stackTrace.take(70).joinToString("\n") { "STK $it" })
+                Thread.sleep(2000)
+            }
+        }
         // The summary animates forever, so the clock never goes idle by itself
         compose.mainClock.autoAdvance = false
         compose.setContent {
