@@ -1,11 +1,11 @@
 name: Build
 
+# Runs on every pull request, docs included. master only accepts a PR once the
+# "apk" job has passed, so a skipped run or a renamed job would block merging.
 on:
   push:
     branches: [master]
-    paths-ignore: ['**.md']
   pull_request:
-    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
