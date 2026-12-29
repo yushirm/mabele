@@ -1,6 +1,7 @@
 package com.danilkinkin.buckwheat.base
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -18,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+@OptIn(ExperimentalMaterialApi::class)
 @RunWith(RobolectricTestRunner::class)
 class BottomSheetRestoreTest {
     @get:Rule
