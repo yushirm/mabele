@@ -2,16 +2,26 @@ package com.danilkinkin.buckwheat.data.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 
 @Dao
 interface TransactionDao {
-    @Query("SELECT * FROM transactions ORDER BY date ASC")
+    // Unless the name says otherwise, queries cover the current budget only
+
+    @Query("SELECT * FROM transactions WHERE periodId IS NULL ORDER BY date ASC")
     fun getAll(): LiveData<List<Transaction>>
 
-    @Query("SELECT * FROM transactions WHERE type = :type ORDER BY date ASC")
+    @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type = :type ORDER BY date ASC")
     fun getAll(type: TransactionType): LiveData<List<Transaction>>
+
+    @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type = :type ORDER BY date DESC, uid DESC LIMIT 1")
+    fun getLast(type: TransactionType): Transaction?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE periodId IS NULL")
+    fun count(): Int
 
     @Query("SELECT * FROM transactions WHERE uid = :uid")
     fun getById(uid: Int): Transaction?
@@ -25,6 +35,28 @@ interface TransactionDao {
     @Query("DELETE FROM transactions WHERE uid = :uid")
     fun deleteById(uid: Int)
 
-    @Query("DELETE FROM transactions")
-    fun deleteAll()
+    @Query("DELETE FROM transactions WHERE periodId IS NULL")
+    fun deleteCurrent()
+
+    // Past budgets
+
+    @Insert
+    fun insertPeriod(period: BudgetPeriod): Long
+
+    @Query("UPDATE transactions SET periodId = :periodId WHERE periodId IS NULL")
+    fun moveCurrentToPeriod(periodId: Int)
+
+    /** Files the current budget's transactions under [period], leaving the current budget empty. */
+    @androidx.room.Transaction
+    fun closeCurrent(period: BudgetPeriod) {
+        moveCurrentToPeriod(insertPeriod(period).toInt())
+    }
+
+    @androidx.room.Transaction
+    @Query("SELECT * FROM budget_periods ORDER BY startDate DESC, uid DESC")
+    fun getPastBudgets(): LiveData<List<PastBudget>>
+
+    /** Most used first, from the current and past budgets. */
+    @Query("SELECT comment FROM transactions WHERE comment != '' GROUP BY comment ORDER BY COUNT(*) DESC")
+    fun getTagsFromAllBudgets(): LiveData<List<String>>
 }

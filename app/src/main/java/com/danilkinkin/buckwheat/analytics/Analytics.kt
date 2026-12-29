@@ -38,6 +38,7 @@ import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
@@ -148,6 +149,7 @@ fun Analytics(
                             SpendsCountCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 count = spends.size,
+                                onClick = { appViewModel.openSheet(PathState(VIEWER_HISTORY_SHEET)) },
                             )
                             if (!afterMigrationToTransactions.value) {
                                 Spacer(modifier = Modifier.height(36.dp))

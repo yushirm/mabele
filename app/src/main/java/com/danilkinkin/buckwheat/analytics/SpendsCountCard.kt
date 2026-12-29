@@ -18,10 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
-import com.danilkinkin.buckwheat.data.AppViewModel
-import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,14 +26,12 @@ import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 fun SpendsCountCard(
     modifier: Modifier = Modifier,
     count: Int,
-    appViewModel: AppViewModel = hiltViewModel(),
+    onClick: () -> Unit,
 ) {
     Card(
         modifier = modifier.height(IntrinsicSize.Min),
         shape = CircleShape,
-        onClick = {
-            appViewModel.openSheet(PathState(VIEWER_HISTORY_SHEET))
-        }
+        onClick = onClick,
     ) {
         val textColor = LocalContentColor.current
 
@@ -88,6 +83,7 @@ private fun Preview() {
     BuckwheatTheme {
         SpendsCountCard(
             count = 348,
+            onClick = {},
         )
     }
 }
@@ -98,6 +94,7 @@ private fun PreviewNightMode() {
     BuckwheatTheme {
         SpendsCountCard(
             count = 348,
+            onClick = {},
         )
     }
 }

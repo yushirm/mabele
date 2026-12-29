@@ -1,11 +1,13 @@
 package com.danilkinkin.buckwheat.di
 
+import android.content.Context
 import androidx.room.*
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.danilkinkin.buckwheat.data.dao.StorageDao
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.Storage
 import com.danilkinkin.buckwheat.data.entities.Transaction
 
@@ -48,12 +50,14 @@ val AutoMigration4to5: Migration = object : Migration(4, 5) {
 }
 
 @Database(
-    entities = [Transaction::class, Storage::class],
-    version = 5,
+    entities = [Transaction::class, Storage::class, BudgetPeriod::class],
+    version = 6,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AutoMigration1to2::class),
         AutoMigration(from = 2, to = 3, spec = AutoMigration2to3::class),
         AutoMigration(from = 3, to = 4, spec = AutoMigration3to4::class),
+        // 4 to 5 is manual, below. 5 to 6 adds past budgets.
+        AutoMigration(from = 5, to = 6),
     ],
     exportSchema = true
 )
@@ -65,6 +69,13 @@ abstract class DatabaseModule : RoomDatabase() {
     abstract fun storageDao(): StorageDao
 
     companion object {
-        val MANUAL_MIGRATIONS = arrayOf<Migration>(AutoMigration4to5)
+        private val MANUAL_MIGRATIONS = arrayOf<Migration>(AutoMigration4to5)
+
+        // No destructive fallback: if a migration is missing the app must fail, not wipe data
+        fun open(context: Context, name: String = "buckwheat-db"): DatabaseModule =
+            Room.databaseBuilder(context, DatabaseModule::class.java, name)
+                .allowMainThreadQueries()
+                .addMigrations(*MANUAL_MIGRATIONS)
+                .build()
     }
 }

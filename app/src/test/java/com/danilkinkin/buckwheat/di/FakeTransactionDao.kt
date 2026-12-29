@@ -3,6 +3,8 @@ package com.danilkinkin.buckwheat.di
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 
@@ -33,8 +35,20 @@ class FakeTransactionDao: TransactionDao {
         spends.removeIf { it.uid == uid }
     }
 
-    override fun deleteAll() {
+    override fun getLast(type: TransactionType): Transaction? = spends.lastOrNull { it.type == type }
 
-    }
+    // Past budgets are tested against a real database, in PastBudgetsTest
+
+    override fun count() = 0
+
+    override fun deleteCurrent() {}
+
+    override fun insertPeriod(period: BudgetPeriod) = 0L
+
+    override fun moveCurrentToPeriod(periodId: Int) {}
+
+    override fun getPastBudgets(): LiveData<List<PastBudget>> = MutableLiveData(emptyList())
+
+    override fun getTagsFromAllBudgets(): LiveData<List<String>> = MutableLiveData(emptyList())
 
 }

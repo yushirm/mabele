@@ -7,10 +7,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.asFlow
-import androidx.lifecycle.map
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -50,17 +50,9 @@ class SpendsRepository @Inject constructor(
     fun getAllTransactions(): LiveData<List<Transaction>> = transactionDao.getAll()
     fun getAllSpends(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.SPENT)
 
-    fun getAllTags(): LiveData<List<String>> = transactionDao.getAll().map { transactions ->
-        transactions
-            .asSequence()
-            .filter { transaction -> transaction.comment.isNotEmpty() }
-            .groupBy { it.comment }
-            .map { it.key to it.value.size }
-            .sortedBy { -it.second }
-            .map { it.first }
-            .distinct()
-            .toList()
-    }
+    fun getPastBudgets(): LiveData<List<PastBudget>> = transactionDao.getPastBudgets()
+
+    fun getAllTags(): LiveData<List<String>> = transactionDao.getTagsFromAllBudgets()
 
     fun getBudget() = context.budgetDataStore.data.map {
         (it[budgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO).setScale(2)
@@ -129,7 +121,35 @@ class SpendsRepository @Inject constructor(
         }
     }
 
+    // Keeps the current budget in history, so a new one can start
+    private suspend fun closeCurrentBudget() {
+        if (transactionDao.count() == 0) return
+
+        val now = getCurrentDateUseCase()
+        val finishDate = getFinishPeriodDate().first() ?: now
+        val actualFinishDate = getFinishPeriodActualDate().first()
+        val isFinished = actualFinishDate != null || finishDate <= now
+
+        // Still being set up: nothing spent yet and time left, so there's nothing to remember
+        if (!isFinished && transactionDao.getLast(TransactionType.SPENT) == null) {
+            transactionDao.deleteCurrent()
+            return
+        }
+
+        transactionDao.closeCurrent(
+            BudgetPeriod(
+                amount = getBudget().first(),
+                currency = getCurrency().first().value,
+                startDate = getStartPeriodDate().first(),
+                finishDate = finishDate,
+                actualFinishDate = actualFinishDate ?: now.takeIf { !isFinished },
+            )
+        )
+    }
+
     suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date) {
+        closeCurrentBudget()
+
         context.budgetDataStore.edit {
             it[budgetStoreKey] = newBudget.toString()
             it[spentStoreKey] = BigDecimal.ZERO.toString()
@@ -150,7 +170,6 @@ class SpendsRepository @Inject constructor(
             )
         }
 
-        transactionDao.deleteAll()
         transactionDao.insert(
             Transaction(
                 TransactionType.INCOME,
@@ -181,9 +200,7 @@ class SpendsRepository @Inject constructor(
             )
         }
 
-        val incomeTransaction = transactionDao.getAll(TransactionType.INCOME).asFlow().first().first()
-
-        transactionDao.update(incomeTransaction.copy(value = newBudget))
+        updateLastValue(TransactionType.INCOME, newBudget)
 
         updateDailyBudget(whatBudgetForDay())
     }
@@ -218,9 +235,14 @@ class SpendsRepository @Inject constructor(
             )
         }
 
+        updateLastValue(TransactionType.SET_DAILY_BUDGET, newDailyBudget)
+    }
 
-        val setDailyBudgetTransaction = transactionDao.getAll(TransactionType.SET_DAILY_BUDGET).asFlow().first().last()
-        transactionDao.update(setDailyBudgetTransaction.copy(value = newDailyBudget))
+    private fun updateLastValue(type: TransactionType, value: BigDecimal) {
+        val transaction = transactionDao.getLast(type) ?: return
+
+        // copy() drops the uid, and without it the update matches nothing
+        transactionDao.update(transaction.copy(value = value).also { it.uid = transaction.uid })
     }
 
     suspend fun setDailyBudget(newDailyBudget: BigDecimal) {

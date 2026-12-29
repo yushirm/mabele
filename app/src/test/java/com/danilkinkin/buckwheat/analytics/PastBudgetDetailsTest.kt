@@ -1,0 +1,93 @@
+package com.danilkinkin.buckwheat.analytics
+
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.SavedStateHandle
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.DatabaseModule
+import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
+import com.danilkinkin.buckwheat.di.SettingsRepository
+import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.toDate
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.math.BigDecimal
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "en-rZA-w360dp-h1600dp-xhdpi")
+class PastBudgetDetailsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun day(day: Int) = LocalDate.of(2025, 3, day).toDate()
+
+    private fun show(vararg spends: Pair<Int, Int>) {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val database = Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val appViewModel = AppViewModel(SavedStateHandle(), SettingsRepository(context))
+        val spendsViewModel = SpendsViewModel(
+            SavedStateHandle(),
+            SpendsRepository(context, database.transactionDao(), GetCurrentDateUseCase()),
+        )
+        val budget = PastBudget(
+            period = BudgetPeriod(BigDecimal(1000), "ZAR", day(1), day(10), null),
+            transactions = (1..10).map {
+                Transaction(TransactionType.SET_DAILY_BUDGET, BigDecimal(100), day(it))
+            } + spends.map { (day, amount) ->
+                Transaction(TransactionType.SPENT, BigDecimal(amount), day(day), "Groceries")
+            },
+        )
+
+        // The cards animate forever, so the clock never goes idle by itself
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BuckwheatTheme {
+                PastBudgetDetails(budget, spendsViewModel, appViewModel)
+            }
+        }
+        compose.mainClock.advanceTimeBy(1000)
+    }
+
+    @Test
+    fun showsABudget() {
+        show(1 to 50, 2 to 150, 4 to 25)
+
+        compose.onNodeWithText("01 Mar 2025 – 10 Mar 2025").assertIsDisplayed()
+        compose.onNodeWithText("Starting budget").assertIsDisplayed()
+        compose.onNodeWithText("Export to CSV").assertExists()
+        compose.printScreenshot("details")
+    }
+
+    @Test
+    fun showsAnOverspentBudget() {
+        show(1 to 1500)
+
+        compose.onNodeWithText("Export to CSV").assertExists()
+    }
+
+    @Test
+    fun showsABudgetWithoutSpends() {
+        show()
+
+        compose.onNodeWithText("Wow, you haven't spent anything in this period").assertIsDisplayed()
+        compose.onNodeWithText("Export to CSV").assertDoesNotExist()
+    }
+}

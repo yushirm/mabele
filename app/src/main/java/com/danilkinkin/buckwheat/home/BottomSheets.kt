@@ -12,6 +12,7 @@ import com.danilkinkin.buckwheat.base.BottomSheetWrapper
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.editor.toolbar.DEBUG_MENU_SHEET
 import com.danilkinkin.buckwheat.editor.toolbar.DebugMenu
@@ -22,6 +23,11 @@ import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.NewDayBudgetDescr
 import com.danilkinkin.buckwheat.effects.Confetti
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.Analytics
+import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
+import com.danilkinkin.buckwheat.analytics.PAST_BUDGET_ARG
+import com.danilkinkin.buckwheat.analytics.PAST_BUDGET_SHEET
+import com.danilkinkin.buckwheat.analytics.PastBudgetDetails
+import com.danilkinkin.buckwheat.analytics.PastBudgets
 import com.danilkinkin.buckwheat.analytics.VIEWER_HISTORY_SHEET
 import com.danilkinkin.buckwheat.analytics.ViewerHistory
 import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
@@ -139,8 +145,28 @@ fun BottomSheets(
         )
     }
 
+    BottomSheetWrapper(name = PAST_BUDGETS_SHEET) { state ->
+        PastBudgets(
+            onClose = {
+                coroutineScope.launch { state.hide() }
+            }
+        )
+    }
+
+    BottomSheetWrapper(name = PAST_BUDGET_SHEET) { state ->
+        PastBudgetDetails(
+            budget = state.args[PAST_BUDGET_ARG] as PastBudget,
+            activityResultRegistryOwner = activityResultRegistryOwner,
+            onClose = {
+                coroutineScope.launch { state.hide() }
+            }
+        )
+    }
+
+    // Opens over the current budget's summary and over a past budget, so it comes after both
     BottomSheetWrapper(name = VIEWER_HISTORY_SHEET) {
         ViewerHistory(
+            pastBudget = it.args[PAST_BUDGET_ARG] as PastBudget?,
             onClose = {
                 coroutineScope.launch { it.hide() }
             }

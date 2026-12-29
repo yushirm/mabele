@@ -25,6 +25,10 @@ data class Transaction(
 
     @ColumnInfo(name = "comment", defaultValue = "")
     val comment: String = "",
+
+    /** The closed budget this belongs to, or null for the current one. */
+    @ColumnInfo(name = "periodId")
+    val periodId: Int? = null,
 ) {
     @PrimaryKey(autoGenerate = true) var uid: Int = 0
 }

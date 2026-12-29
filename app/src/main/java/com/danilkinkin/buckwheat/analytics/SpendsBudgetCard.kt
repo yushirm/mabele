@@ -119,7 +119,7 @@ fun SpendsBudgetCard(
                         ),
                     )
                     .fillMaxHeight()
-                    .fillMaxWidth(percent.toFloat()),
+                    .fillMaxWidth(percent.toFloat().coerceIn(0f, 1f)),
             )
         }
     )

@@ -24,6 +24,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.history.History
 
 const val VIEWER_HISTORY_SHEET = "viewerHistory"
@@ -32,6 +33,7 @@ const val VIEWER_HISTORY_SHEET = "viewerHistory"
 fun ViewerHistory(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     appViewModel: AppViewModel = hiltViewModel(),
+    pastBudget: PastBudget? = null,
     onClose: () -> Unit = {},
 ) {
     val localBottomSheetScrollState = LocalBottomSheetScrollState.current
@@ -63,6 +65,9 @@ fun ViewerHistory(
                 Spacer(Modifier.width(48.dp))
             }
             History(
+                spendsViewModel = spendsViewModel,
+                appViewModel = appViewModel,
+                pastBudget = pastBudget,
                 readOnly = true,
             )
         }
