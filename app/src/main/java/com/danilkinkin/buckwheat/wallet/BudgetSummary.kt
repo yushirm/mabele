@@ -6,6 +6,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.analytics.RestAndSpentBudgetCard
 import com.danilkinkin.buckwheat.analytics.WholeBudgetCard
@@ -13,6 +14,7 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 
 @Composable
 fun BudgetSummary(
+    appViewModel: AppViewModel = hiltViewModel(),
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     onEdit: () -> Unit = {},
 ) {
@@ -23,7 +25,9 @@ fun BudgetSummary(
     Column(Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp)) {
         RestAndSpentBudgetCard(
             modifier = Modifier,
-            bigVariant = true
+            bigVariant = true,
+            appViewModel = appViewModel,
+            spendsViewModel = spendsViewModel,
         )
         Spacer(modifier = Modifier.height(16.dp))
 

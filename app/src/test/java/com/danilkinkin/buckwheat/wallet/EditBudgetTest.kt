@@ -1,18 +1,23 @@
 package com.danilkinkin.buckwheat.wallet
 
 import android.content.Context
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -33,13 +38,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
 
 /** What the screen shows must be what gets saved. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h1200dp-xhdpi")
 class EditBudgetTest {
     @get:Rule
@@ -110,5 +118,61 @@ class EditBudgetTest {
             spendsViewModel.finishPeriodActualDate.value == null
         }
         assertEquals(BigDecimal("900.00"), spendsViewModel.budget.value)
+    }
+
+    private fun openWallet(spendsViewModel: SpendsViewModel) {
+        // The summary animates forever, so the clock never goes idle by itself
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BuckwheatTheme {
+                Wallet(appViewModel = appViewModel, spendsViewModel = spendsViewModel)
+            }
+        }
+        compose.mainClock.advanceTimeBy(1000)
+    }
+
+    private fun tap(description: String) {
+        compose.onNodeWithContentDescription(description).performClick()
+        compose.mainClock.advanceTimeBy(1000)
+    }
+
+    private fun type(amount: String) {
+        compose.onNode(hasSetTextAction()).performTextReplacement(amount)
+        compose.mainClock.advanceTimeBy(1000)
+    }
+
+    @Test
+    fun raisingTheBudgetAddsATopUp() {
+        val spendsViewModel = loadedViewModel()
+        spendsViewModel.topUps.observeForever { }
+        openWallet(spendsViewModel)
+        tap("Change budget")
+        type("1500")
+
+        compose.onNodeWithText("Top-up: 500").assertIsDisplayed()
+        // 1500 / 10 days
+        compose.onNodeWithText("150", substring = true).assertIsDisplayed()
+        printScreenshot("edit", compose.activity)
+
+        compose.onNodeWithText("Change budget").performClick()
+        compose.waitUntil(5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            spendsViewModel.topUps.value.orEmpty().isNotEmpty()
+        }
+        assertEquals(BigDecimal("500.00"), spendsViewModel.topUps.value!!.single().value)
+        compose.mainClock.advanceTimeBy(1000)
+        printScreenshot("summary", compose.activity)
+    }
+
+    @Test
+    fun goingBackForgetsWhatWasTyped() {
+        openWallet(loadedViewModel())
+        tap("Change budget")
+        type("7000")
+        tap("Cancel editing")
+        tap("Change budget")
+
+        assertEquals("1000", shownAmount())
+        compose.onNodeWithText("Top-up", substring = true).assertDoesNotExist()
     }
 }

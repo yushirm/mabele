@@ -110,11 +110,16 @@ fun Wallet(
             ) {
                 if (!forceChange && isEdit) {
                     IconButton(
-                        onClick = { isEdit = false },
+                        onClick = {
+                            isEdit = false
+                            // Forget what was typed, or the next edit would save it unseen
+                            budgetCache = budget
+                            dateToValue.value = finishPeriodDate
+                        },
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.cancel_editing),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -137,7 +142,7 @@ fun Wallet(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_edit),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.change_budget),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -195,6 +200,8 @@ fun Wallet(
                         )
                     } else {
                         BudgetSummary(
+                            appViewModel = appViewModel,
+                            spendsViewModel = spendsViewModel,
                             onEdit = {
                                 isEdit = true
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
