@@ -42,7 +42,7 @@ fun rememberExportCSV(
         mutableStateOf((pastBudget?.period?.startDate ?: spendsViewModel.startPeriodDate.value)?.toLocalDate())
     }
     val finishPeriodDate by remember {
-        mutableStateOf((pastBudget?.period?.finishDate ?: spendsViewModel.finishPeriodDate.value)?.let {
+        mutableStateOf((pastBudget?.endDate ?: spendsViewModel.finishPeriodDate.value)?.let {
             LocalDate.now().coerceAtMost(it.toLocalDate())
         })
     }

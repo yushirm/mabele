@@ -1,0 +1,50 @@
+package com.danilkinkin.buckwheat.analytics
+
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.toDate
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+class GroupByDayTest {
+    private fun row(type: TransactionType, amount: Int, day: Int, hour: Int) = Transaction(
+        type, BigDecimal(amount), LocalDateTime.of(2026, 3, day, hour, 0).toDate(),
+    )
+
+    @Test
+    fun spendBeforeTheDailyBudgetWasSet() {
+        // Budget set at 10:00, then a coffee from 08:00 is added
+        val day = groupByDay(
+            listOf(
+                row(TransactionType.SPENT, 30, day = 1, hour = 8),
+                row(TransactionType.INCOME, 1000, day = 1, hour = 10),
+                row(TransactionType.SET_DAILY_BUDGET, 100, day = 1, hour = 10),
+                row(TransactionType.SPENT, 20, day = 1, hour = 12),
+            )
+        ).getValue(LocalDate.of(2026, 3, 1))
+
+        // 30 + 20, without the daily budget
+        assertEquals(BigDecimal(50), day.spending)
+        assertEquals(BigDecimal(100), day.budget)
+        assertEquals(2, day.spends.size)
+    }
+
+    @Test
+    fun dayTheAppWasNotOpenedUsesTheLastDailyBudget() {
+        val days = groupByDay(
+            listOf(
+                row(TransactionType.SET_DAILY_BUDGET, 100, day = 1, hour = 10),
+                row(TransactionType.SPENT, 40, day = 2, hour = 9),
+                row(TransactionType.SET_DAILY_BUDGET, 90, day = 3, hour = 9),
+            )
+        )
+
+        assertEquals(BigDecimal(100), days.getValue(LocalDate.of(2026, 3, 2)).budget)
+        assertEquals(BigDecimal(40), days.getValue(LocalDate.of(2026, 3, 2)).spending)
+        assertEquals(BigDecimal(90), days.getValue(LocalDate.of(2026, 3, 3)).budget)
+        assertEquals(BigDecimal.ZERO, days.getValue(LocalDate.of(2026, 3, 3)).spending)
+    }
+}

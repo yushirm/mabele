@@ -190,7 +190,7 @@ fun PastBudgetDetails(
 @Composable
 private fun datesOf(budget: PastBudget): String {
     val startDate = budget.period.startDate
-    val finishDate = budget.period.actualFinishDate ?: budget.period.finishDate
+    val finishDate = budget.endDate
     val isSameYear = startDate.toLocalDate().year == finishDate.toLocalDate().year
 
     val start = prettyDate(

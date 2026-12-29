@@ -132,7 +132,9 @@ class PastBudgetsTest {
 
         setBudget(500, days = 5)
 
-        assertEquals(endedOn, repository.getPastBudgets().await().single().period.actualFinishDate)
+        val past = repository.getPastBudgets().await().single()
+        assertEquals(endedOn, past.period.actualFinishDate)
+        assertEquals(endedOn, past.endDate)
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.room.Embedded
 import androidx.room.Relation
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import java.math.BigDecimal
+import java.util.Date
 
 /** A closed budget with everything that happened in it. */
 data class PastBudget(
@@ -21,6 +22,10 @@ data class PastBudget(
 
     val spent: BigDecimal
         get() = spends.fold(BigDecimal.ZERO) { total, spend -> total + spend.value }
+
+    /** The day it really ended, which is earlier than planned if it was finished early. */
+    val endDate: Date
+        get() = period.actualFinishDate ?: period.finishDate
 
     val currency: ExtendCurrency
         get() = ExtendCurrency.getInstance(period.currency)

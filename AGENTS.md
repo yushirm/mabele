@@ -84,7 +84,7 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 
 - Text goes in `res/values/strings.xml`, in plain English. Leave the other languages alone; they fall back to English.
 - UI is Jetpack Compose. Reuse what's in `base/` before adding something new.
-- New sheets are registered in `home/BottomSheets.kt`.
+- New sheets are registered in `home/BottomSheets.kt`. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
 
 ## Before opening a PR
 

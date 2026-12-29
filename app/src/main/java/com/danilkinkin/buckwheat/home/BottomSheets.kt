@@ -154,13 +154,18 @@ fun BottomSheets(
     }
 
     BottomSheetWrapper(name = PAST_BUDGET_SHEET) { state ->
-        PastBudgetDetails(
-            budget = state.args[PAST_BUDGET_ARG] as PastBudget,
-            activityResultRegistryOwner = activityResultRegistryOwner,
-            onClose = {
-                coroutineScope.launch { state.hide() }
-            }
-        )
+        // Missing when Android restarts the app in the background. The sheet then closes itself.
+        val budget = state.args[PAST_BUDGET_ARG] as PastBudget?
+
+        if (budget !== null) {
+            PastBudgetDetails(
+                budget = budget,
+                activityResultRegistryOwner = activityResultRegistryOwner,
+                onClose = {
+                    coroutineScope.launch { state.hide() }
+                }
+            )
+        }
     }
 
     // Opens over the current budget's summary and over a past budget, so it comes after both
