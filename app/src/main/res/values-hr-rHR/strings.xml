@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat prošireno</string>
-  <string name="app_widget_minimal_name">Buckwheat minimalno</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele prošireno</string>
+  <string name="app_widget_minimal_name">Mabele minimalno</string>
   <string name="rest_budget_for_today">Za danas</string>
   <string name="new_daily_budget_short">Novi dnevni</string>
   <string name="new_daily_budget">Novi dnevni budžet</string>
@@ -61,7 +61,7 @@
   <string name="locale_system">Sustavni</string>
   <string name="version">Verzija: %1$s</string>
   <string name="about">O aplikaciji</string>
-  <string name="description">Buckwheat je aplikacija koja Vam pomaže pametno trošiti novac. Zapisivanje svakog troška daje Vam čistu sliku o iznosima i načinu na koji trošite novac.</string>
+  <string name="description">Mabele je aplikacija koja Vam pomaže pametno trošiti novac. Zapisivanje svakog troška daje Vam čistu sliku o iznosima i načinu na koji trošite novac.</string>
   <string name="report_bug">Prijavite grešku</string>
   <string name="contribute">Doprinesite</string>
   <string name="developer">Razvoj i dizajn:</string>
@@ -88,7 +88,7 @@
   <string name="advice_title">Dobro Vam ide</string>
   <string name="advice_description">Zapišite sve troškove i ne brinite o prelaženju budžeta jer troškovi nisu uvijek konstantni.</string>
   <string name="hello">Bok!</string>
-  <string name="onboarding_title">Dobro došli u Buckwheat! Krenimo štedit zajedno</string>
+  <string name="onboarding_title">Dobro došli u Mabele! Krenimo štedit zajedno</string>
   <string name="set_period_title">Postavi budžet</string>
   <string name="help_set_budget_title">Odredite budžet</string>
   <string name="help_set_budget_description">Izračunajte koliko novaca Vam približno treba za određeno razdoblje (npr. mjesec dana) i unesite taj iznos u aplikaciju. Ako to ne možete izračunati, navedite neku grubu procjenu (npr. pola plaće) pa ćete ubuduće moći preciznije izračunati budžet</string>
@@ -120,7 +120,7 @@
   <string name="cancel_editing">Otkaži uređivanje</string>
   <string name="over">preko</string>
   <string name="home_widgets_label">Widgeti za zaslon</string>
-  <string name="try_home_widgets_desc">Buckwheat sada ima widgete. Isprobajte ih sada i pratite potrošnju sa svojeg početnog zaslona</string>
+  <string name="try_home_widgets_desc">Mabele sada ima widgete. Isprobajte ih sada i pratite potrošnju sa svojeg početnog zaslona</string>
   <string name="tutorial_open_wallet">Dotaknite za detalje budžeta</string>
   <string name="tutorial_open_history">Potegnite za prikaz povijesti potrošnje</string>
   <string name="recalc_budget_on_last_day">Danas je posljednji dan pa nema smisla distribuirati</string>

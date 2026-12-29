@@ -10,17 +10,32 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.danilkinkin.buckwheat"
+        applicationId = "io.github.yushirm.mabele"
         minSdk = 29
         targetSdk = 36
-        versionCode = 29
-        versionName = "4.8.0"
+        versionCode = 1
+        versionName = "0.1.0"
         testInstrumentationRunner = "com.danilkinkin.buckwheat.CustomTestRunner"
     }
 
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
         arg("dagger.hilt.disableModulesHaveInstallInCheck", "true")
+    }
+
+    // Set by CI once the signing secrets exist. Without them, builds use the
+    // debug key, which differs per machine, so updates won't install over each other.
+    val releaseKeystore = System.getenv("MABELE_KEYSTORE_FILE")
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("MABELE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MABELE_KEY_ALIAS")
+                keyPassword = System.getenv("MABELE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -30,7 +45,7 @@ android {
 
         getByName("release") {
             isMinifyEnabled = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -81,7 +81,7 @@ fun BugReporter(onClose: () -> Unit = {}) {
                     onClick = {
                         openInBrowser(
                             context,
-                            "https://github.com/danilkinkin/buckwheat/issues",
+                            "https://github.com/yushirm/mabele/issues",
                         )
                         onClose()
                     },
@@ -96,8 +96,8 @@ fun BugReporter(onClose: () -> Unit = {}) {
                     onClick = {
                         sendEmail(
                             context,
-                            arrayOf("hello@danilkinkin.com"),
-                            "Buckwheat bug report",
+                            emptyArray(),
+                            "Mabele bug report",
                             """
     
     

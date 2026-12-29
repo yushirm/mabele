@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat étendu</string>
-  <string name="app_widget_minimal_name">Buckwheat réduit</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele étendu</string>
+  <string name="app_widget_minimal_name">Mabele réduit</string>
   <string name="rest_budget_for_today">Pour aujourd\'hui</string>
   <string name="new_daily_budget_short">Nouvelle journée</string>
   <string name="new_daily_budget">Nouveau budget journalier</string>
@@ -65,7 +65,7 @@
   <string name="locale_system">Système</string>
   <string name="version">Version : %1$s</string>
   <string name="about">À propos</string>
-  <string name="description">Buckwheat vous aide à dépenser votre argent de façon raisonnée.
+  <string name="description">Mabele vous aide à dépenser votre argent de façon raisonnée.
         Écrire chaque dépense soulage l\'esprit et vous donne une idée de combien et comment vous
         pouvez dépenser.</string>
   <string name="report_bug">Rapporter un bug</string>
@@ -97,7 +97,7 @@
   <string name="advice_description">Écrivez toutes vos dépenses et ne vous inquiétez pas si vous
         dépassez votre budget, les dépenses ne sont pas une grandeur constante.</string>
   <string name="hello">Bonjour!</string>
-  <string name="onboarding_title">Bienvenue sur Buckwheat, allons faire quelques économies
+  <string name="onboarding_title">Bienvenue sur Mabele, allons faire quelques économies
         ensemble</string>
   <string name="set_period_title">Mettre en place un budget</string>
   <string name="help_set_budget_title">Établissez votre budget</string>

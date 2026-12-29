@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat întinsă</string>
-  <string name="app_widget_minimal_name">Buckwheat minimă</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele întinsă</string>
+  <string name="app_widget_minimal_name">Mabele minimă</string>
   <string name="rest_budget_for_today">Pentru azi</string>
   <string name="new_daily_budget_short">Nou pentru azi</string>
   <string name="new_daily_budget">Bugetul zilnic nou</string>
@@ -61,7 +61,7 @@
   <string name="locale_system">De sistem</string>
   <string name="version">Versiune: %1$s</string>
   <string name="about">Despre aplicație</string>
-  <string name="description">Buckwheat este o aplicație care te ajută să-ți cheltuiești banii într-un mod mai înțelept. Fiecare cheltuială notată îți limpezește mintea și îți dă o idee de cât de mult poți cheltui și pe ce.</string>
+  <string name="description">Mabele este o aplicație care te ajută să-ți cheltuiești banii într-un mod mai înțelept. Fiecare cheltuială notată îți limpezește mintea și îți dă o idee de cât de mult poți cheltui și pe ce.</string>
   <string name="report_bug">Raportează o problemă</string>
   <string name="contribute">Contribuie</string>
   <string name="developer">Dezvoltare și design:</string>
@@ -88,7 +88,7 @@
   <string name="advice_title">Sunteți pe calea cea bună</string>
   <string name="advice_description">Scrieți toate cheltuielile și nu vă îngrijorați dacă treceți peste buget, cheltuielile nu sunt un lucru constant.</string>
   <string name="hello">Salut!</string>
-  <string name="onboarding_title">Bun venit la Buckwheat, hai să salvăm bani împreună</string>
+  <string name="onboarding_title">Bun venit la Mabele, hai să salvăm bani împreună</string>
   <string name="set_period_title">Setează un buget</string>
   <string name="help_set_budget_title">Stabilește un buget</string>
   <string name="help_set_budget_description">Calculează aproximativ de câți bani ai nevoie pentru o perioadă de timp, cum ar fi o lună, și introdu-o în aplicație. Dacă nu poți calcula, seteaz-o aproximativ, de exemplu, jumătate din salariu, și după mai mult timp o poți edita într-o valoare mai precisă</string>
@@ -120,7 +120,7 @@
   <string name="cancel_editing">Anulează editarea</string>
   <string name="over">sfârșit</string>
   <string name="home_widgets_label">Widgeturi pe ecranul de pornire</string>
-  <string name="try_home_widgets_desc">Buckwheat are acum widgeturi. Încearcă-le și ține evidența bugetului tău direct de pe ecranul de pornire</string>
+  <string name="try_home_widgets_desc">Mabele are acum widgeturi. Încearcă-le și ține evidența bugetului tău direct de pe ecranul de pornire</string>
   <string name="tutorial_open_wallet">Faceți clic pentru a vedea detaliile bugetului</string>
   <string name="tutorial_open_history">Trageți pentru a vedea istoricul cheltuielilor</string>
   <string name="recalc_budget_on_last_day">Astăzi este ultima zi, nu are sens să distribui</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Buckwheat</string>
-  <string name="app_widget_extend_name">Buckwheat erweitert</string>
-  <string name="app_widget_minimal_name">Buckwheat minimal</string>
+  <string name="app_name">Mabele</string>
+  <string name="app_widget_extend_name">Mabele erweitert</string>
+  <string name="app_widget_minimal_name">Mabele minimal</string>
   <string name="rest_budget_for_today">Für heute</string>
   <string name="new_daily_budget_short">Neues Tagesbudget</string>
   <string name="new_daily_budget">Neues Tagesbudget</string>
@@ -59,7 +59,7 @@
   <string name="locale_system">Gerätesprache</string>
   <string name="version">Version: %1$s</string>
   <string name="about">Über die App</string>
-  <string name="description">Buckwheat ist eine App, die dir hilft, Geld sinnvoll auszugeben. Das Aufschreiben jeder Ausgabe macht dir einen klaren Kopf und gibt dir eine Vorstellung davon, wie viel und wie du ausgeben kannst.</string>
+  <string name="description">Mabele ist eine App, die dir hilft, Geld sinnvoll auszugeben. Das Aufschreiben jeder Ausgabe macht dir einen klaren Kopf und gibt dir eine Vorstellung davon, wie viel und wie du ausgeben kannst.</string>
   <string name="report_bug">Einen Fehler melden</string>
   <string name="contribute">Mitwirken</string>
   <string name="developer">Entwicklung &amp; Design:</string>
@@ -86,7 +86,7 @@
   <string name="advice_title">Du machst das gut</string>
   <string name="advice_description">Schreibe alle deine Ausgaben auf und mache dir keine Sorgen, dass du dein Budget überschreitest, denn Ausgaben sind nicht konstant.</string>
   <string name="hello">Hallo!</string>
-  <string name="onboarding_title">Willkommen bei Buckwheat, lass uns gemeinsam Geld sparen</string>
+  <string name="onboarding_title">Willkommen bei Mabele, lass uns gemeinsam Geld sparen</string>
   <string name="set_period_title">Budget erstellen</string>
   <string name="help_set_budget_title">Budget erstellen</string>
   <string name="help_set_budget_description">Berechne, wie viel Geld du ungefähr für einen gewissen Zeitraum, wie zum Beispiel einen Monat, brauchst, und gebe es in die App ein. Solltest du das nicht berechnen können, kannst du es auch nur sehr ungefähr angeben, zum Beispiel die Hälfte deines Gehalts. Mit der Zeit wirst du es immer genauer einschätzen können</string>
@@ -118,7 +118,7 @@
   <string name="cancel_editing">Bearbeiten abbrechen</string>
   <string name="over">über</string>
   <string name="home_widgets_label">Startbildschirm-Widgets</string>
-  <string name="try_home_widgets_desc">Buckwheat hat jetzt Widgets. Probiere sie aus und behalte dein Budget vom Startbildschirm im Auge</string>
+  <string name="try_home_widgets_desc">Mabele hat jetzt Widgets. Probiere sie aus und behalte dein Budget vom Startbildschirm im Auge</string>
   <string name="tutorial_open_wallet">Hier klicken, um Budgetdetails anzuzeigen</string>
   <string name="tutorial_open_history">Ziehen, um den Ausgabenverlauf anzuzeigen</string>
   <string name="recalc_budget_on_last_day">Heute ist der letzte Tag, es ergibt keinen Sinn, zu verteilen</string>
