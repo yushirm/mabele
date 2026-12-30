@@ -32,6 +32,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
+import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.backup.AutoBackup
 import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
@@ -75,11 +76,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 
 /** Opens the real sheets, because a screen that works by itself can still crash inside one. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
 class SheetsTest {
     @get:Rule
@@ -199,6 +202,7 @@ class SheetsTest {
         // 3 * 90
         compose.onNodeWithText("Lunch").assertIsDisplayed()
         compose.onNodeWithText("R270").assertIsDisplayed()
+        printScreenshot("tags", compose.activity)
 
         compose.onNode(hasSetTextAction()).performTextReplacement("lun")
         settle()
@@ -234,6 +238,7 @@ class SheetsTest {
         settle()
 
         compose.onNodeWithText("The next one is R1", substring = true).assertIsDisplayed()
+        printScreenshot("repeat", compose.activity)
         assertEquals(Repeat.monthlyAfter(LocalDate.now().plusDays(6)), spendsViewModel.repeat.value)
 
         compose.onNodeWithText("Every 10 days").performClick()
@@ -276,6 +281,7 @@ class SheetsTest {
 
         compose.onNodeWithText("395 kcal of 2", substring = true).assertIsDisplayed()
         compose.onNodeWithText("950 kcal", substring = true).assertIsDisplayed()
+        printScreenshot("calories", compose.activity)
 
         compose.onAllNodesWithContentDescription("Delete").onFirst().performClick()
         settle()
@@ -301,5 +307,6 @@ class SheetsTest {
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
         settle()
         compose.onNodeWithText("kcal a day", substring = true).assertIsDisplayed()
+        printScreenshot("setting", compose.activity)
     }
 }

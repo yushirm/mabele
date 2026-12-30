@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.calories.CaloriesViewModel
@@ -72,6 +73,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
@@ -79,6 +81,7 @@ import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.waitFor
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
 class MoneyInScreenTest {
     @get:Rule
@@ -401,6 +404,7 @@ class MoneyInScreenTest {
         type("5")
         compose.onNodeWithText("Groceries").performClick()
         settle()
+        printScreenshot("tag", compose.activity)
         compose.onNodeWithContentDescription("Remove the tag").performClick()
         settle()
         save()
@@ -444,6 +448,7 @@ class MoneyInScreenTest {
         showKeypad()
         type("15+20")
         compose.onNodeWithText("15 + 20 = R35").assertIsDisplayed()
+        printScreenshot("sum", compose.activity)
         // 100 - 40 - 35, as one spend
         eventually { assertEquals("R25", leftForToday()) }
 
@@ -487,6 +492,7 @@ class MoneyInScreenTest {
         type("300+95")
         // 2000 - 395
         eventually { compose.onNodeWithText("605 kcal", substring = true).assertIsDisplayed() }
+        printScreenshot("eating", compose.activity)
         save()
 
         eventually {
