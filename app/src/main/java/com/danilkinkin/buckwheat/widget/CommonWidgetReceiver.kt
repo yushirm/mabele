@@ -1,5 +1,7 @@
 package com.danilkinkin.buckwheat.widget
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
 import java.util.Date
 import javax.inject.Inject
 
@@ -47,6 +50,9 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
         NORMAL,
         NEW_DAILY,
         IS_OVER,
+
+        /** The app has to work out today first. Showing yesterday's amount would be wrong. */
+        NEW_DAY,
     }
 
     companion object {
@@ -88,22 +94,18 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
         }
     }
 
-    private fun whatBudgetForDay(
-        finishDate: Date,
-        spent: BigDecimal,
-        budget: BigDecimal,
-        dailyBudget: BigDecimal,
-        spentFromDailyBudget: BigDecimal,
-    ): BigDecimal {
-        val restDays = countDaysToToday(finishDate) - 1
-        val restBudget = (budget - spent) - dailyBudget
-        val splitBudget = restBudget + dailyBudget - spentFromDailyBudget
-
-        return (splitBudget / restDays.toBigDecimal().coerceAtLeast(BigDecimal(1)))
-            .setScale(
+    /** The amount changes at midnight. This doesn't wake the phone, it's there when you next look. */
+    private fun updateAtMidnight(context: Context) {
+        context.getSystemService(AlarmManager::class.java).set(
+            AlarmManager.RTC,
+            LocalDate.now().plusDays(1).toDate().time,
+            PendingIntent.getBroadcast(
+                context,
                 0,
-                RoundingMode.FLOOR
-            )
+                Intent(context, javaClass).setAction(UPDATE_ACTION),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
     }
 
     private fun observeData(context: Context) {
@@ -111,12 +113,12 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
 
             val glanceIds = GlanceAppWidgetManager(context).getGlanceIds(glanceAppWidget.javaClass)
 
+            if (glanceIds.isNotEmpty()) updateAtMidnight(context)
+
             val finishDate = databaseRepository.getFinishPeriodDate().first()
             val actualFinishDate = databaseRepository.getFinishPeriodActualDate().first()
             val spentFromDailyBudget = databaseRepository.getSpentFromDailyBudget().first()
             val dailyBudget = databaseRepository.getDailyBudget().first()
-            val spent = databaseRepository.getSpent().first()
-            val budget = databaseRepository.getBudget().first()
             val currency = databaseRepository.getCurrency().first()
 
             val finishDateReached = finishDate !== null && finishDate.time <= Date().time
@@ -147,15 +149,23 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
 
                     glanceAppWidget.update(context, glanceId)
                 }
+            } else if (databaseRepository.leftToday() == null) {
+                glanceIds.forEach { glanceId ->
+                    updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) {
+                        it.toMutablePreferences().apply {
+                            this[stateBudgetPreferenceKey] = StateBudget.NEW_DAY.name
+                        }
+                    }
+
+                    glanceAppWidget.update(context, glanceId)
+                }
             } else {
                 val newBudget = dailyBudget - spentFromDailyBudget
 
-                val newPerDayBudget = whatBudgetForDay(
-                    finishDate = finishDate,
-                    spent = spent,
-                    budget = budget,
-                    dailyBudget = dailyBudget,
-                    spentFromDailyBudget = spentFromDailyBudget,
+                // Worked out by the app's own sums, so both always say the same
+                val newPerDayBudget = databaseRepository.whatBudgetForDay(
+                    excludeCurrentDay = true,
+                    applyTodaySpends = true,
                 )
 
                 val endBudget = newPerDayBudget <= BigDecimal.ZERO
