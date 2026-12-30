@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.map
 import java.lang.Long.min
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.util.Currency
+import java.util.Locale
 import java.util.Date
 import javax.inject.Inject
 
@@ -571,6 +573,15 @@ class SpendsRepository @Inject constructor(
             } catch (e: Exception) {
                 context.errorForReport = e.stackTraceToString()
             }
+        }
+    }
+
+    /** Starts with the currency of the phone's region. Leaves a currency that was already chosen, or turned off. */
+    suspend fun startWithCurrencyOf(locale: Locale) {
+        val currency = runCatching { Currency.getInstance(locale) }.getOrNull() ?: return
+
+        context.budgetDataStore.edit {
+            if (it[currencyStoreKey] == null) it[currencyStoreKey] = currency.currencyCode
         }
     }
 

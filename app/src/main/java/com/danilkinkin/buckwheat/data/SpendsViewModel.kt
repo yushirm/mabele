@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.data
 
+import android.content.res.Resources
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
@@ -158,6 +159,13 @@ class SpendsViewModel @Inject constructor(
         }
 
         return data
+    }
+
+    fun startWithPhoneCurrency() {
+        viewModelScope.launch {
+            // The phone's own region, because the app's language says nothing about where you are
+            spendsRepository.startWithCurrencyOf(Resources.getSystem().configuration.locales[0])
+        }
     }
 
     /** After restoring a backup: forget what was asked about the old budget, and look at the new one. */
