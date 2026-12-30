@@ -14,15 +14,42 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.errorForReport
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import androidx.lifecycle.asFlow
+
+/** The first three columns are the ones Buckwheat had, so older sheets keep working. */
+fun writeCSV(out: Appendable, history: List<Transaction>) {
+    val printer = CSVPrinter(
+        out,
+        CSVFormat.Builder.create()
+            .setHeader("amount", "comment", "commit_time", "type", "refunded")
+            .build(),
+    )
+    val dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+
+    history.forEach {
+        printer.printRecord(
+            it.value,
+            it.comment,
+            it.date.toLocalDateTime().format(dateFormatter),
+            if (it.type == TransactionType.MONEY_IN) "money in" else "spend",
+            it.refunded,
+        )
+    }
+
+    printer.flush()
+}
 
 @Composable
 fun rememberExportCSV(
@@ -79,28 +106,15 @@ fun rememberExportCSV(
             }
 
             coroutineScope.launch {
-                val stream = context.contentResolver.openOutputStream(uri)
+                // Android may have restarted the app while the file was picked, so this can still be loading
+                val history = pastBudget?.history ?: spendsViewModel.history.asFlow().first()
+                val isSaved = runCatching {
+                    context.contentResolver.openOutputStream(uri)!!.writer().use { writeCSV(it, history) }
+                }.isSuccess
 
-                val printer = CSVPrinter(
-                    stream?.writer(),
-                    CSVFormat.Builder.create().setHeader("amount", "comment", "commit_time")
-                        .build()
+                appViewModel.showSnackbar(
+                    if (isSaved) snackBarExportToCSVSuccess else snackBarExportToCSVFailed
                 )
-                val dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-
-                (pastBudget?.spends ?: spendsViewModel.spends.value!!).forEach { spent ->
-                    printer.printRecord(
-                        spent.value,
-                        spent.comment,
-                        spent.date.toLocalDateTime().format(dateFormatter),
-                    )
-                }
-
-                printer.flush()
-                printer.close()
-                stream?.close()
-
-                appViewModel.showSnackbar(snackBarExportToCSVSuccess)
             }
         }
     }
