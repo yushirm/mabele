@@ -1,0 +1,244 @@
+package com.danilkinkin.buckwheat.editor
+
+import android.content.Context
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.edit
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.DatabaseModule
+import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
+import com.danilkinkin.buckwheat.di.SettingsRepository
+import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.RestBudgetPillViewModel
+import com.danilkinkin.buckwheat.finishSaving
+import com.danilkinkin.buckwheat.history.History
+import com.danilkinkin.buckwheat.keyboard.Keyboard
+import com.danilkinkin.buckwheat.keyboard.KeyboardViewModel
+import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.toDate
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.util.Date
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
+class MoneyInScreenTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val repository = SpendsRepository(
+        context,
+        Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
+            .allowMainThreadQueries()
+            .build()
+            .transactionDao(),
+        GetCurrentDateUseCase(),
+    )
+    private lateinit var spendsViewModel: SpendsViewModel
+
+    // The screens look their view models up here, instead of asking Hilt
+    private val owner = object : ViewModelStoreOwner {
+        override val viewModelStore = ViewModelStore()
+    }
+
+    // 1000 for 10 days, 40 of it spent today
+    @Before
+    fun setUp() {
+        runBlocking {
+            context.budgetDataStore.edit { it.clear() }
+            repository.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
+            repository.setBudget(BigDecimal(1000), LocalDate.now().plusDays(9).toDate())
+            repository.addSpent(Transaction(TransactionType.SPENT, BigDecimal(40), Date(), "Groceries"))
+        }
+        val factory = viewModelFactory {
+            initializer { SpendsViewModel(SavedStateHandle(), repository) }
+            initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
+            initializer { EditorViewModel(SavedStateHandle()) }
+            initializer { KeyboardViewModel(SavedStateHandle()) }
+            initializer { RestBudgetPillViewModel(SavedStateHandle(), repository) }
+        }
+        val provider = ViewModelProvider(owner, factory)
+        spendsViewModel = provider[SpendsViewModel::class.java]
+        provider[AppViewModel::class.java]
+        provider[EditorViewModel::class.java]
+        provider[KeyboardViewModel::class.java]
+        provider[RestBudgetPillViewModel::class.java]
+        spendsViewModel.finishPeriodDate.await()
+        spendsViewModel.currency.await()
+        spendsViewModel.budget.await()
+        spendsViewModel.topUps.observeForever { }
+        spendsViewModel.dailyBudget.observeForever { }
+        spendsViewModel.spends.observeForever { }
+    }
+
+    @After
+    fun tearDown() = finishSaving(context, listOf(spendsViewModel))
+
+    private fun show(content: @Composable () -> Unit) {
+        // The daily amount animates forever, so the clock never goes idle by itself
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                BuckwheatTheme { content() }
+            }
+        }
+        settle()
+    }
+
+    private fun showKeypad() = show {
+        Column {
+            Editor(Modifier.height(373.dp))
+            Keyboard(Modifier.height(360.dp))
+        }
+    }
+
+    /** Lets loading and saving finish, then draws the result. */
+    private fun settle() = repeat(10) {
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(20)
+        compose.mainClock.advanceTimeBy(200)
+    }
+
+    /** Waits for something to become true, then makes sure it stays true. */
+    private fun eventually(check: () -> Unit) {
+        for (attempt in 1..20) {
+            if (runCatching(check).isSuccess) break
+            settle()
+        }
+        settle()
+        check()
+    }
+
+    private fun type(keys: String) = keys.forEach {
+        compose.onNode(hasTextExactly(it.toString())).performClick()
+        settle()
+    }
+
+    /** What the pill at the top says is left for today. It draws every character by itself. */
+    private fun leftForToday() = compose.onNodeWithText("For today").fetchSemanticsNode()
+        .config[SemanticsProperties.Text].joinToString("") { it.text }.substringAfter("today").trim()
+
+    private fun save() {
+        compose.onNodeWithContentDescription("Save").performClick()
+        settle()
+    }
+
+    @Test
+    fun logsMoneyIn() {
+        showKeypad()
+        compose.onNodeWithText("Money in").assertIsNotSelected().performClick()
+        settle()
+        type("500")
+
+        // 100 + 500 / 10 days - 40 spent, shown before saving
+        eventually { assertEquals("R110", leftForToday()) }
+        save()
+
+        eventually {
+            val moneyIn = spendsViewModel.topUps.value!!.single()
+            assertEquals(TransactionType.MONEY_IN to BigDecimal(500), moneyIn.type to moneyIn.value)
+            assertEquals(BigDecimal("150.00"), spendsViewModel.dailyBudget.value)
+            assertEquals(1, spendsViewModel.spends.value!!.size)
+            // The next amount is a spend again
+            compose.onNodeWithText("Money in").assertIsNotSelected()
+            assertEquals("R110", leftForToday())
+        }
+    }
+
+    @Test
+    fun clearingTheAmountKeepsMoneyInOn() {
+        showKeypad()
+        compose.onNodeWithText("Money in").performClick()
+        settle()
+        type("5")
+        compose.onNodeWithContentDescription("Delete").performClick()
+        settle()
+        compose.onNodeWithText("Money in").assertIsSelected()
+        type("70")
+        save()
+
+        eventually {
+            assertEquals(BigDecimal(70), spendsViewModel.topUps.value!!.single().value)
+            assertEquals(1, spendsViewModel.spends.value!!.size)
+        }
+    }
+
+    @Test
+    fun aSpendIsStillASpend() {
+        showKeypad()
+        type("25")
+        save()
+
+        eventually {
+            assertEquals(2, spendsViewModel.spends.value!!.size)
+            assertEquals(0, spendsViewModel.topUps.value!!.size)
+        }
+    }
+
+    @Test
+    fun historyShowsMoneyInApartFromSpending() {
+        show { History() }
+        spendsViewModel.addSpent(
+            Transaction(TransactionType.MONEY_IN, BigDecimal(500), Date(), "Sold a monitor")
+        )
+        settle()
+
+        eventually { compose.onNodeWithText("+ R500").assertIsDisplayed() }
+        compose.onNodeWithText("Sold a monitor").assertIsDisplayed()
+        // The day's total is the 40 spent, and the 500 stays out of it
+        compose.onNodeWithText("Day total:").assertIsDisplayed()
+        compose.onNodeWithText("R460", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("R540", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun dayTotalFollowsNewSpends() {
+        show { History() }
+        spendsViewModel.addSpent(Transaction(TransactionType.SPENT, BigDecimal(25), Date()))
+        settle()
+
+        // 40 + 25
+        eventually { compose.onNodeWithText("R65", substring = true).assertIsDisplayed() }
+    }
+}

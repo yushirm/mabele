@@ -8,7 +8,7 @@ It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by
 
 ## Where it's at
 
-Early days. It has its own name and icon, it keeps your past budgets, and it shows top-ups. Everything else works like Buckwheat 4.8.0. There's no release to download yet.
+Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log money coming in. Everything else works like Buckwheat 4.8.0. There's no release to download yet.
 
 If you'd like a budgeting app today, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
 
@@ -18,7 +18,8 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Build it with GitHub Actions
 - [x] Keep the history when a new budget starts
 - [x] Show top-ups, instead of replacing the original budget amount
-- [ ] Support refunds and money that arrives mid-month
+- [x] Log money that arrives mid-month
+- [ ] Support refunds
 - [ ] Add a month view
 - [ ] Import bank statements from CSV
 

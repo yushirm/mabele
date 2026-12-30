@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
@@ -29,12 +28,9 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -77,16 +73,8 @@ class EditBudgetTest {
         repository.addSpent(Transaction(TransactionType.SPENT, BigDecimal(100), Date()))
     }
 
-    // A save still waiting for the main thread would block the next test's setup for good
     @After
-    fun finishSaving() {
-        viewModels.forEach { it.viewModelScope.cancel() }
-        val flushed = CoroutineScope(Dispatchers.IO).launch { context.budgetDataStore.edit { } }
-        compose.waitUntil(5000) {
-            shadowOf(Looper.getMainLooper()).idle()
-            flushed.isCompleted
-        }
-    }
+    fun tearDown() = finishSaving(context, viewModels)
 
     private fun loadedViewModel() = SpendsViewModel(SavedStateHandle(), repository).also {
         viewModels += it
@@ -182,7 +170,7 @@ class EditBudgetTest {
         assertEquals(BigDecimal("500.00"), spendsViewModel.topUps.value!!.single().value)
         compose.mainClock.advanceTimeBy(1000)
         tap("Cancel editing")
-        compose.onNodeWithText("Includes 500 top-up").assertIsDisplayed()
+        compose.onNodeWithText("Includes 500 added").assertIsDisplayed()
         // 1500 - 100 spent
         compose.onNodeWithText("1,400", substring = true).assertIsDisplayed()
     }
@@ -197,5 +185,30 @@ class EditBudgetTest {
 
         assertEquals("1000", shownAmount())
         compose.onNodeWithText("Top-up", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun changingTheBudgetKeepsMoneyIn() {
+        // Nothing spent, so changing the amount would normally start the budget over
+        runBlocking {
+            repository.setBudget(BigDecimal(1000), LocalDate.now().plusDays(9).toDate())
+            repository.setBudget(BigDecimal(1000), LocalDate.now().plusDays(9).toDate())
+            repository.addSpent(Transaction(TransactionType.MONEY_IN, BigDecimal(500), Date()))
+        }
+        val spendsViewModel = loadedViewModel()
+        spendsViewModel.topUps.observeForever { }
+        openWallet(spendsViewModel)
+        tap("Change budget")
+        type("1700")
+        compose.onNodeWithText("Change budget").performClick()
+        compose.waitUntil(5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            spendsViewModel.topUps.value.orEmpty().size == 2
+        }
+
+        assertEquals(
+            listOf(TransactionType.MONEY_IN to 500, TransactionType.TOP_UP to 200),
+            spendsViewModel.topUps.value!!.map { it.type to it.value.toInt() },
+        )
     }
 }

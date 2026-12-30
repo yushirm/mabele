@@ -104,7 +104,9 @@ fun CustomTag(
     val focusManager = LocalFocusManager.current
     val localDensity = LocalDensity.current
 
-    val tags by spendsViewModel.tags.observeAsState(emptyList())
+    val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
+    val spendTags by spendsViewModel.tags.observeAsState(emptyList())
+    val tags = if (isMoneyIn) emptyList() else spendTags
 
     var isEdit by remember { mutableStateOf(false) }
     var value by remember {
@@ -231,7 +233,7 @@ fun CustomTag(
                     } else if (!onlyIcon || value.text.isNotEmpty()) {
                         Text(
                             modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, end = 16.dp),
-                            text = value.text.ifEmpty { stringResource(R.string.add_comment) },
+                            text = value.text.ifEmpty { stringResource(if (isMoneyIn) R.string.add_note else R.string.add_comment) },
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,
                         )

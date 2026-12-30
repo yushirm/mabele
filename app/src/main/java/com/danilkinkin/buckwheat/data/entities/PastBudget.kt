@@ -6,6 +6,9 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 import java.math.BigDecimal
 import java.util.Date
 
+val HISTORY_TYPES = listOf(TransactionType.SPENT, TransactionType.MONEY_IN)
+val TOP_UP_TYPES = listOf(TransactionType.TOP_UP, TransactionType.MONEY_IN)
+
 /** A closed budget with everything that happened in it. */
 data class PastBudget(
     @Embedded
@@ -20,8 +23,13 @@ data class PastBudget(
     val spends: List<Transaction>
         get() = transactionsByDate.filter { it.type == TransactionType.SPENT }
 
+    /** Spends and money in, as listed in the history. */
+    val history: List<Transaction>
+        get() = transactionsByDate.filter { it.type in HISTORY_TYPES }
+
+    /** Everything that changed the budget after it started. */
     val topUps: List<Transaction>
-        get() = transactionsByDate.filter { it.type == TransactionType.TOP_UP }
+        get() = transactionsByDate.filter { it.type in TOP_UP_TYPES }
 
     val spent: BigDecimal
         get() = spends.fold(BigDecimal.ZERO) { total, spend -> total + spend.value }

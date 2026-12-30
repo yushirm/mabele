@@ -19,6 +19,10 @@ class FakeTransactionDao: TransactionDao {
         return MutableLiveData(spends)
     }
 
+    override fun getAll(types: List<TransactionType>): LiveData<List<Transaction>> {
+        return MutableLiveData(spends)
+    }
+
     override fun getById(uid: Int): Transaction? {
         return null
     }

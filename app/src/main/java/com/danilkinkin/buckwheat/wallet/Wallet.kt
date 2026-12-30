@@ -67,11 +67,15 @@ fun Wallet(
 
     val openConfirmFinishBudgetDialog = remember { mutableStateOf(false) }
 
-    if (spends === null) return
+    val topUps by spendsViewModel.topUps.observeAsState()
 
-    // Fixing a budget on the day it was set up, before spending anything, starts it over.
+    if (spends === null || topUps === null) return
+
+    // Fixing a budget on the day it was set up, before logging anything, starts it over.
     // Any later change is a top-up, or money taken out.
-    val isNewBudget = forceChange || (spends!!.isEmpty() && isToday(startPeriodDate))
+    val isNewBudget = forceChange || (
+            spends!!.isEmpty() && topUps!!.isEmpty() && isToday(startPeriodDate)
+            )
 
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding()
         .coerceAtLeast(16.dp)

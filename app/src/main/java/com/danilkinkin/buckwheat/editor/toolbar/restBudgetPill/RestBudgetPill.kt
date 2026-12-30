@@ -54,20 +54,30 @@ fun RowScope.RestBudgetPill(
     val percentWithNewSpent by restBudgetPillViewModel.percentWithNewSpent.observeAsState(1f)
     val tutorial by appViewModel.getTutorialStage(TUTORS.OPEN_WALLET).observeAsState(TUTORIAL_STAGE.NONE)
 
+    fun calculateValues() = restBudgetPillViewModel.calculateValues(
+        context,
+        editorViewModel.currentSpent,
+        isMoneyIn = editorViewModel.isMoneyIn.value == true,
+    )
+
+    observeLiveData(editorViewModel.isMoneyIn) {
+        calculateValues()
+    }
+
     observeLiveData(spendsViewModel.dailyBudget) {
-        restBudgetPillViewModel.calculateValues(context, editorViewModel.currentSpent)
+        calculateValues()
     }
 
     observeLiveData(spendsViewModel.spentFromDailyBudget) {
-        restBudgetPillViewModel.calculateValues(context, editorViewModel.currentSpent)
+        calculateValues()
     }
 
     observeLiveData(editorViewModel.stage) {
-        restBudgetPillViewModel.calculateValues(context, editorViewModel.currentSpent)
+        calculateValues()
     }
 
     DisposableEffect(currency) {
-        restBudgetPillViewModel.calculateValues(context, editorViewModel.currentSpent)
+        calculateValues()
 
         onDispose { }
     }

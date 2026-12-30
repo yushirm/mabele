@@ -2,6 +2,7 @@ package com.danilkinkin.buckwheat.editor
 
 import androidx.lifecycle.*
 import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.util.join
 import com.danilkinkin.buckwheat.util.tryConvertStringToNumber
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,7 @@ class EditorViewModel @Inject constructor(
 ) : ViewModel() {
     var mode = MutableLiveData(EditMode.ADD)
     var stage = MutableLiveData(EditStage.IDLE)
+    val isMoneyIn = MutableLiveData(false)
 
     var editedTransaction: Transaction? = null
     var currentDate: Date = Date()
@@ -29,6 +31,7 @@ class EditorViewModel @Inject constructor(
     fun startEditingSpent(transaction: Transaction) {
         editedTransaction = transaction
         currentSpent = transaction.value
+        isMoneyIn.value = transaction.type == TransactionType.MONEY_IN
         currentDate = transaction.date
         currentComment.value = transaction.comment
         rawSpentValue.value = tryConvertStringToNumber(transaction.value.toString()).join(third = false)
@@ -49,8 +52,18 @@ class EditorViewModel @Inject constructor(
         stage.value = EditStage.EDIT_SPENT
     }
 
+    /** Clears the amount, but keeps the kind of entry: fixing a typo must not turn money in into a spend. */
+    fun clearAmount() {
+        val keepMoneyIn = isMoneyIn.value
+
+        resetEditingSpent()
+        isMoneyIn.value = keepMoneyIn
+    }
+
     fun resetEditingSpent() {
+        // The amount goes first, or for a moment the money in would count as a spend
         currentSpent = BigDecimal.ZERO
+        isMoneyIn.value = false
         currentDate = Date()
         currentComment.value = ""
         rawSpentValue.value = ""

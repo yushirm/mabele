@@ -11,6 +11,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -68,7 +69,7 @@ fun Keyboard(
 
                 if (newValue == "") {
                     if (mode === EditMode.ADD) runBlocking {
-                        editorViewModel.resetEditingSpent()
+                        editorViewModel.clearAmount()
 
                         isMutate = false
                     }
@@ -117,6 +118,7 @@ fun Keyboard(
                     .padding(BUTTON_GAP),
                 type = KeyboardButtonType.SECONDARY,
                 icon = painterResource(R.drawable.ic_backspace),
+                iconDescription = stringResource(R.string.delete),
                 onClick = {
                     dispatch(KeyboardAction.REMOVE_LAST, null)
                     debugProgress = 0
@@ -125,7 +127,7 @@ fun Keyboard(
                 onLongClick = {
                     debugProgress = 0
                     if (mode === EditMode.ADD) {
-                        editorViewModel.resetEditingSpent()
+                        editorViewModel.clearAmount()
                     } else {
                         editorViewModel.rawSpentValue.value =
                             tryConvertStringToNumber("0").join(third = false)
@@ -270,6 +272,7 @@ fun Keyboard(
                                 .padding(BUTTON_GAP),
                             type = KeyboardButtonType.PRIMARY,
                             icon = painterResource(R.drawable.ic_apply),
+                            iconDescription = stringResource(R.string.save),
                             onClick = {
                                 if (debugProgress == -1) {
                                     editorViewModel.resetEditingSpent()
@@ -312,7 +315,11 @@ fun Keyboard(
                                         } else {
                                             spendsViewModel.addSpent(
                                                 Transaction(
-                                                    type = TransactionType.SPENT,
+                                                    type = if (editorViewModel.isMoneyIn.value == true) {
+                                                        TransactionType.MONEY_IN
+                                                    } else {
+                                                        TransactionType.SPENT
+                                                    },
                                                     value = editorViewModel.currentSpent,
                                                     date = Date(),
                                                     comment = (editorViewModel.currentComment.value

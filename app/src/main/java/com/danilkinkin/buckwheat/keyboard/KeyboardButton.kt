@@ -41,6 +41,7 @@ fun KeyboardButton(
     type: KeyboardButtonType,
     text: String? = null,
     icon: Painter? = null,
+    iconDescription: String? = null,
     onClick: (() -> Unit) = {},
     onLongClick: (() -> Unit) = {},
 ) {
@@ -108,7 +109,7 @@ fun KeyboardButton(
                     painter = icon,
                     tint = contentColor,
                     modifier = Modifier.size(min(minSize * 0.34f, 154.dp)),
-                    contentDescription = null,
+                    contentDescription = iconDescription,
                 )
             }
         }

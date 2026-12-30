@@ -12,7 +12,10 @@ enum class TransactionType {
     SPENT,
 
     /** A change to the budget after it started. Negative when money was taken out. */
-    TOP_UP
+    TOP_UP,
+
+    /** New money logged during the budget. Raises the budget, and never counts as spending. */
+    MONEY_IN
 }
 
 @Entity(tableName = "transactions")

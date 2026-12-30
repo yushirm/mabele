@@ -19,10 +19,10 @@ enum class RowEntityType { DayDivider, Spent, DayTotal }
 data class RowEntity(
     val type: RowEntityType,
     val key: String,
-    var contentHash: String? = null,
+    val contentHash: String? = null,
     val day: LocalDate,
     val transaction: Transaction?,
-    var dayTotal: BigDecimal?,
+    val dayTotal: BigDecimal?,
 )
 
 @Suppress("UpdateTransitionLabel", "TransitionPropertiesLabel")
@@ -117,8 +117,9 @@ fun updateAnimatedItemsState(
 
             override fun onChanged(position: Int, count: Int, payload: Any?) {
                 for (i in 0 until count) {
-                    compositeList[position + i].item.dayTotal = (payload as RowEntity).dayTotal
-                    compositeList[position + i].item.contentHash = payload.contentHash
+                    // A new item, because changing the old one in place doesn't redraw it
+                    compositeList[position + i] =
+                        compositeList[position + i].copy(item = payload as RowEntity)
                 }
             }
         })
