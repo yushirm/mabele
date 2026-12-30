@@ -1,5 +1,7 @@
 package com.danilkinkin.buckwheat.editor
 
+import com.danilkinkin.buckwheat.util.toLocalDate
+import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import android.content.Context
 import android.os.Looper
 import androidx.activity.ComponentActivity
@@ -41,6 +43,7 @@ import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.RestBudgetPillViewModel
 import com.danilkinkin.buckwheat.finishSaving
+import com.danilkinkin.buckwheat.waitFor
 import com.danilkinkin.buckwheat.history.History
 import com.danilkinkin.buckwheat.keyboard.Keyboard
 import com.danilkinkin.buckwheat.keyboard.KeyboardViewModel
@@ -310,5 +313,45 @@ class MoneyInScreenTest {
         spendsViewModel.refundSpent(spendsViewModel.spends.value!!.single(), BigDecimal(15))
 
         eventually { compose.onNodeWithText("R15 of R40 refunded").assertIsDisplayed() }
+    }
+
+    /** Moves the budget's start back, as if it was set up yesterday. */
+    private fun startYesterday() {
+        waitFor {
+            context.budgetDataStore.edit {
+                it[startPeriodDateStoreKey] = LocalDate.now().minusDays(1).toDate().time
+            }
+        }
+        spendsViewModel.startPeriodDate.await()
+    }
+
+    @Test
+    fun logsASpendForYesterday() {
+        startYesterday()
+        showKeypad()
+        compose.onNodeWithText("Today").assertIsNotSelected()
+        ViewModelProvider(owner)[EditorViewModel::class.java].spendDay.value =
+            LocalDate.now().minusDays(1)
+        settle()
+        compose.onNodeWithText("Yesterday").assertIsSelected()
+        type("200")
+        // 100 - 200 / 10 days - 40 spent today, shown before saving
+        eventually { assertEquals("R40", leftForToday()) }
+        save()
+
+        eventually {
+            val spend = spendsViewModel.spends.value!!.single { it.value.toInt() == 200 }
+            assertEquals(LocalDate.now().minusDays(1), spend.date.toLocalDate())
+            assertEquals("R40", leftForToday())
+            // The next one is for today again
+            compose.onNodeWithText("Today").assertIsNotSelected()
+        }
+    }
+
+    @Test
+    fun noOtherDayToPickOnTheFirstDay() {
+        showKeypad()
+        compose.onNodeWithText("Money in").assertIsDisplayed()
+        compose.onNodeWithText("Today").assertDoesNotExist()
     }
 }

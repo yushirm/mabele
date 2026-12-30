@@ -40,11 +40,23 @@ class RestBudgetPillViewModel @Inject constructor(
 
     private var calculation: Job? = null
 
-    /** Shows what today looks like once [amount] is saved, as a spend or as money in. */
-    fun calculateValues(context: Context, amount: BigDecimal, isMoneyIn: Boolean) {
+    /**
+     * Shows what today looks like once [amount] is saved: as a spend today, as money in, or as a
+     * spend on an [isOtherDay]. Like money in, that one is shared by all the days left.
+     */
+    fun calculateValues(
+        context: Context,
+        amount: BigDecimal,
+        isMoneyIn: Boolean,
+        isOtherDay: Boolean = false,
+    ) {
         val ths = this
-        val currentSpent = if (isMoneyIn) BigDecimal.ZERO else amount
-        val moneyIn = if (isMoneyIn) amount else BigDecimal.ZERO
+        val currentSpent = if (isMoneyIn || isOtherDay) BigDecimal.ZERO else amount
+        val shared = when {
+            isMoneyIn -> amount
+            isOtherDay -> amount.negate()
+            else -> BigDecimal.ZERO
+        }
 
         // Only the newest amount counts. An older one finishing last would leave a wrong number on screen.
         calculation?.cancel()
@@ -52,7 +64,7 @@ class RestBudgetPillViewModel @Inject constructor(
             val budget = spendsRepository.getBudget().first()
             val spentFromDailyBudget = spendsRepository.getSpentFromDailyBudget().first()
             val dailyBudget =
-                spendsRepository.getDailyBudget().first() + spendsRepository.shareForToday(moneyIn)
+                spendsRepository.getDailyBudget().first() + spendsRepository.shareForToday(shared)
             val currency = spendsRepository.getCurrency().first()
 
             if (spendsRepository.getFinishPeriodDate().first() == null) {
@@ -74,7 +86,7 @@ class RestBudgetPillViewModel @Inject constructor(
             val newDailyBudget = spendsRepository.whatBudgetForDay(
                 excludeCurrentDay = true,
                 applyTodaySpends = true,
-                notCommittedSpent = currentSpent - moneyIn,
+                notCommittedSpent = currentSpent - shared,
             )
 
             val isOverdraft = restFromDayBudget < BigDecimal.ZERO

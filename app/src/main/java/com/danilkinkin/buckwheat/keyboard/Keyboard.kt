@@ -32,7 +32,6 @@ import com.danilkinkin.buckwheat.util.join
 import com.danilkinkin.buckwheat.util.tryConvertStringToNumber
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import java.util.Date
 
 val BUTTON_GAP = 6.dp
 
@@ -353,7 +352,7 @@ fun Keyboard(
                                                         TransactionType.SPENT
                                                     },
                                                     value = editorViewModel.currentSpent,
-                                                    date = Date(),
+                                                    date = editorViewModel.dateOfNewSpend(),
                                                     comment = (editorViewModel.currentComment.value
                                                         ?: "").trim()
                                                 )

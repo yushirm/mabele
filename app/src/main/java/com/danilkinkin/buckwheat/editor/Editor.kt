@@ -53,7 +53,7 @@ fun Editor(
                 // A refund doesn't change when it was bought
                 if (!isRefund) DateTimeEditPill()
             } else {
-                MoneyInSwitch()
+                NewEntrySwitches()
             }
             CurrentSpendEditor(
                 modifier = Modifier
