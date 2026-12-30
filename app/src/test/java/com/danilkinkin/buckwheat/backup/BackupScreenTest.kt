@@ -128,7 +128,7 @@ class BackupScreenTest {
         check()
     }
 
-    private fun message() = appViewModel.snackbarHostState.currentSnackbarData?.visuals?.message
+    private fun message() = appViewModel._snackbarHostState.currentSnackbarData?.visuals?.message
 
     private fun spends() = spendsViewModel.spends.value!!.map { it.value.toInt() }
 
@@ -172,7 +172,7 @@ class BackupScreenTest {
             assertEquals(BigDecimal("40.00"), spendsViewModel.spentFromDailyBudget.value)
         }
 
-        appViewModel.snackbarHostState.currentSnackbarData!!.performAction()
+        appViewModel._snackbarHostState.currentSnackbarData!!.performAction()
         eventually { assertEquals(listOf(40, 60), spends()) }
     }
 
