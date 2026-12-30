@@ -6,20 +6,17 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 ## Plan
 
-### 1. Backup and restore
-
-Save everything to one file, and load it back. The data lives only on the phone, so this comes before bigger features.
-
-### 2. Month view
+### 1. Month view
 
 See the whole period at a glance, not only today.
 
-### 3. Import bank statements from CSV
+### 2. Import bank statements from CSV
 
 For checking against the bank after the fact. Importing the same file twice must not create duplicates.
 
 ## Done
 
+- **Backup and restore** (0.6.0). One file with every budget and spend, saved wherever you like. Restoring replaces everything, asks first and can be undone. Theme and language aren't in it.
 - **Refunds** (0.5.0). Open a spend and turn on Refund. All or part of it comes off that spend. For something bought in an earlier budget, use Money in.
 - **Money in** (0.4.0). Logged on the same keypad as spends, with a note. It raises the budget and is spread over the days left. It is never a negative spend.
 - **Top-ups you can see** (0.3.0). Changing a budget keeps the starting amount and lists each change with its date. The new total is spread over the days left. Changes on one day count as one.
@@ -48,3 +45,4 @@ Sync, accounts, a server, and recurring commitments. Revisit after using the app
 | 2026-12-30 | Money in is spread over the days left, not added to today | A windfall shouldn't make today a spending day |
 | 2026-12-30 | Signing is its own job, behind approval | No code from the repo runs while the key is there |
 | 2026-12-30 | A refund belongs to a spend, and can't be more than it cost | The app knows when it was bought, so a same day refund cancels out and spending never goes below zero |
+| 2026-12-30 | Backups are plain JSON, not a copy of the database | It can be checked before it replaces anything, and read without the app |

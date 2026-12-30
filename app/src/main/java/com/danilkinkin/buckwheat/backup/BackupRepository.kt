@@ -1,0 +1,221 @@
+package com.danilkinkin.buckwheat.backup
+
+import android.content.Context
+import android.net.Uri
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
+import com.danilkinkin.buckwheat.data.dao.TransactionDao
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.budgetStoreKey
+import com.danilkinkin.buckwheat.di.currencyStoreKey
+import com.danilkinkin.buckwheat.di.dailyBudgetStoreKey
+import com.danilkinkin.buckwheat.di.finishPeriodActualDateStoreKey
+import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
+import com.danilkinkin.buckwheat.di.hideOverspendingWarnStoreKey
+import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
+import com.danilkinkin.buckwheat.di.restedBudgetDistributionMethodStoreKey
+import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
+import com.danilkinkin.buckwheat.di.spentStoreKey
+import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.util.Date
+import javax.inject.Inject
+
+private const val APP = "mabele"
+
+/** Raise this when an older app couldn't read the file correctly any more. */
+private const val FORMAT = 1
+
+private val MONEY_KEYS =
+    listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
+private val TEXT_KEYS = listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey)
+private val DATE_KEYS =
+    listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
+private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
+private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey)
+
+/** A budget can't work without any one of these. */
+private val REQUIRED_KEYS = MONEY_KEYS + DATE_KEYS
+
+/** Everything the app remembers about money. Not the theme and other settings. */
+class Backup(
+    val savedAt: Date,
+    internal val budget: Map<Preferences.Key<*>, Any>,
+    internal val periods: List<BudgetPeriod>,
+    internal val transactions: List<Transaction>,
+) {
+    val spendsCount get() = transactions.count { it.type == TransactionType.SPENT }
+}
+
+class NotABackupException(cause: Throwable? = null) : Exception(cause)
+
+class NewerBackupException : Exception()
+
+class BackupRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val transactionDao: TransactionDao,
+) {
+    suspend fun save(uri: Uri) = withContext(Dispatchers.IO) {
+        val text = write(current())
+
+        // "wt" empties the file first, or saving over a longer backup would leave its end behind
+        val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
+        stream.bufferedWriter().use { it.write(text) }
+
+        // Better to find out now than when it's needed
+        load(uri)
+    }
+
+    /** Reads and checks a backup, without changing anything. */
+    suspend fun load(uri: Uri): Backup = withContext(Dispatchers.IO) {
+        val stream = context.contentResolver.openInputStream(uri) ?: throw IOException()
+
+        read(stream.bufferedReader().use { it.readText() })
+    }
+
+    /** Replaces everything with [backup]. Returns what was there before, so it can be undone. */
+    suspend fun restore(backup: Backup): Backup = withContext(Dispatchers.IO + NonCancellable) {
+        val before = current()
+
+        try {
+            replaceWith(backup)
+        } catch (e: Exception) {
+            replaceWith(before)
+            throw e
+        }
+
+        before
+    }
+
+    suspend fun current() = Backup(
+        savedAt = Date(),
+        budget = context.budgetDataStore.data.first().asMap(),
+        periods = transactionDao.getAllPeriods(),
+        transactions = transactionDao.getAllFromAllBudgets(),
+    )
+
+    private suspend fun replaceWith(backup: Backup) {
+        transactionDao.replaceEverything(backup.periods, backup.transactions)
+
+        context.budgetDataStore.edit { store ->
+            store.clear()
+            backup.budget.forEach { (key, value) ->
+                @Suppress("UNCHECKED_CAST")
+                store[key as Preferences.Key<Any>] = value
+            }
+        }
+    }
+
+    fun write(backup: Backup): String = JSONObject()
+        .put("app", APP)
+        .put("format", FORMAT)
+        .put("savedAt", backup.savedAt.time)
+        .put("budget", JSONObject().apply {
+            backup.budget.entries.sortedBy { it.key.name }.forEach { (key, value) -> put(key.name, value) }
+        })
+        .put("pastBudgets", JSONArray(backup.periods.map {
+            JSONObject()
+                .put("id", it.uid)
+                .put("amount", it.amount.toPlainString())
+                .putOpt("currency", it.currency)
+                .put("startDate", it.startDate.time)
+                .put("finishDate", it.finishDate.time)
+                .putOpt("actualFinishDate", it.actualFinishDate?.time)
+        }))
+        .put("transactions", JSONArray(backup.transactions.map {
+            JSONObject()
+                .put("id", it.uid)
+                .put("type", it.type.name)
+                .put("value", it.value.toPlainString())
+                .put("refunded", it.refunded.toPlainString())
+                .put("date", it.date.time)
+                .put("comment", it.comment)
+                .putOpt("pastBudget", it.periodId)
+        }))
+        .toString(2)
+
+    /** Checks everything before it's used, because a half right backup would break the app. */
+    fun read(text: String): Backup {
+        try {
+            val json = JSONObject(text)
+
+            if (json.getString("app") != APP) throw NotABackupException()
+            if (json.getInt("format") > FORMAT) throw NewerBackupException()
+
+            val periods = json.getJSONArray("pastBudgets").objects().map {
+                BudgetPeriod(
+                    amount = it.getString("amount").toBigDecimal(),
+                    currency = if (it.has("currency")) it.getString("currency") else null,
+                    startDate = Date(it.getLong("startDate")),
+                    finishDate = Date(it.getLong("finishDate")),
+                    actualFinishDate = if (it.has("actualFinishDate")) {
+                        Date(it.getLong("actualFinishDate"))
+                    } else {
+                        null
+                    },
+                    uid = it.getInt("id"),
+                )
+            }
+            val transactions = json.getJSONArray("transactions").objects().map {
+                Transaction(
+                    type = TransactionType.valueOf(it.getString("type")),
+                    value = it.getString("value").toBigDecimal(),
+                    date = Date(it.getLong("date")),
+                    comment = it.getString("comment"),
+                    periodId = if (it.has("pastBudget")) it.getInt("pastBudget") else null,
+                    refunded = it.getString("refunded").toBigDecimal(),
+                ).apply { uid = it.getInt("id") }
+            }
+            val budget = readBudget(json.getJSONObject("budget"))
+            val periodIds = periods.map { it.uid }.toSet()
+
+            require(periodIds.size == periods.size)
+            require(transactions.map { it.uid }.toSet().size == transactions.size)
+            require(transactions.all { it.periodId == null || it.periodId in periodIds })
+            require(budget.isNotEmpty() || transactions.all { it.periodId != null })
+
+            return Backup(Date(json.getLong("savedAt")), budget, periods, transactions)
+        } catch (e: NewerBackupException) {
+            throw e
+        } catch (e: NotABackupException) {
+            throw e
+        } catch (e: Exception) {
+            throw NotABackupException(e)
+        }
+    }
+
+    private fun readBudget(json: JSONObject): Map<Preferences.Key<*>, Any> {
+        val budget = mutableMapOf<Preferences.Key<*>, Any>()
+
+        MONEY_KEYS.filter { json.has(it.name) }.forEach {
+            budget[it] = json.getString(it.name).toBigDecimal().toPlainString()
+        }
+        TEXT_KEYS.filter { json.has(it.name) }.forEach { budget[it] = json.getString(it.name) }
+        (DATE_KEYS + OPTIONAL_DATE_KEYS).filter { json.has(it.name) }.forEach {
+            budget[it] = json.getLong(it.name)
+        }
+        FLAG_KEYS.filter { json.has(it.name) }.forEach { budget[it] = json.getBoolean(it.name) }
+
+        budget[restedBudgetDistributionMethodStoreKey]?.let {
+            RestedBudgetDistributionMethod.valueOf(it as String)
+        }
+        // Either there is a budget with everything it needs, or there isn't one
+        val present = REQUIRED_KEYS.count { it in budget }
+        require(present == 0 || present == REQUIRED_KEYS.size)
+
+        return budget
+    }
+
+    private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+}

@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.onboarding
 
+import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.backup.rememberBackupActions
 import com.danilkinkin.buckwheat.base.DescriptionButton
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -21,12 +23,15 @@ const val ON_BOARDING_SHEET = "onBoarding"
 
 @Composable
 fun Onboarding(
+    activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
     onSetBudget: () -> Unit = {},
     onClose: () -> Unit = {},
 ) {
     val localBottomSheetScrollState = LocalBottomSheetScrollState.current
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding()
         .coerceAtLeast(16.dp)
+
+    val backup = rememberBackupActions(activityResultRegistryOwner, onRestored = onClose)
 
     Surface(Modifier.padding(top = localBottomSheetScrollState.topPadding)) {
         Column(
@@ -76,6 +81,10 @@ fun Onboarding(
                     onClose()
                 },
             )
+            Spacer(Modifier.height(16.dp))
+            TextButton(onClick = backup.restore) {
+                Text(stringResource(R.string.restore_backup))
+            }
         }
     }
 }

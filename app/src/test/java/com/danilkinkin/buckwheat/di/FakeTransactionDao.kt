@@ -51,6 +51,14 @@ class FakeTransactionDao: TransactionDao {
 
     override fun moveCurrentToPeriod(periodId: Int) {}
 
+    override fun getAllFromAllBudgets(): List<Transaction> = spends
+
+    override fun getAllPeriods(): List<BudgetPeriod> = emptyList()
+
+    override fun deleteAllTransactions() = spends.clear()
+
+    override fun deleteAllPeriods() {}
+
     override fun getPastBudgets(): LiveData<List<PastBudget>> = MutableLiveData(emptyList())
 
     override fun getTagsFromAllBudgets(): LiveData<List<String>> = MutableLiveData(emptyList())

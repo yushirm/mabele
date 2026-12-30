@@ -59,6 +59,29 @@ interface TransactionDao {
     @Query("SELECT * FROM budget_periods ORDER BY startDate DESC, uid DESC")
     fun getPastBudgets(): LiveData<List<PastBudget>>
 
+    // Backup
+
+    @Query("SELECT * FROM transactions ORDER BY uid ASC")
+    fun getAllFromAllBudgets(): List<Transaction>
+
+    @Query("SELECT * FROM budget_periods ORDER BY uid ASC")
+    fun getAllPeriods(): List<BudgetPeriod>
+
+    @Query("DELETE FROM transactions")
+    fun deleteAllTransactions()
+
+    @Query("DELETE FROM budget_periods")
+    fun deleteAllPeriods()
+
+    /** All or nothing: if anything goes wrong halfway, the old data stays. */
+    @androidx.room.Transaction
+    fun replaceEverything(periods: List<BudgetPeriod>, transactions: List<Transaction>) {
+        deleteAllTransactions()
+        deleteAllPeriods()
+        periods.forEach { insertPeriod(it) }
+        insert(*transactions.toTypedArray())
+    }
+
     /** Tags of spends, most used first, from the current and past budgets. */
     @Query("SELECT comment FROM transactions WHERE type = 'SPENT' AND comment != '' GROUP BY comment ORDER BY COUNT(*) DESC")
     fun getTagsFromAllBudgets(): LiveData<List<String>>

@@ -20,7 +20,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Show top-ups, instead of replacing the original budget amount
 - [x] Log money that arrives mid-month
 - [x] Support refunds
-- [ ] Back up everything to a file, and restore it
+- [x] Back up everything to a file, and restore it
 - [ ] Add a month view
 - [ ] Import bank statements from CSV
 
@@ -39,7 +39,7 @@ The app is written in Kotlin with Jetpack Compose. Transactions are stored with 
 
 ## Privacy
 
-There's no account, no ads and no tracking. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
+There's no account, no ads and no tracking. Backups are files you save yourself. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
 
 If the app crashes, it offers to write an email with the error details. Nothing is sent unless you send it.
 

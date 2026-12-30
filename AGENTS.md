@@ -48,6 +48,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `editor/`, `keyboard/` | Typing in a spend |
 | `wallet/` | Setting and editing a budget, currency, CSV export |
 | `analytics/`, `history/` | Budget summary, charts, list of spends, past budgets |
+| `backup/` | Saving everything to a file, and restoring it |
 | `recalcBudget/` | Asks what to do with money left over from yesterday |
 | `widget/` | Home screen widgets (Glance) |
 | `base/`, `ui/`, `util/`, `effects/` | Shared UI, theme, helpers |
@@ -79,6 +80,7 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 1. Raise `version` in `DatabaseModule.kt` and write a migration. Never rely on a destructive one.
 2. Commit the new file Room generates in `app/schemas`. If you can't build locally, push anyway: CI fails and prints the file for you to commit. Never edit an old one.
 3. Add a test that upgrades from the previous version with data in it.
+4. Add the new column to `BackupRepository`, both ways. Give it a default when reading, so older backups still work. The same goes for a new key in DataStore: `BackupTest` counts them.
 
 ## Tests
 
@@ -97,6 +99,7 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 
 - Text goes in `res/values/strings.xml`, in plain English. Leave the other languages alone; they fall back to English.
 - UI is Jetpack Compose. Reuse what's in `base/` before adding something new.
+- A screen inside a sheet must draw something straight away. Test it inside its sheet too, starting from a fresh install, like `SetUpBudgetTest`. Tests that load everything first hid a crash there.
 - New sheets are registered in `home/BottomSheets.kt`. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
 
 ## Before opening a PR

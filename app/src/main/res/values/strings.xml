@@ -148,6 +148,21 @@
   <string name="refund_saved">Refund saved</string>
   <string name="refund_too_big">That\'s more than you paid</string>
   <string name="refunded_of">%1$s of %2$s refunded</string>
+  <string name="back_up">Back up</string>
+  <string name="back_up_description">Saves your budgets and spends to one file. The file isn\'t locked, so keep it somewhere private.</string>
+  <string name="restore_backup">Restore a backup</string>
+  <string name="backup_saved">Backup saved</string>
+  <string name="backup_failed">That didn\'t work. Please try again.</string>
+  <string name="backup_not_valid">That file isn\'t a Mabele backup, or it\'s damaged</string>
+  <string name="backup_newer">That backup is from a newer Mabele. Update the app first.</string>
+  <string name="backup_restored">Backup restored</string>
+  <string name="backup_undone">Your data is back as it was</string>
+  <string name="restore_confirm_title">Replace everything?</string>
+  <plurals name="restore_confirm_description">
+    <item quantity="one">This backup is from %1$s and has %2$d spend. It replaces all the budgets and spends in the app now.</item>
+    <item quantity="other">This backup is from %1$s and has %2$d spends. It replaces all the budgets and spends in the app now.</item>
+  </plurals>
+  <string name="restore_confirm">Replace</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

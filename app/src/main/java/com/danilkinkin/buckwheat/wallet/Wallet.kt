@@ -69,12 +69,13 @@ fun Wallet(
 
     val topUps by spendsViewModel.topUps.observeAsState()
 
-    if (spends === null || topUps === null) return
+    if (spends === null) return
 
     // Fixing a budget on the day it was set up, before logging anything, starts it over.
     // Any later change is a top-up, or money taken out.
     val isNewBudget = forceChange || (
-            spends!!.isEmpty() && topUps!!.isEmpty() && isToday(startPeriodDate)
+            // Not loaded yet counts as "there may be some", because starting over would delete them
+            spends!!.isEmpty() && topUps?.isEmpty() == true && isToday(startPeriodDate)
             )
 
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding()

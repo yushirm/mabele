@@ -113,6 +113,7 @@ fun BottomSheets(
         name = SETTINGS_SHEET,
     ) { state ->
         Settings(
+            activityResultRegistryOwner = activityResultRegistryOwner,
             onTriedWidget = {
                 coroutineScope.launch { state.callback(emptyMap()) }
             }
@@ -183,6 +184,7 @@ fun BottomSheets(
         cancelable = false,
     ) { state ->
         Onboarding(
+            activityResultRegistryOwner = activityResultRegistryOwner,
             onSetBudget = {
                 appViewModel.openSheet(PathState(WALLET_SHEET))
                 appViewModel.activateTutorial(TUTORS.SWIPE_EDIT_SPENT)
