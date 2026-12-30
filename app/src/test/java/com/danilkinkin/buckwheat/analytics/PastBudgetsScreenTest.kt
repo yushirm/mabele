@@ -130,4 +130,15 @@ class PastBudgetsScreenTest {
         compose.onNodeWithText("+ R300 on 4 Mar").assertIsDisplayed()
         compose.onNodeWithText("− R100 on 6 Mar").assertIsDisplayed()
     }
+
+    @Test
+    fun showsABudgetWhereEverythingWasRefunded() {
+        show(
+            topUps = listOf(
+                Transaction(TransactionType.SPENT, BigDecimal.ZERO, day(2), "Shirt", refunded = BigDecimal(300)),
+            ),
+        )
+
+        compose.onNodeWithText("Wow, you haven't spent anything in this period").assertIsDisplayed()
+    }
 }

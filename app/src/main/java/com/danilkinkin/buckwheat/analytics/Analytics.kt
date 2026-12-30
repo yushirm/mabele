@@ -40,6 +40,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -60,7 +61,8 @@ fun Analytics(
 ) {
     val periodFinished by spendsViewModel.periodFinished.observeAsState(false)
     val transactions by spendsViewModel.transactions.observeAsState(emptyList())
-    val spends by spendsViewModel.spends.observeAsState(emptyList())
+    val allSpends by spendsViewModel.spends.observeAsState(emptyList())
+    val spends = allSpends.withoutFullRefunds()
     val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()

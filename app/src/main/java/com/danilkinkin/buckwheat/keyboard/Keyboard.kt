@@ -5,6 +5,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -47,6 +49,10 @@ fun Keyboard(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
+    val isRefund by editorViewModel.isRefund.observeAsState(false)
+    val refundSaved = stringResource(R.string.refund_saved)
+    val refundTooBig = stringResource(R.string.refund_too_big)
+    val undo = stringResource(R.string.remove_spent_undo)
     val currentRawSpent by editorViewModel.rawSpentValue.observeAsState("")
     var debugProgress by remember { mutableStateOf(0) }
     val dispatch = rememberAppKeyboardDispatcher { action, value ->
@@ -229,7 +235,7 @@ fun Keyboard(
 
                 AnimatedContent(
                     label = "Delete or Apply",
-                    targetState = (fixedSpent == "0" || fixedSpent == "0." || fixedSpent == "0.0") && mode === EditMode.EDIT,
+                    targetState = (fixedSpent == "0" || fixedSpent == "0." || fixedSpent == "0.0") && mode === EditMode.EDIT && !isRefund,
                     transitionSpec = {
                         if (targetState && !initialState) {
                             fadeIn(
@@ -295,6 +301,32 @@ fun Keyboard(
                                 }
 
                                 debugProgress = 0
+
+                                if (isRefund) {
+                                    val spend = editorViewModel.editedTransaction!!
+                                    val amount = editorViewModel.currentSpent
+
+                                    if (!editorViewModel.canCommitEditingSpent()) return@KeyboardButton
+
+                                    if (amount > spend.value) {
+                                        appViewModel.showSnackbar(refundTooBig)
+                                        return@KeyboardButton
+                                    }
+
+                                    spendsViewModel.refundSpent(spend, amount)
+                                    editorViewModel.resetEditingSpent()
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    appViewModel.showSnackbar(
+                                        message = refundSaved,
+                                        actionLabel = undo,
+                                        duration = SnackbarDuration.Long,
+                                    ) {
+                                        if (it == SnackbarResult.ActionPerformed) {
+                                            spendsViewModel.undoRefund(spend, amount)
+                                        }
+                                    }
+                                    return@KeyboardButton
+                                }
 
                                 runBlocking {
                                     if (editorViewModel.canCommitEditingSpent()) {

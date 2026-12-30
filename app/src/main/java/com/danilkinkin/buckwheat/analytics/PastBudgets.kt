@@ -37,6 +37,7 @@ import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.numberFormat
@@ -89,7 +90,7 @@ fun PastBudgetDetails(
 ) {
     val period = budget.period
     val currency = budget.currency
-    val spends = budget.spends
+    val spends = budget.spends.withoutFullRefunds()
 
     PastBudgetsLayout(title = datesOf(budget), onClose = onClose) {
         Column(Modifier.padding(horizontal = 16.dp)) {

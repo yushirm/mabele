@@ -65,6 +65,8 @@ Past budgets live only in Room. `setBudget` closes the current one: it saves a `
 
 Money in raises `budget` and is spread over the days left, today included. It never touches `spent`. If today's amount isn't worked out yet, only `budget` changes, so it isn't counted twice.
 
+A refund isn't a row of its own. It lowers the spend's `value` and adds to its `refunded`, so every sum over `value` is right without knowing about refunds. A refund on the day of the spend comes off today's spending. A later one comes off `spent` and is spread over the days left. Charts divide by the total, so give them `withoutFullRefunds()`.
+
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
 
 - Money is `BigDecimal` at scale 2, rounded `HALF_EVEN`. Never `Double` or `Float`. `equals` cares about scale, so `100` and `100.00` are different in tests.
@@ -85,6 +87,7 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 - To see a screen without a phone, call `printScreenshot` in a test and set `showStandardStreams = true` in `app/build.gradle.kts`. The image is in the CI log as base64 `SHOT:` lines. Take both out before merging.
 - Don't use `runBlocking` in a UI test after the screen is up. Saving needs the main thread, so it deadlocks. Wait on LiveData instead.
 - A test that saves through a `SpendsViewModel` must finish those saves before it ends, with `finishSaving` from `testUtils.kt`. Otherwise the next test can hang.
+- If the build fails on the schema check, the new file is in the log as a diff. Copy it exactly, `identityHash` included.
 - Screens that get their view models from Hilt can be tested too. `MoneyInScreenTest` hands them over through `LocalViewModelStoreOwner`.
 - Don't close an in-memory database in a test. A LiveData may still be reading it, and the next test fails.
 - Money changes need a test with the sums written out, like the existing ones.
