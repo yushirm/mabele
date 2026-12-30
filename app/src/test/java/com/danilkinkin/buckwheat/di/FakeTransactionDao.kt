@@ -1,6 +1,5 @@
 package com.danilkinkin.buckwheat.di
 
-import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -8,6 +7,7 @@ import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 
 class FakeTransactionDao: TransactionDao {
     private val spends = mutableListOf<Transaction>()
@@ -67,4 +67,7 @@ class FakeTransactionDao: TransactionDao {
 
     override fun getTagsFromAllBudgets(): LiveData<List<String>> = MutableLiveData(emptyList())
 
+
+    override fun countSpendsSince(since: Long) =
+        spends.count { it.type == TransactionType.SPENT && it.date.time >= since }
 }

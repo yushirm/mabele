@@ -1,8 +1,5 @@
 package com.danilkinkin.buckwheat.di
 
-import com.danilkinkin.buckwheat.util.toDate
-import com.danilkinkin.buckwheat.util.toLocalDate
-import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import android.content.Context
 import android.util.Log
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -17,6 +14,7 @@ import com.danilkinkin.buckwheat.data.entities.HISTORY_TYPES
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -26,6 +24,7 @@ import com.danilkinkin.buckwheat.util.countDays
 import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.roundToDay
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.lang.Long.min
@@ -35,6 +34,9 @@ import java.util.Currency
 import java.util.Locale
 import java.util.Date
 import javax.inject.Inject
+import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.util.toLocalDate
+import kotlinx.coroutines.withContext
 
 val currencyStoreKey = stringPreferencesKey("currency")
 val restedBudgetDistributionMethodStoreKey = stringPreferencesKey("restedBudgetDistributionMethod")
@@ -705,5 +707,14 @@ class SpendsRepository @Inject constructor(
         if (!isBudgetRunning() || !isSameDay(workedOut, getCurrentDateUseCase())) return null
 
         return getDailyBudget().first() - getSpentFromDailyBudget().first()
+    }
+
+    /** Whether there's a budget running, and no spend with today's date. */
+    suspend fun nothingSpentToday(): Boolean {
+        if (!isBudgetRunning()) return false
+
+        val today = roundToDay(getCurrentDateUseCase()).time
+
+        return withContext(Dispatchers.IO) { transactionDao.countSpendsSince(today) } == 0
     }
 }

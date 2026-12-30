@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.settings
 
+import com.danilkinkin.buckwheat.reminder.ReminderRow
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,7 @@ fun Settings(
                 TryWidget(onTried = {
                     onTriedWidget()
                 })
+                ReminderRow(activityResultRegistryOwner)
                 BackupRows(activityResultRegistryOwner)
                 TextRow(
                     text = stringResource(R.string.version, BuildConfig.VERSION_NAME),

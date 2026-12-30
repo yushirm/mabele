@@ -181,6 +181,11 @@
   <string name="tile_left_today">%1$s left today</string>
   <string name="tile_over_today">%1$s over today</string>
   <string name="tile_open_app">Open to see today</string>
+  <string name="reminder">Evening reminder</string>
+  <string name="reminder_description">Only on days when you haven\'t logged a spend</string>
+  <string name="reminder_title">Did you spend anything today?</string>
+  <string name="reminder_text">Nothing\'s logged yet</string>
+  <string name="reminder_not_allowed">Allow notifications for Mabele in your phone\'s settings first</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

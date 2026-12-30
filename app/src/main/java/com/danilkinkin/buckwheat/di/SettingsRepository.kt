@@ -1,5 +1,7 @@
 package com.danilkinkin.buckwheat.di
 
+import java.time.LocalTime
+import androidx.datastore.preferences.core.intPreferencesKey
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -12,6 +14,8 @@ import javax.inject.Inject
 
 val debugStoreKey = booleanPreferencesKey("debug")
 val showSpentCardByDefaultStoreKey = booleanPreferencesKey("showSpentCardByDefault")
+/** Minutes after midnight. Missing when the reminder is off. */
+val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 
 enum class TUTORIAL_STAGE {
     NONE,
@@ -61,6 +65,21 @@ class SettingsRepository @Inject constructor(
     suspend fun passTutorial(name: TUTORS) {
         context.settingsDataStore.edit {
             it[name.key] = TUTORIAL_STAGE.PASSED.name
+        }
+    }
+
+    fun getReminderTime() = context.settingsDataStore.data.map {
+        it[reminderTimeStoreKey]?.let { minutes -> LocalTime.of(minutes / 60, minutes % 60) }
+    }
+
+    /** Null turns it off. */
+    suspend fun setReminderTime(time: LocalTime?) {
+        context.settingsDataStore.edit {
+            if (time == null) {
+                it.remove(reminderTimeStoreKey)
+            } else {
+                it[reminderTimeStoreKey] = time.hour * 60 + time.minute
+            }
         }
     }
 }

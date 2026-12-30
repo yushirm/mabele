@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat
 
+import com.danilkinkin.buckwheat.reminder.Reminder
 import OverrideLocalize
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -56,6 +57,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var storageDao: StorageDao
 
+    @Inject
+    lateinit var reminder: Reminder
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         val context = this.applicationContext
@@ -64,6 +68,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             context.settingsDataStore.data.first()
         }
+        // Android drops alarms when it force stops an app
+        lifecycleScope.launch { reminder.schedule() }
 
         super.onCreate(savedInstanceState)
 

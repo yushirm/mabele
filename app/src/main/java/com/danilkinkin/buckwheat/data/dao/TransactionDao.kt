@@ -1,12 +1,12 @@
 package com.danilkinkin.buckwheat.data.dao
 
-import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import androidx.lifecycle.LiveData
 import androidx.room.*
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 
 @Dao
 interface TransactionDao {
@@ -52,6 +52,10 @@ interface TransactionDao {
         """
     )
     fun getUsualSpends(since: Long): LiveData<List<UsualSpend>>
+
+    /** Spends of the current budget dated [since] or later. */
+    @Query("SELECT COUNT(*) FROM transactions WHERE periodId IS NULL AND type = 'SPENT' AND date >= :since")
+    fun countSpendsSince(since: Long): Int
 
     // Past budgets
 
