@@ -8,6 +8,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.danilkinkin.buckwheat.data.dao.StorageDao
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.Storage
 import com.danilkinkin.buckwheat.data.entities.Transaction
 
@@ -50,8 +51,8 @@ val AutoMigration4to5: Migration = object : Migration(4, 5) {
 }
 
 @Database(
-    entities = [Transaction::class, Storage::class, BudgetPeriod::class],
-    version = 7,
+    entities = [Transaction::class, Storage::class, BudgetPeriod::class, Calories::class],
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AutoMigration1to2::class),
         AutoMigration(from = 2, to = 3, spec = AutoMigration2to3::class),
@@ -60,6 +61,8 @@ val AutoMigration4to5: Migration = object : Migration(4, 5) {
         AutoMigration(from = 5, to = 6),
         // Adds refunds
         AutoMigration(from = 6, to = 7),
+        // Adds calories
+        AutoMigration(from = 7, to = 8),
     ],
     exportSchema = true
 )

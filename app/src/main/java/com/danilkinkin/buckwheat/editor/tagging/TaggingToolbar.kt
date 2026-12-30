@@ -29,6 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.calories.CALORIES_UNIT
+import com.danilkinkin.buckwheat.calories.CaloriesViewModel
+import com.danilkinkin.buckwheat.calories.usualCalories
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.EditMode
@@ -42,19 +45,24 @@ import com.danilkinkin.buckwheat.util.observeLiveData
 fun TaggingToolbar(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     editorViewModel: EditorViewModel = hiltViewModel(),
+    caloriesViewModel: CaloriesViewModel = hiltViewModel(),
     editorFocusController: FocusController
 ) {
     val localDensity = LocalDensity.current
 
     val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
     val spendTags by spendsViewModel.tags.observeAsState(emptyList())
-    // Tags are for spends. Money in gets a note instead.
-    val tags = if (isMoneyIn) emptyList() else spendTags
+    val isCalories by editorViewModel.isCalories.observeAsState(false)
+    // Tags are for spends. The others get a note instead.
+    val tags = if (isMoneyIn || isCalories) emptyList() else spendTags
     val currentComment by editorViewModel.currentComment.observeAsState("")
 
     val context = LocalContext.current
-    val usualSpends by spendsViewModel.usualSpends.observeAsState(emptyList())
-    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val calories by caloriesViewModel.lastMonth.observeAsState(emptyList())
+    val spends by spendsViewModel.usualSpends.observeAsState(emptyList())
+    val usualSpends = if (isCalories) usualCalories(calories) else spends
+    val moneyCurrency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val currency = if (isCalories) CALORIES_UNIT else moneyCurrency
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
     var isIdle by remember { mutableStateOf(true) }
     var showAddComment by remember { mutableStateOf(false) }

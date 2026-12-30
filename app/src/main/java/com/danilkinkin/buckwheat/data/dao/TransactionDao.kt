@@ -3,6 +3,7 @@ package com.danilkinkin.buckwheat.data.dao
 import androidx.lifecycle.LiveData
 import androidx.room.*
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -91,7 +92,13 @@ interface TransactionDao {
 
     /** All or nothing: if anything goes wrong halfway, the old data stays. */
     @androidx.room.Transaction
-    fun replaceEverything(periods: List<BudgetPeriod>, transactions: List<Transaction>) {
+    fun replaceEverything(
+        periods: List<BudgetPeriod>,
+        transactions: List<Transaction>,
+        calories: List<Calories>,
+    ) {
+        deleteAllCalories()
+        insertCalories(*calories.toTypedArray())
         deleteAllTransactions()
         deleteAllPeriods()
         periods.forEach { insertPeriod(it) }
@@ -101,4 +108,21 @@ interface TransactionDao {
     /** Tags of spends, most used first, from the current and past budgets. */
     @Query("SELECT comment FROM transactions WHERE type = 'SPENT' AND comment != '' GROUP BY comment ORDER BY COUNT(*) DESC")
     fun getTagsFromAllBudgets(): LiveData<List<String>>
+
+    // Calories
+
+    @Query("SELECT * FROM calories WHERE date >= :since ORDER BY date ASC")
+    fun getCaloriesSince(since: Long): LiveData<List<Calories>>
+
+    @Query("SELECT * FROM calories ORDER BY uid ASC")
+    fun getAllCalories(): List<Calories>
+
+    @Insert
+    fun insertCalories(vararg calories: Calories)
+
+    @Query("DELETE FROM calories WHERE uid = :uid")
+    fun deleteCalories(uid: Int)
+
+    @Query("DELETE FROM calories")
+    fun deleteAllCalories()
 }

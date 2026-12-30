@@ -9,9 +9,11 @@ import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.budgetStoreKey
+import com.danilkinkin.buckwheat.di.calorieTargetStoreKey
 import com.danilkinkin.buckwheat.di.currencyStoreKey
 import com.danilkinkin.buckwheat.di.dailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.finishPeriodActualDateStoreKey
@@ -38,7 +40,7 @@ import javax.inject.Inject
 private const val APP = "mabele"
 
 /** Raise this when an older app couldn't read the file correctly any more. */
-private const val FORMAT = 1
+private const val FORMAT = 2
 
 private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
@@ -49,22 +51,26 @@ private val DATE_KEYS =
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
 private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey, repeatWithRestStoreKey)
 
+private val COUNT_KEYS = listOf(calorieTargetStoreKey)
+
 /** A budget can't work without any one of these. */
 private val REQUIRED_KEYS = MONEY_KEYS + DATE_KEYS
 
-/** Everything the app remembers about money. Not the theme and other settings. */
+/** Everything the app remembers about money and calories. Not the theme and other settings. */
 class Backup(
     val savedAt: Date,
     internal val budget: Map<Preferences.Key<*>, Any>,
     internal val periods: List<BudgetPeriod>,
     internal val transactions: List<Transaction>,
+    internal val calories: List<Calories>,
 ) {
     val spendsCount get() = transactions.count { it.type == TransactionType.SPENT }
-    val isEmpty get() = transactions.isEmpty() && periods.isEmpty()
+    val isEmpty get() = transactions.isEmpty() && periods.isEmpty() && calories.isEmpty()
 
     /** Whether nothing but the time changed. */
     fun hasSameDataAs(other: Backup?) =
-        other != null && budget == other.budget && periods == other.periods && transactions == other.transactions
+        other != null && budget == other.budget && periods == other.periods &&
+                transactions == other.transactions && calories == other.calories
 }
 
 class NotABackupException(cause: Throwable? = null) : Exception(cause)
@@ -112,10 +118,11 @@ class BackupRepository @Inject constructor(
         budget = context.budgetDataStore.data.first().asMap(),
         periods = transactionDao.getAllPeriods(),
         transactions = transactionDao.getAllFromAllBudgets(),
+        calories = transactionDao.getAllCalories(),
     )
 
     private suspend fun replaceWith(backup: Backup) {
-        transactionDao.replaceEverything(backup.periods, backup.transactions)
+        transactionDao.replaceEverything(backup.periods, backup.transactions, backup.calories)
 
         context.budgetDataStore.edit { store ->
             store.clear()
@@ -152,6 +159,13 @@ class BackupRepository @Inject constructor(
                 .put("comment", it.comment)
                 .putOpt("pastBudget", it.periodId)
         }))
+        .put("calories", JSONArray(backup.calories.map {
+            JSONObject()
+                .put("id", it.uid)
+                .put("value", it.value)
+                .put("note", it.note)
+                .put("date", it.date.time)
+        }))
         .toString(2)
 
     /** Checks everything before it's used, because a half right backup would break the app. */
@@ -186,15 +200,21 @@ class BackupRepository @Inject constructor(
                     refunded = it.getString("refunded").toBigDecimal(),
                 ).apply { uid = it.getInt("id") }
             }
+            // Missing in backups from before calories existed
+            val calories = json.optJSONArray("calories")?.objects().orEmpty().map {
+                Calories(it.getInt("value"), it.getString("note"), Date(it.getLong("date")))
+                    .apply { uid = it.getInt("id") }
+            }
             val budget = readBudget(json.getJSONObject("budget"))
             val periodIds = periods.map { it.uid }.toSet()
 
             require(periodIds.size == periods.size)
             require(transactions.map { it.uid }.toSet().size == transactions.size)
+            require(calories.map { it.uid }.toSet().size == calories.size)
             require(transactions.all { it.periodId == null || it.periodId in periodIds })
             require(budget.isNotEmpty() || transactions.all { it.periodId != null })
 
-            return Backup(Date(json.getLong("savedAt")), budget, periods, transactions)
+            return Backup(Date(json.getLong("savedAt")), budget, periods, transactions, calories)
         } catch (e: NewerBackupException) {
             throw e
         } catch (e: NotABackupException) {
@@ -215,6 +235,7 @@ class BackupRepository @Inject constructor(
             budget[it] = json.getLong(it.name)
         }
         FLAG_KEYS.filter { json.has(it.name) }.forEach { budget[it] = json.getBoolean(it.name) }
+        COUNT_KEYS.filter { json.has(it.name) }.forEach { budget[it] = json.getInt(it.name).also { count -> require(count > 0) } }
 
         budget[restedBudgetDistributionMethodStoreKey]?.let {
             RestedBudgetDistributionMethod.valueOf(it as String)

@@ -107,7 +107,9 @@ fun CustomTag(
 
     val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
     val spendTags by spendsViewModel.tags.observeAsState(emptyList())
-    val tags = if (isMoneyIn) emptyList() else spendTags
+    val isCalories by editorViewModel.isCalories.observeAsState(false)
+    val isNote = isMoneyIn || isCalories
+    val tags = if (isNote) emptyList() else spendTags
 
     var isEdit by remember { mutableStateOf(false) }
     var value by remember {
@@ -237,7 +239,7 @@ fun CustomTag(
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .padding(top = 8.dp, bottom = 8.dp, end = if (value.text.isEmpty()) 16.dp else 0.dp),
-                                text = value.text.ifEmpty { stringResource(if (isMoneyIn) R.string.add_note else R.string.add_comment) },
+                                text = value.text.ifEmpty { stringResource(if (isNote) R.string.add_note else R.string.add_comment) },
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                             )

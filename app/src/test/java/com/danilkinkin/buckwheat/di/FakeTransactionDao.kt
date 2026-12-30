@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -70,4 +71,14 @@ class FakeTransactionDao: TransactionDao {
 
     override fun countSpendsSince(since: Long) =
         spends.count { it.type == TransactionType.SPENT && it.date.time >= since }
+
+    override fun getCaloriesSince(since: Long): LiveData<List<Calories>> = MutableLiveData(emptyList())
+
+    override fun getAllCalories(): List<Calories> = emptyList()
+
+    override fun insertCalories(vararg calories: Calories) {}
+
+    override fun deleteCalories(uid: Int) {}
+
+    override fun deleteAllCalories() {}
 }

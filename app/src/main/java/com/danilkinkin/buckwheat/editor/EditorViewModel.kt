@@ -26,6 +26,9 @@ class EditorViewModel @Inject constructor(
     var stage = MutableLiveData(EditStage.IDLE)
     val isMoneyIn = MutableLiveData(false)
 
+    /** The amount is something eaten, and has nothing to do with money. */
+    val isCalories = MutableLiveData(false)
+
     /** The amount is what came back for [editedTransaction], not what it cost. */
     val isRefund = MutableLiveData(false)
 
@@ -47,6 +50,7 @@ class EditorViewModel @Inject constructor(
         currentSpent = transaction.value
         isRefund.value = false
         isMoneyIn.value = transaction.type == TransactionType.MONEY_IN
+        isCalories.value = false
         currentDate = transaction.date
         currentComment.value = transaction.comment
         rawSpentValue.value = tryConvertStringToNumber(transaction.value.toString()).join(third = false)
@@ -117,10 +121,12 @@ class EditorViewModel @Inject constructor(
     /** Clears the amount, but keeps the day and the kind of entry: fixing a typo must not turn money in into a spend. */
     fun clearAmount() {
         val keepMoneyIn = isMoneyIn.value
+        val keepCalories = isCalories.value
         val keepDay = spendDay.value
 
         resetEditingSpent()
         isMoneyIn.value = keepMoneyIn
+        isCalories.value = keepCalories
         spendDay.value = keepDay
     }
 
@@ -129,6 +135,7 @@ class EditorViewModel @Inject constructor(
         addends.value = emptyList()
         currentSpent = BigDecimal.ZERO
         isMoneyIn.value = false
+        isCalories.value = false
         isRefund.value = false
         spendDay.value = null
         currentDate = Date()
