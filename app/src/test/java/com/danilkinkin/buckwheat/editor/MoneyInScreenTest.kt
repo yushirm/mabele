@@ -9,14 +9,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
@@ -50,6 +60,8 @@ import com.danilkinkin.buckwheat.util.toDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -379,4 +391,48 @@ class MoneyInScreenTest {
             assertEquals(BigDecimal(5) to "Bread", last.value to last.comment)
         }
     }
+
+    @Test
+    fun aTagCanBeTakenOff() {
+        showKeypad()
+        type("5")
+        compose.onNodeWithText("Groceries").performClick()
+        settle()
+        compose.onNodeWithContentDescription("Remove the tag").performClick()
+        settle()
+        save()
+
+        eventually {
+            assertEquals(listOf("Groceries", ""), spendsViewModel.spends.value!!.map { it.comment })
+        }
+    }
+
+    @Test
+    fun aLongListOfTagsScrolls() {
+        showKeypad()
+        (10..40).forEach {
+            spendsViewModel.addSpent(Transaction(TransactionType.SPENT, BigDecimal(1), Date(), "Tag $it"))
+        }
+        eventually { assertEquals(32, spendsViewModel.tags.await().size) }
+        type("5")
+        compose.onNode(hasContentDescription("Pick a tag")).performClick()
+        eventually { compose.onAllNodes(hasScrollToIndexAction()).onLast().assertIsDisplayed() }
+        val list = compose.onAllNodes(hasScrollToIndexAction()).onLast()
+        val before = visibleTags()
+        list.performTouchInput { swipeUp() }
+
+        eventually {
+            assertTrue(visibleTags().isNotEmpty())
+            assertNotEquals(before, visibleTags())
+        }
+        val tag = visibleTags().last()
+        compose.onAllNodesWithText(tag).onLast().performClick()
+        settle()
+        assertEquals(tag, compose.onNode(hasSetTextAction() and hasText(tag)).fetchSemanticsNode()
+            .config[SemanticsProperties.EditableText].text)
+    }
+
+    private fun visibleTags() = compose.onAllNodes(hasScrollToIndexAction()).onLast()
+        .onChildren().fetchSemanticsNodes()
+        .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { text -> text.text } }
 }

@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Tags** (0.16.2). A tag can be taken off again with the x, and a long list of tags scrolls instead of closing.
 - **The widget keeps up** (0.16.1). After midnight it asks you to open the app, instead of showing yesterday's amount. The new amount after overspending is the same as in the app.
 - **Automatic backups** (0.16.0). One file a day in a folder you pick, kept up to date each time you leave the app. The last 30 stay.
 - **Evening reminder** (0.15.0). Off by default. At a time you pick, and only when nothing was logged that day.

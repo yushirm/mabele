@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -81,7 +83,6 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
-import com.danilkinkin.buckwheat.base.balloon.detectTapUnconsumed
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.EditStage
@@ -193,7 +194,7 @@ fun CustomTag(
                         .width(20.dp)
                         .height(44.dp),
                     painter = painterResource(R.drawable.ic_label),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.pick_tag),
                 )
 
                 AnimatedVisibility(
@@ -231,12 +232,25 @@ fun CustomTag(
                             onApply = { close() }
                         )
                     } else if (!onlyIcon || value.text.isNotEmpty()) {
-                        Text(
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, end = 16.dp),
-                            text = value.text.ifEmpty { stringResource(if (isMoneyIn) R.string.add_note else R.string.add_comment) },
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .padding(top = 8.dp, bottom = 8.dp, end = if (value.text.isEmpty()) 16.dp else 0.dp),
+                                text = value.text.ifEmpty { stringResource(if (isMoneyIn) R.string.add_note else R.string.add_comment) },
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (value.text.isNotEmpty()) IconButton(
+                                onClick = { editorViewModel.currentComment.value = "" },
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(18.dp),
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = stringResource(R.string.remove_tag),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -263,18 +277,13 @@ fun CustomTag(
                 onDismissRequest = {
                 },
             ) {
-                val dismissEvent = remember {
-                    mutableStateOf(false)
-                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(height.value)
                         .pointerInput(Unit) {
-                            detectTapUnconsumed {
-                                if (!dismissEvent.value) close()
-                                dismissEvent.value = false
-                            }
+                            // Only a tap next to the list closes it. Scrolling it isn't one.
+                            detectTapGestures { close() }
                         },
                     contentAlignment = Alignment.BottomCenter,
                 ) {
@@ -288,9 +297,7 @@ fun CustomTag(
                                 modifier = Modifier
                                     .width(extendWidth)
                                     .pointerInput(Unit) {
-                                        detectTapGestures {
-                                            dismissEvent.value = true
-                                        }
+                                        detectTapGestures { }
                                     },
                                 shape = RoundedCornerShape(16.dp)
                             ) {
@@ -301,7 +308,6 @@ fun CustomTag(
                                 ) {
                                     filteredItems.forEach {
                                         itemSuggest(it) {
-                                            dismissEvent.value = true
                                             value = TextFieldValue(
                                                 it,
                                                 TextRange(it.length),
