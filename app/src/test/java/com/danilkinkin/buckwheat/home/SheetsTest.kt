@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
@@ -33,6 +34,7 @@ import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
+import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -40,6 +42,8 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
+import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.finishSaving
@@ -49,8 +53,10 @@ import com.danilkinkin.buckwheat.reminder.ReminderViewModel
 import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -188,5 +194,41 @@ class SheetsTest {
 
         compose.onNodeWithText("Evening reminder").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Automatic backups").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun repeating() {
+        show(REPEAT_SHEET)
+        compose.onNodeWithText("Every month").performClick()
+        settle()
+
+        compose.onNodeWithText("The next one is R1", substring = true).assertIsDisplayed()
+        assertEquals(Repeat.monthlyAfter(LocalDate.now().plusDays(6)), spendsViewModel.repeat.value)
+
+        compose.onNodeWithText("Every 10 days").performClick()
+        settle()
+        assertEquals(Repeat.Days(10), spendsViewModel.repeat.value)
+        compose.onNodeWithText("Never").performClick()
+        settle()
+        assertEquals(null, spendsViewModel.repeat.value)
+    }
+
+    @Test
+    fun theNextBudgetStartsWhenTheAppOpens() {
+        // It ended yesterday
+        runBlocking {
+            context.budgetDataStore.edit {
+                it[startPeriodDateStoreKey] = LocalDate.now().minusDays(10).toDate().time
+                it[finishPeriodDateStoreKey] = LocalDate.now().toDate().time - 1000
+                it[lastChangeDailyBudgetDateStoreKey] = LocalDate.now().minusDays(1).toDate().time
+            }
+            repository.setRepeat(Repeat.Days(10))
+        }
+        show(WHOLE_PERIOD_SHEET)
+
+        assertEquals(true, spendsViewModel.nextBudgetStarted.value)
+        // 1000 / 10 days, the first of them today
+        compose.onNodeWithText("R0 of R100").assertIsDisplayed()
+        assertEquals(1, spendsViewModel.pastBudgets.await().size)
     }
 }

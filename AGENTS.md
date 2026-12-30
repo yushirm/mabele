@@ -72,6 +72,8 @@ A refund isn't a row of its own. It lowers the spend's `value` and adds to its `
 
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
 
+A budget that repeats (`Repeat`, in the DataStore) starts again in `startNextBudget`, the first time the app is opened after it ended. It's dated from the day it should have started, and then the normal new day logic catches up to today. What's carried over is a `MONEY_IN` row, the only kind that can be negative.
+
 - Money is `BigDecimal` at scale 2, rounded `HALF_EVEN`. Never `Double` or `Float`. `equals` cares about scale, so `100` and `100.00` are different in tests.
 - `Transaction.copy()` drops `uid`. Set it again before an update, or nothing is saved.
 - In the repository, get the time from `GetCurrentDateUseCase`, never `Date()`. Tests depend on it.

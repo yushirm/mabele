@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -134,13 +135,15 @@ class BackupTest {
     @Test
     fun everySettingOfTheBudgetIsInTheBackup() = runTest {
         useEverything()
+        repository.setRepeat(Repeat.Monthly(25))
+        repository.setRepeatWithRest(true)
         repository.finishBudget(clock.value)
 
         val stored = context.budgetDataStore.data.first().asMap().mapKeys { it.key.name }
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(11, stored.size)
+        assertEquals(13, stored.size)
         assertEquals(stored, restored)
     }
 

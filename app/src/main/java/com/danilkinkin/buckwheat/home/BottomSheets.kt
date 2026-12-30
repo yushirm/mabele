@@ -83,6 +83,10 @@ fun BottomSheets(
         )
     }
 
+    BottomSheetWrapper(name = REPEAT_SHEET) {
+        RepeatChooser(spendsViewModel = spendsViewModel)
+    }
+
     BottomSheetWrapper(
         name = CURRENCY_EDITOR,
     ) { state ->

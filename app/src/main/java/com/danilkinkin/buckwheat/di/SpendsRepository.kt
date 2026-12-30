@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
+import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.HISTORY_TYPES
@@ -40,6 +42,9 @@ import kotlinx.coroutines.withContext
 
 val currencyStoreKey = stringPreferencesKey("currency")
 val restedBudgetDistributionMethodStoreKey = stringPreferencesKey("restedBudgetDistributionMethod")
+/** See [Repeat]. Missing when the budget doesn't start again by itself. */
+val repeatStoreKey = stringPreferencesKey("repeat")
+val repeatWithRestStoreKey = booleanPreferencesKey("repeatWithRest")
 val hideOverspendingWarnStoreKey = booleanPreferencesKey("hideOverspendingWarn")
 
 val budgetStoreKey = stringPreferencesKey("budget")
@@ -168,15 +173,28 @@ class SpendsRepository @Inject constructor(
     }
 
     suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date) {
+        val oldFinishDate = getFinishPeriodDate().first()
+
+        startBudget(newBudget, newFinishDate, getCurrentDateUseCase())
+        updateRepeatDates(oldFinishDate)
+    }
+
+    /** [carriedOver] comes on top of [amount]. It's negative when the last budget was overspent. */
+    private suspend fun startBudget(
+        amount: BigDecimal,
+        newFinishDate: Date,
+        startDate: Date,
+        carriedOver: BigDecimal = BigDecimal.ZERO,
+    ) {
         closeCurrentBudget()
 
         context.budgetDataStore.edit {
-            it[budgetStoreKey] = newBudget.toString()
+            it[budgetStoreKey] = (amount + carriedOver).toString()
             it[spentStoreKey] = BigDecimal.ZERO.toString()
             it[dailyBudgetStoreKey] = BigDecimal.ZERO.toString()
             it[spentFromDailyBudgetStoreKey] = BigDecimal.ZERO.toString()
-            it[lastChangeDailyBudgetDateStoreKey] = roundToDay(getCurrentDateUseCase()).time
-            it[startPeriodDateStoreKey] = roundToDay(getCurrentDateUseCase()).time
+            it[lastChangeDailyBudgetDateStoreKey] = roundToDay(startDate).time
+            it[startPeriodDateStoreKey] = roundToDay(startDate).time
             it[finishPeriodDateStoreKey] = Date(roundToDay(newFinishDate).time + DAY - 1000).time
             it.remove(finishPeriodActualDateStoreKey)
 
@@ -190,21 +208,98 @@ class SpendsRepository @Inject constructor(
             )
         }
 
-        transactionDao.insert(
-            Transaction(
-                TransactionType.INCOME,
-                newBudget,
-                getCurrentDateUseCase(),
+        transactionDao.insert(Transaction(TransactionType.INCOME, amount, startDate))
+        if (carriedOver.signum() != 0) {
+            transactionDao.insert(
+                Transaction(
+                    TransactionType.MONEY_IN,
+                    carriedOver,
+                    startDate,
+                    context.getString(
+                        if (carriedOver.signum() > 0) R.string.carried_over else R.string.overspent_before
+                    ),
+                )
             )
-        )
+        }
 
-        setDailyBudget(whatBudgetForDay())
+        setDailyBudget(whatBudgetForDay(day = startDate), startDate)
 
         hideOverspendingWarn(false)
     }
 
+    // Repeating
+
+    fun getRepeat() = context.budgetDataStore.data.map { Repeat.parse(it[repeatStoreKey]) }
+
+    /** Whether what's left of a budget, or what was overspent, goes to the next one. */
+    fun isRepeatWithRest() = context.budgetDataStore.data.map { it[repeatWithRestStoreKey] ?: false }
+
+    suspend fun setRepeat(repeat: Repeat?) {
+        context.budgetDataStore.edit {
+            if (repeat == null) it.remove(repeatStoreKey) else it[repeatStoreKey] = repeat.toString()
+        }
+    }
+
+    suspend fun setRepeatWithRest(on: Boolean) {
+        context.budgetDataStore.edit { it[repeatWithRestStoreKey] = on }
+    }
+
+    // A budget with new dates repeats from those. With the same dates nothing changes, or a budget that
+    // starts on the 31st would start on the 28th for good after an edit in February.
+    private suspend fun updateRepeatDates(oldFinishDate: Date?) {
+        val repeat = getRepeat().first() ?: return
+
+        if (oldFinishDate == getFinishPeriodDate().first()) return
+
+        setRepeat(
+            repeat.forDates(
+                getStartPeriodDate().first().toLocalDate(),
+                getFinishPeriodDate().first()!!.toLocalDate(),
+            )
+        )
+    }
+
+    /** What a repeated budget starts with: this one, without the money that came in along the way. */
+    suspend fun amountToRepeat(): BigDecimal = withContext(Dispatchers.IO) {
+        getBudget().first() - transactionDao.getAllFromAllBudgets()
+            .filter { it.periodId == null && it.type == TransactionType.MONEY_IN }
+            .fold(BigDecimal.ZERO) { sum, it -> sum + it.value }
+    }
+
+    /**
+     * Starts the next budget when this one is over and repeats. It starts on the day it should have,
+     * even if the app is opened later. Budgets that came and went unopened are skipped.
+     * Returns false when there was nothing to start.
+     */
+    suspend fun startNextBudget(): Boolean {
+        val repeat = getRepeat().first() ?: return false
+        val finish = getFinishPeriodDate().first()?.toLocalDate() ?: return false
+        val today = getCurrentDateUseCase().toLocalDate()
+
+        if (today <= finish) return false
+
+        val amount = amountToRepeat()
+        val rest = if (isRepeatWithRest().first()) howMuchBudgetRest() else BigDecimal.ZERO
+
+        // Nothing sensible to start with, so it's better to ask
+        if (amount.signum() <= 0 || (amount + rest).signum() <= 0) return false
+
+        val start = generateSequence(finish.plusDays(1)) { repeat.lastDay(it).plusDays(1) }
+            .first { repeat.lastDay(it) >= today }
+
+        startBudget(
+            amount = amount,
+            newFinishDate = repeat.lastDay(start).toDate(),
+            startDate = if (start == today) getCurrentDateUseCase() else start.toDate(),
+            carriedOver = rest,
+        )
+
+        return true
+    }
+
     suspend fun changeBudget(newBudget: BigDecimal, newFinishDate: Date) {
         val difference = newBudget - getBudget().first()
+        val oldFinishDate = getFinishPeriodDate().first()
 
         context.budgetDataStore.edit {
             it[budgetStoreKey] = newBudget.toString()
@@ -225,6 +320,7 @@ class SpendsRepository @Inject constructor(
         addTopUp(difference)
 
         updateDailyBudget(whatBudgetForDay())
+        updateRepeatDates(oldFinishDate)
     }
 
     // Changes on the same day count as one, so correcting a typo leaves nothing behind
@@ -288,7 +384,7 @@ class SpendsRepository @Inject constructor(
         transactionDao.update(transaction.copy(value = value).also { it.uid = transaction.uid })
     }
 
-    suspend fun setDailyBudget(newDailyBudget: BigDecimal) {
+    suspend fun setDailyBudget(newDailyBudget: BigDecimal, day: Date = getCurrentDateUseCase()) {
         context.budgetDataStore.edit {
             val spent: BigDecimal = it[spentStoreKey]?.toBigDecimal()!!
             val spentFromDailyBudget: BigDecimal =
@@ -296,7 +392,7 @@ class SpendsRepository @Inject constructor(
 
             it[dailyBudgetStoreKey] = newDailyBudget.toString()
             it[spentStoreKey] = (spent + spentFromDailyBudget).toString()
-            it[lastChangeDailyBudgetDateStoreKey] = roundToDay(getCurrentDateUseCase()).time
+            it[lastChangeDailyBudgetDateStoreKey] = roundToDay(day).time
             it[spentFromDailyBudgetStoreKey] = BigDecimal.ZERO.toString()
 
             Log.d(
@@ -312,7 +408,7 @@ class SpendsRepository @Inject constructor(
             Transaction(
                 TransactionType.SET_DAILY_BUDGET,
                 newDailyBudget,
-                getCurrentDateUseCase(),
+                day,
             )
         )
     }
@@ -320,7 +416,8 @@ class SpendsRepository @Inject constructor(
     suspend fun whatBudgetForDay(
         excludeCurrentDay: Boolean = false,
         applyTodaySpends: Boolean = false,
-        notCommittedSpent: BigDecimal = BigDecimal.ZERO
+        notCommittedSpent: BigDecimal = BigDecimal.ZERO,
+        day: Date = getCurrentDateUseCase(),
     ): BigDecimal {
         val budget = getBudget().first()
         val spent = getSpent().first()
@@ -331,7 +428,7 @@ class SpendsRepository @Inject constructor(
 
 
         val restDays =
-            countDays(finishPeriodDate, getCurrentDateUseCase()) - if (excludeCurrentDay) 1 else 0
+            countDays(finishPeriodDate, day) - if (excludeCurrentDay) 1 else 0
         var restBudget = budget - spent
 
         restBudget -= notCommittedSpent
@@ -352,7 +449,7 @@ class SpendsRepository @Inject constructor(
         Log.d(
             "SpendsRepository",
             "Check what budget for day ["
-                    + "date: ${getCurrentDateUseCase()} "
+                    + "date: $day "
                     + "what budget for day: $whatBudgetForDay "
                     + "excludeCurrentDay: $excludeCurrentDay "
                     + "applyTodaySpends: $applyTodaySpends "
@@ -709,9 +806,12 @@ class SpendsRepository @Inject constructor(
         return getDailyBudget().first() - getSpentFromDailyBudget().first()
     }
 
-    /** Whether there's a budget running, and no spend with today's date. */
+    /** Whether there's a budget running or about to start again, and no spend with today's date. */
     suspend fun nothingSpentToday(): Boolean {
-        if (!isBudgetRunning()) return false
+        val isStartingAgain = getRepeat().first() != null &&
+                getFinishPeriodDate().first()?.let { it <= getCurrentDateUseCase() } == true
+
+        if (!isBudgetRunning() && !isStartingAgain) return false
 
         val today = roundToDay(getCurrentDateUseCase()).time
 

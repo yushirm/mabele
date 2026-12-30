@@ -214,8 +214,11 @@ fun History(
                                 icon = painterResource(R.drawable.ic_edit),
                                 stayDismissed = false,
                                 onDismiss = {
-                                    editorViewModel.startEditingSpent(row.transaction!!)
-                                    onClose()
+                                    // The keypad can't type a negative amount, so this one can only be removed
+                                    if (row.transaction!!.value.signum() >= 0) {
+                                        editorViewModel.startEditingSpent(row.transaction)
+                                        onClose()
+                                    }
                                 }
                             ),
                             endActionsConfig = SwipeActionsConfig(

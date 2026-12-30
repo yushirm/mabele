@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
@@ -17,6 +18,8 @@ import com.danilkinkin.buckwheat.di.finishPeriodActualDateStoreKey
 import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.hideOverspendingWarnStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
+import com.danilkinkin.buckwheat.di.repeatStoreKey
+import com.danilkinkin.buckwheat.di.repeatWithRestStoreKey
 import com.danilkinkin.buckwheat.di.restedBudgetDistributionMethodStoreKey
 import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.spentStoreKey
@@ -39,11 +42,12 @@ private const val FORMAT = 1
 
 private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
-private val TEXT_KEYS = listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey)
+private val TEXT_KEYS =
+    listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
-private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey)
+private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey, repeatWithRestStoreKey)
 
 /** A budget can't work without any one of these. */
 private val REQUIRED_KEYS = MONEY_KEYS + DATE_KEYS
@@ -215,6 +219,7 @@ class BackupRepository @Inject constructor(
         budget[restedBudgetDistributionMethodStoreKey]?.let {
             RestedBudgetDistributionMethod.valueOf(it as String)
         }
+        Repeat.parse(budget[repeatStoreKey] as String?)
         // Either there is a budget with everything it needs, or there isn't one
         val present = REQUIRED_KEYS.count { it in budget }
         require(present == 0 || present == REQUIRED_KEYS.size)
