@@ -11,6 +11,7 @@ import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.CaloriesRepository
 import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.FakeGetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SpendsRepository
@@ -135,6 +136,7 @@ class BackupTest {
     @Test
     fun everySettingOfTheBudgetIsInTheBackup() = runTest {
         useEverything()
+        CaloriesRepository(context, database.transactionDao(), clock).setTarget(2000)
         repository.setRepeat(Repeat.Monthly(25))
         repository.setRepeatWithRest(true)
         repository.finishBudget(clock.value)
@@ -143,7 +145,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(13, stored.size)
+        assertEquals(14, stored.size)
         assertEquals(stored, restored)
     }
 
@@ -196,8 +198,31 @@ class BackupTest {
 
     @Test
     fun refusesBackupsFromANewerApp() = runTest {
-        val file = JSONObject(backups.write(backups.current())).put("format", 2).toString()
+        val file = JSONObject(backups.write(backups.current())).put("format", 3).toString()
 
         assertThrows(NewerBackupException::class.java) { backups.read(file) }
+    }
+
+    @Test
+    fun caloriesAreInTheBackup() = runTest {
+        useEverything()
+        val calories = CaloriesRepository(context, database.transactionDao(), clock)
+        calories.log(BigDecimal(95), "Apple")
+        val before = everything()
+        val file = backups.write(backups.current())
+        calories.log(BigDecimal(500), "Pie")
+
+        backups.restore(backups.read(file))
+        assertEquals(before, everything())
+        assertEquals(listOf("Apple"), database.transactionDao().getAllCalories().map { it.note })
+    }
+
+    @Test
+    fun aBackupFromBeforeCaloriesStillWorks() = runTest {
+        useEverything()
+        val old = JSONObject(backups.write(backups.current())).put("format", 1).apply { remove("calories") }
+
+        assertEquals(0, backups.read(old.toString()).calories.size)
+        assertEquals(backups.current().transactions, backups.read(old.toString()).transactions)
     }
 }

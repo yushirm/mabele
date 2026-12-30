@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.calories.CALORIES_UNIT
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -47,7 +48,9 @@ fun CurrentSpendEditor(
     val localDensity = LocalDensity.current
     val focusManager = LocalFocusManager.current
 
-    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val isCalories by editorViewModel.isCalories.observeAsState(false)
+    val moneyCurrency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val currency = if (isCalories) CALORIES_UNIT else moneyCurrency
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
 
     val addends by editorViewModel.addends.observeAsState(emptyList())

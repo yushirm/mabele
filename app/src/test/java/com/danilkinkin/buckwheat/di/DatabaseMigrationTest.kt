@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import org.json.JSONArray
 import org.json.JSONObject
@@ -81,5 +82,21 @@ class DatabaseMigrationTest {
         val past = database.transactionDao().getPastBudgets().await().single()
         assertEquals(BigDecimal("800"), past.period.amount)
         assertEquals(BigDecimal("40"), past.spent)
+    }
+
+    @Test
+    fun upgradeFrom7KeepsEverythingAndCanCountCalories() {
+        createDatabase("upgrade-test-7", version = 7).use {
+            it.execSQL("INSERT INTO transactions (type, value, date) VALUES ('INCOME', '1000', 1)")
+            it.execSQL("INSERT INTO transactions (type, value, date, comment, refunded) VALUES ('SPENT', '12.50', 2, 'Groceries', '3')")
+        }
+
+        val dao = DatabaseModule.open(context, "upgrade-test-7").transactionDao()
+        val spend = dao.getAll().await()[1]
+
+        assertEquals(BigDecimal("12.50") to BigDecimal("3"), spend.value to spend.refunded)
+        assertTrue(dao.getAllCalories().isEmpty())
+        dao.insertCalories(Calories(95, "Apple", Date(3)))
+        assertEquals(95, dao.getAllCalories().single().value)
     }
 }

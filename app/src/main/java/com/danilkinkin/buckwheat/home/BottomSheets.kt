@@ -11,6 +11,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
 import com.danilkinkin.buckwheat.base.BottomSheetWrapper
+import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
+import com.danilkinkin.buckwheat.calories.CaloriesSheet
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -160,6 +162,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = WHOLE_PERIOD_SHEET) {
         WholePeriod(spendsViewModel = spendsViewModel)
+    }
+
+    BottomSheetWrapper(name = CALORIES_SHEET) {
+        CaloriesSheet(appViewModel = appViewModel)
     }
 
     BottomSheetWrapper(name = PAST_BUDGETS_SHEET) { state ->

@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.editor
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -27,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -37,26 +40,29 @@ import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import java.time.LocalDate
 
-/** For a new entry: which day it was, and whether it's money in instead of a spend. */
+/** For a new entry: which day it was, and whether it's money in or something eaten instead of a spend. */
 @Composable
 fun NewEntrySwitches(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     editorViewModel: EditorViewModel = hiltViewModel(),
+    caloriesViewModel: CaloriesViewModel = hiltViewModel(),
 ) {
     val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
+    val isCalories by editorViewModel.isCalories.observeAsState(false)
+    val calorieTarget by caloriesViewModel.target.observeAsState()
     val spendDay by editorViewModel.spendDay.observeAsState()
     val startPeriodDate by spendsViewModel.startPeriodDate.observeAsState()
     val finishPeriodDate by spendsViewModel.finishPeriodDate.observeAsState()
     var isPickingDay by remember { mutableStateOf(false) }
 
     // No budget yet, so there's nothing to add to
-    if (finishPeriodDate == null) return
+    if (finishPeriodDate == null && calorieTarget == null) return
 
     val firstDay = startPeriodDate?.toLocalDate() ?: LocalDate.now()
 
     SwitchesRow {
         // On the first day there's no other day to pick
-        if (!isMoneyIn && firstDay.isBefore(LocalDate.now())) {
+        if (!isMoneyIn && !isCalories && firstDay.isBefore(LocalDate.now())) {
             EditorSwitch(
                 isOn = spendDay != null,
                 label = when (val day = spendDay) {
@@ -69,7 +75,7 @@ fun NewEntrySwitches(
             )
             Spacer(Modifier.width(8.dp))
         }
-        EditorSwitch(
+        if (!isCalories && finishPeriodDate != null) EditorSwitch(
             isOn = isMoneyIn,
             label = stringResource(R.string.money_in),
             onChange = {
@@ -77,6 +83,17 @@ fun NewEntrySwitches(
                 editorViewModel.isMoneyIn.value = it
             },
         )
+        if (!isMoneyIn && calorieTarget != null) {
+            Spacer(Modifier.width(8.dp))
+            EditorSwitch(
+                isOn = isCalories,
+                label = stringResource(R.string.calories),
+                onChange = {
+                    editorViewModel.spendDay.value = null
+                    editorViewModel.isCalories.value = it
+                },
+            )
+        }
     }
 
     if (isPickingDay) {
@@ -124,6 +141,8 @@ private fun SwitchesRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // All three don't fit on a small screen
+            .horizontalScroll(rememberScrollState(), reverseScrolling = true)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.End,
         content = content,
