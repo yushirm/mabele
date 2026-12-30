@@ -1,6 +1,5 @@
 package com.danilkinkin.buckwheat.keyboard
 
-import android.util.Log
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
@@ -32,6 +31,7 @@ import com.danilkinkin.buckwheat.util.join
 import com.danilkinkin.buckwheat.util.tryConvertStringToNumber
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.math.BigDecimal
 
 val BUTTON_GAP = 6.dp
 
@@ -53,6 +53,7 @@ fun Keyboard(
     val refundTooBig = stringResource(R.string.refund_too_big)
     val undo = stringResource(R.string.remove_spent_undo)
     val currentRawSpent by editorViewModel.rawSpentValue.observeAsState("")
+    val addends by editorViewModel.addends.observeAsState(emptyList())
     var debugProgress by remember { mutableStateOf(0) }
     val dispatch = rememberAppKeyboardDispatcher { action, value ->
         var isMutate = true
@@ -69,8 +70,12 @@ fun Keyboard(
 
             KeyboardAction.REMOVE_LAST -> {
                 newValue = newValue.dropLast(1)
-                Log.d("mode", mode.toString())
-                Log.d("newValue", "'${newValue}'")
+
+                if (newValue == "" && editorViewModel.addends.value!!.isNotEmpty()) {
+                    editorViewModel.rawSpentValue.value = ""
+                    editorViewModel.modifyEditingSpent(BigDecimal.ZERO)
+                    return@rememberAppKeyboardDispatcher
+                }
 
                 if (newValue == "") {
                     if (mode === EditMode.ADD) runBlocking {
@@ -125,7 +130,8 @@ fun Keyboard(
                 icon = painterResource(R.drawable.ic_backspace),
                 iconDescription = stringResource(R.string.delete),
                 onClick = {
-                    dispatch(KeyboardAction.REMOVE_LAST, null)
+                    // The amount field has nothing to delete here, so this comes before it
+                    if (!editorViewModel.takeBackPlus()) dispatch(KeyboardAction.REMOVE_LAST, null)
                     debugProgress = 0
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 },
@@ -134,6 +140,7 @@ fun Keyboard(
                     if (mode === EditMode.ADD) {
                         editorViewModel.clearAmount()
                     } else {
+                        editorViewModel.addends.value = emptyList()
                         editorViewModel.rawSpentValue.value =
                             tryConvertStringToNumber("0").join(third = false)
 
@@ -201,7 +208,7 @@ fun Keyboard(
                 ) {
                     KeyboardButton(
                         modifier = Modifier
-                            .weight(2F)
+                            .weight(1F)
                             .padding(BUTTON_GAP),
                         type = KeyboardButtonType.DEFAULT,
                         text = "0",
@@ -223,6 +230,18 @@ fun Keyboard(
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                     )
+                    KeyboardButton(
+                        modifier = Modifier
+                            .weight(1F)
+                            .padding(BUTTON_GAP),
+                        type = KeyboardButtonType.SECONDARY,
+                        text = "+",
+                        onClick = {
+                            editorViewModel.plus()
+                            debugProgress = 0
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                    )
                 }
             }
             Column(
@@ -234,7 +253,8 @@ fun Keyboard(
 
                 AnimatedContent(
                     label = "Delete or Apply",
-                    targetState = (fixedSpent == "0" || fixedSpent == "0." || fixedSpent == "0.0") && mode === EditMode.EDIT && !isRefund,
+                    targetState = (fixedSpent == "0" || fixedSpent == "0." || fixedSpent == "0.0")
+                            && mode === EditMode.EDIT && !isRefund && addends.isEmpty(),
                     transitionSpec = {
                         if (targetState && !initialState) {
                             fadeIn(

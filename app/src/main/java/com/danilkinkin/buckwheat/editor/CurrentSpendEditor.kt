@@ -1,17 +1,23 @@
 package com.danilkinkin.buckwheat.editor
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.ui.colorOnEditor
 import com.danilkinkin.buckwheat.util.*
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
@@ -37,11 +43,15 @@ fun CurrentSpendEditor(
     appViewModel: AppViewModel = hiltViewModel(),
     editorViewModel: EditorViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val localDensity = LocalDensity.current
     val focusManager = LocalFocusManager.current
 
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
+
+    val addends by editorViewModel.addends.observeAsState(emptyList())
+    val rawSpentValue by editorViewModel.rawSpentValue.observeAsState("")
 
     var spentValue by remember { mutableStateOf("0") }
     var stage by remember { mutableStateOf(AnimState.IDLE) }
@@ -118,6 +128,24 @@ fun CurrentSpendEditor(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.CenterEnd,
         ) {
+            if (addends.isNotEmpty()) {
+                val typed = tryConvertStringToNumber(rawSpentValue).join().toBigDecimal()
+                val parts = (addends + typed).filter { it.signum() != 0 }
+
+                Text(
+                    text = parts.joinToString(" + ") { numberFormat(context, it, ExtendCurrency.none()).trim() } +
+                            " = " +
+                            numberFormat(context, parts.fold(BigDecimal.ZERO) { sum, it -> sum + it }, currency).trim(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colorOnEditor.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    // The end matters most
+                    overflow = TextOverflow.StartEllipsis,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(horizontal = 24.dp, vertical = 12.dp),
+                )
+            }
             if (!hide) {
                 EditableTextWithLabel(
                     value = spentValue,
@@ -128,7 +156,7 @@ fun CurrentSpendEditor(
                         editorViewModel.rawSpentValue.value = fixed
                         editorViewModel.modifyEditingSpent(converted.join().toBigDecimal())
 
-                        if (fixed === "") {
+                        if (fixed === "" && addends.isEmpty()) {
                             if (mode === EditMode.ADD) runBlocking {
                                 editorViewModel.clearAmount()
                             }

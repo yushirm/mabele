@@ -38,8 +38,12 @@ class EditorViewModel @Inject constructor(
     var currentComment = MutableLiveData("")
     var rawSpentValue = MutableLiveData("")
 
+    /** The amounts before the one being typed, when adding up. */
+    val addends = MutableLiveData<List<BigDecimal>>(emptyList())
+
     fun startEditingSpent(transaction: Transaction) {
         editedTransaction = transaction
+        addends.value = emptyList()
         currentSpent = transaction.value
         isRefund.value = false
         isMoneyIn.value = transaction.type == TransactionType.MONEY_IN
@@ -57,10 +61,33 @@ class EditorViewModel @Inject constructor(
         stage.value = EditStage.CREATING_SPENT
     }
 
+    /** [value] is what's being typed. The amounts it's added to are counted here. */
     fun modifyEditingSpent(value: BigDecimal) {
-        currentSpent = value
+        currentSpent = addends.value!!.fold(value) { sum, it -> sum + it }
 
         stage.value = EditStage.EDIT_SPENT
+    }
+
+    /** Keeps the typed amount, and starts the next one. */
+    fun plus() {
+        val typed = tryConvertStringToNumber(rawSpentValue.value!!).join().toBigDecimal()
+        if (typed.signum() == 0) return
+
+        addends.value = addends.value!! + typed
+        rawSpentValue.value = ""
+        modifyEditingSpent(BigDecimal.ZERO)
+    }
+
+    /** For the delete key, when nothing is typed after a plus. Returns false when there's no sum. */
+    fun takeBackPlus(): Boolean {
+        val last = addends.value!!.lastOrNull() ?: return false
+        if (rawSpentValue.value != "") return false
+
+        addends.value = addends.value!!.dropLast(1)
+        rawSpentValue.value = tryConvertStringToNumber(last.toPlainString()).join(third = false)
+        modifyEditingSpent(last)
+
+        return true
     }
 
     /** Starts from the whole amount, both ways, so half a refund can't be saved as the new price. */
@@ -68,12 +95,14 @@ class EditorViewModel @Inject constructor(
         val spend = editedTransaction ?: return
 
         isRefund.value = on
+        addends.value = emptyList()
         rawSpentValue.value = tryConvertStringToNumber(spend.value.toString()).join(third = false)
         modifyEditingSpent(spend.value)
     }
 
     /** Fills in a spend that's bought often. It isn't saved yet, so a wrong tap costs nothing. */
     fun fillIn(usual: UsualSpend) {
+        addends.value = emptyList()
         rawSpentValue.value = tryConvertStringToNumber(usual.value.toString()).join(third = false)
         currentComment.value = usual.comment
         modifyEditingSpent(usual.value)
@@ -97,6 +126,7 @@ class EditorViewModel @Inject constructor(
 
     fun resetEditingSpent() {
         // The amount goes first, or for a moment the money in would count as a spend
+        addends.value = emptyList()
         currentSpent = BigDecimal.ZERO
         isMoneyIn.value = false
         isRefund.value = false
