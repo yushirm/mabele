@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Quick Settings tile** (0.14.0). What's left today, without opening the app. It hides the amount on a locked phone.
 - **Day by day** (0.13.0). Every day of the budget: what you spent of what you had, and what each coming day gets.
 - **Pace** (0.12.0). After three days, the summary says what will be left at the end, or which day the money runs out.
 - **Money in and refunds in the CSV export** (0.11.0), in two new columns at the end.

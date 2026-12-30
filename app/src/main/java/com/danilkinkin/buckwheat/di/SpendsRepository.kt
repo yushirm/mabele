@@ -687,4 +687,23 @@ class SpendsRepository @Inject constructor(
             }
         }
     }
+
+    private suspend fun isBudgetRunning(): Boolean {
+        val now = getCurrentDateUseCase()
+        val finish = getFinishPeriodActualDate().first() ?: getFinishPeriodDate().first()
+
+        return finish != null && finish > now
+    }
+
+    /**
+     * What's left of today's amount, negative when it's overspent. For places outside the app, where
+     * a new day isn't worked out. Null when there's no answer until the app is opened.
+     */
+    suspend fun leftToday(): BigDecimal? {
+        val workedOut = getLastChangeDailyBudgetDate().first() ?: return null
+
+        if (!isBudgetRunning() || !isSameDay(workedOut, getCurrentDateUseCase())) return null
+
+        return getDailyBudget().first() - getSpentFromDailyBudget().first()
+    }
 }
