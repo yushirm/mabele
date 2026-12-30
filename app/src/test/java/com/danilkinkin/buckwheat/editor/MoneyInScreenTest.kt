@@ -28,7 +28,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -57,13 +56,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
 
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
 class MoneyInScreenTest {
     @get:Rule
@@ -160,14 +157,12 @@ class MoneyInScreenTest {
     @Test
     fun logsMoneyIn() {
         showKeypad()
-        printScreenshot("before", compose.activity)
         compose.onNodeWithText("Money in").assertIsNotSelected().performClick()
         settle()
         type("500")
 
         // 100 + 500 / 10 days - 40 spent, shown before saving
         assertEquals("R110", leftForToday())
-        printScreenshot("typing", compose.activity)
         save()
 
         val moneyIn = spendsViewModel.topUps.value!!.single()
@@ -215,7 +210,6 @@ class MoneyInScreenTest {
 
         compose.onNodeWithText("+ R500").assertIsDisplayed()
         compose.onNodeWithText("Sold a monitor").assertIsDisplayed()
-        printScreenshot("history", compose.activity)
         // The day's total is the 40 spent, and the 500 stays out of it
         compose.onNodeWithText("Day total:").assertIsDisplayed()
         compose.onNodeWithText("R460", substring = true).assertDoesNotExist()

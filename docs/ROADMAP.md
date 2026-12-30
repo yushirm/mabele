@@ -6,9 +6,9 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 ## Plan
 
-### 1. Refunds and mid-month money
+### 1. Refunds
 
-A refund reduces what was spent. It is not income. New money is a separate entry. How each one changes today's amount still needs deciding.
+A refund reduces what was spent. It is not income. How it changes today's amount still needs a yes.
 
 ### 2. Month view
 
@@ -20,6 +20,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Money in** (0.4.0). Logged on the same keypad as spends, with a note. It raises the budget and is spread over the days left. It is never a negative spend.
 - **Top-ups you can see** (0.3.0). Changing a budget keeps the starting amount and lists each change with its date. The new total is spread over the days left. Changes on one day count as one.
 - **Keep history** (0.2.0). Past budgets are kept, read-only. The currency saved with one is whatever was selected when the next budget started.
 
@@ -43,3 +44,5 @@ Sync, accounts, a server, and recurring commitments. Revisit after using the app
 | 2026-12-29 | Only closed budgets get their own record | The current budget keeps working as before, and existing data needs no conversion |
 | 2026-12-29 | A missing database migration crashes the app instead of wiping data | Losing history silently is worse |
 | 2026-12-29 | Lowering a budget is recorded too, as money taken out | Any change to the budget should leave a trace |
+| 2026-12-30 | Money in is spread over the days left, not added to today | A windfall shouldn't make today a spending day |
+| 2026-12-30 | Signing is its own job, behind approval | No code from the repo runs while the key is there |
