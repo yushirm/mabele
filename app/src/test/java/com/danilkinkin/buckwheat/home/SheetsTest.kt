@@ -1,0 +1,148 @@
+package com.danilkinkin.buckwheat.home
+
+import android.content.Context
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextReplacement
+import androidx.datastore.preferences.core.edit
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.backup.BackupRepository
+import com.danilkinkin.buckwheat.backup.BackupViewModel
+import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.PathState
+import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.DatabaseModule
+import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
+import com.danilkinkin.buckwheat.di.SettingsRepository
+import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
+import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.finishSaving
+import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
+import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.toDate
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.LocalDate
+
+/** Opens the real sheets, because a screen that works by itself can still crash inside one. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
+class SheetsTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val dao = Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
+        .allowMainThreadQueries()
+        .build()
+        .transactionDao()
+    private val repository = SpendsRepository(context, dao, GetCurrentDateUseCase())
+    private lateinit var spendsViewModel: SpendsViewModel
+    private lateinit var appViewModel: AppViewModel
+
+    private val owner = object : ViewModelStoreOwner {
+        override val viewModelStore = ViewModelStore()
+    }
+
+    // 1000 for 10 days, and today is the fourth. 90 was spent on each of the days before.
+    @Before
+    fun setUp() {
+        val start = LocalDate.now().minusDays(3)
+
+        runBlocking {
+            context.budgetDataStore.edit { it.clear() }
+            repository.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
+            repository.setBudget(BigDecimal(1000), LocalDate.now().plusDays(6).toDate())
+            context.budgetDataStore.edit { it[startPeriodDateStoreKey] = start.toDate().time }
+            for (day in 0L..2L) {
+                dao.insert(
+                    Transaction(TransactionType.SET_DAILY_BUDGET, BigDecimal(100), start.plusDays(day).toDate())
+                )
+                repository.addSpent(
+                    Transaction(TransactionType.SPENT, BigDecimal(90), start.plusDays(day).toDate(), "Lunch")
+                )
+            }
+        }
+    }
+
+    @After
+    fun tearDown() = finishSaving(context, listOf(spendsViewModel))
+
+    private fun settle() = repeat(10) {
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(20)
+        compose.mainClock.advanceTimeBy(200)
+    }
+
+    private fun show(sheet: String) {
+        val provider = ViewModelProvider(owner, viewModelFactory {
+            initializer { SpendsViewModel(SavedStateHandle(), repository) }
+            initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
+            initializer { EditorViewModel(SavedStateHandle()) }
+            initializer { BackupViewModel(BackupRepository(context, dao)) }
+        })
+        spendsViewModel = provider[SpendsViewModel::class.java]
+        appViewModel = provider[AppViewModel::class.java]
+        provider[EditorViewModel::class.java]
+        provider[BackupViewModel::class.java]
+        // The main screen behind the sheets has loaded these. It never needs the top-ups.
+        spendsViewModel.currency.await()
+        spendsViewModel.spends.await()
+        spendsViewModel.budget.await()
+        spendsViewModel.startPeriodDate.await()
+        spendsViewModel.finishPeriodDate.await()
+        spendsViewModel.dailyBudget.observeForever { }
+        spendsViewModel.budget.observeForever { }
+
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                BuckwheatTheme { BottomSheets(compose.activity) }
+            }
+        }
+        settle()
+        appViewModel.openSheet(PathState(sheet))
+        settle()
+    }
+
+    @Test
+    fun findASpend() {
+        show(FIND_SPENDS_SHEET)
+        compose.onNode(hasSetTextAction()).performTextReplacement("lun")
+        settle()
+
+        // 3 * 90
+        compose.onNodeWithText("3 spends, R270").assertIsDisplayed()
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("nope")
+        settle()
+        compose.onNodeWithText("Nothing found").assertIsDisplayed()
+    }
+}

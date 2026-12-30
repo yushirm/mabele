@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.wallet
 
+import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
@@ -252,6 +253,15 @@ fun Wallet(
                         else -> ""
                     },
                 )
+                if (spends!!.isNotEmpty() || pastBudgets.isNotEmpty()) {
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_search),
+                        text = stringResource(R.string.find_spends),
+                        onClick = {
+                            appViewModel.openSheet(PathState(FIND_SPENDS_SHEET))
+                        },
+                    )
+                }
                 if (pastBudgets.isNotEmpty()) {
                     ButtonRow(
                         icon = painterResource(R.drawable.ic_calendar),

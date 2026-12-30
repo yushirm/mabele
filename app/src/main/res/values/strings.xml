@@ -164,6 +164,13 @@
   </plurals>
   <string name="restore_confirm">Replace</string>
   <string name="yesterday">Yesterday</string>
+  <string name="find_spends">Find a spend</string>
+  <string name="find_spends_hint">Tag or amount</string>
+  <string name="found_nothing">Nothing found</string>
+  <plurals name="found_spends">
+    <item quantity="one">%1$d spend</item>
+    <item quantity="other">%1$d spends</item>
+  </plurals>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
