@@ -158,7 +158,10 @@
   <string name="backup_restored">Backup restored</string>
   <string name="backup_undone">Your data is back as it was</string>
   <string name="restore_confirm_title">Replace everything?</string>
-  <string name="restore_confirm_description">This backup is from %1$s and has %2$d spends. It replaces all the budgets and spends in the app now.</string>
+  <plurals name="restore_confirm_description">
+    <item quantity="one">This backup is from %1$s and has %2$d spend. It replaces all the budgets and spends in the app now.</item>
+    <item quantity="other">This backup is from %1$s and has %2$d spends. It replaces all the budgets and spends in the app now.</item>
+  </plurals>
   <string name="restore_confirm">Replace</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>

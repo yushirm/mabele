@@ -161,7 +161,7 @@ class BackupScreenTest {
 
         compose.onNodeWithText("Restore a backup").performClick()
         eventually { compose.onNodeWithText("Replace everything?").assertIsDisplayed() }
-        compose.onNodeWithText("has 1 spends", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("has 1 spend.", substring = true).assertIsDisplayed()
         // Nothing changes before the yes
         assertEquals(listOf(40, 60), spends())
 

@@ -122,7 +122,7 @@ class BackupRepository @Inject constructor(
         .put("format", FORMAT)
         .put("savedAt", backup.savedAt.time)
         .put("budget", JSONObject().apply {
-            backup.budget.forEach { (key, value) -> put(key.name, value) }
+            backup.budget.entries.sortedBy { it.key.name }.forEach { (key, value) -> put(key.name, value) }
         })
         .put("pastBudgets", JSONArray(backup.periods.map {
             JSONObject()

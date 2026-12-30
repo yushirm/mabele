@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
@@ -114,8 +115,9 @@ fun rememberBackupActions(
             title = { Text(stringResource(R.string.restore_confirm_title)) },
             text = {
                 Text(
-                    stringResource(
-                        R.string.restore_confirm_description,
+                    pluralStringResource(
+                        R.plurals.restore_confirm_description,
+                        backup.spendsCount,
                         prettyDate(backup.savedAt, pattern = "d MMM yyyy", simplifyIfToday = false),
                         backup.spendsCount,
                     )

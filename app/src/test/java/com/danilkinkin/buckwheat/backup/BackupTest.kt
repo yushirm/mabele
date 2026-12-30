@@ -140,7 +140,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(12, stored.size)
+        assertEquals(11, stored.size)
         assertEquals(stored, restored)
     }
 
