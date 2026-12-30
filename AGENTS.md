@@ -56,10 +56,12 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 
 State lives in two places that must stay in step, so change them only through `SpendsRepository`:
 
-- **Room `transactions`**: every spend, plus one `INCOME` row (the starting budget) and a `SET_DAILY_BUDGET` row per day. No `periodId` means it belongs to the current budget.
+- **Room `transactions`**: every spend, plus one `INCOME` row (the starting budget), a `SET_DAILY_BUDGET` row per day, and a `TOP_UP` row for each day the budget was changed (negative when money was taken out). No `periodId` means it belongs to the current budget.
 - **DataStore `budget`**: the running figures. `budget` is the total, `spent` is everything before today, `dailyBudget` is today's amount and `spentFromDailyBudget` is today's spending.
 
 Past budgets live only in Room. `setBudget` closes the current one: it saves a `budget_periods` row from DataStore and stamps the current transactions with its id. A budget with nothing spent and time left is replaced instead, because that's someone correcting a typo.
+
+`budget` is the whole amount, top-ups included. The starting amount shown is `budget` minus the top-ups, so the parts always add up, even for budgets edited before top-ups existed.
 
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
 
@@ -79,6 +81,9 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 - They live in `app/src/test` and run with Robolectric.
 - `PastBudgetsTest` uses a real in-memory database. Copy that for new storage tests; the fake DAO is only for the older sums.
 - To see a screen without a phone, call `printScreenshot` in a test and set `showStandardStreams = true` in `app/build.gradle.kts`. The image is in the CI log as base64 `SHOT:` lines. Take both out before merging.
+- Don't use `runBlocking` in a UI test after the screen is up. Saving needs the main thread, so it deadlocks. Wait on LiveData instead.
+- A test that saves through a `SpendsViewModel` must finish those saves before it ends, like `EditBudgetTest.finishSaving`. Otherwise the next test can hang.
+- Don't close an in-memory database in a test. A LiveData may still be reading it, and the next test fails.
 - Money changes need a test with the sums written out, like the existing ones.
 - Use `assertEquals(expected, actual)`, not Kotlin's `assert`, so a failure shows both amounts.
 

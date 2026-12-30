@@ -50,6 +50,8 @@ class SpendsRepository @Inject constructor(
     fun getAllTransactions(): LiveData<List<Transaction>> = transactionDao.getAll()
     fun getAllSpends(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.SPENT)
 
+    fun getTopUps(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.TOP_UP)
+
     fun getPastBudgets(): LiveData<List<PastBudget>> = transactionDao.getPastBudgets()
 
     fun getAllTags(): LiveData<List<String>> = transactionDao.getTagsFromAllBudgets()
@@ -184,6 +186,8 @@ class SpendsRepository @Inject constructor(
     }
 
     suspend fun changeBudget(newBudget: BigDecimal, newFinishDate: Date) {
+        val difference = newBudget - getBudget().first()
+
         context.budgetDataStore.edit {
             it[budgetStoreKey] = newBudget.toString()
             it[lastChangeDailyBudgetDateStoreKey] = roundToDay(getCurrentDateUseCase()).time
@@ -200,9 +204,30 @@ class SpendsRepository @Inject constructor(
             )
         }
 
-        updateLastValue(TransactionType.INCOME, newBudget)
+        addTopUp(difference)
 
         updateDailyBudget(whatBudgetForDay())
+    }
+
+    // Changes on the same day count as one, so correcting a typo leaves nothing behind
+    private fun addTopUp(difference: BigDecimal) {
+        if (difference.signum() == 0) return
+
+        val now = getCurrentDateUseCase()
+        val last = transactionDao.getLast(TransactionType.TOP_UP)
+
+        if (last == null || !isSameDay(last.date, now)) {
+            transactionDao.insert(Transaction(TransactionType.TOP_UP, difference, now))
+            return
+        }
+
+        val total = last.value + difference
+
+        if (total.signum() == 0) {
+            transactionDao.deleteById(last.uid)
+        } else {
+            updateLastValue(TransactionType.TOP_UP, total)
+        }
     }
 
     suspend fun finishBudget(finishDate: Date) {

@@ -46,10 +46,19 @@ fun RestAndSpentBudgetCard(
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val showSpentCard by appViewModel.showSpentCardByDefault.observeAsState(false)
 
-    val wholeBudget = spendsViewModel.budget.value!!
-    val restBudget by spendsViewModel.howMuchBudgetRest().observeAsState(BigDecimal.ZERO)
+    val wholeBudget by spendsViewModel.budget.observeAsState(BigDecimal.ZERO)
+    val spent by spendsViewModel.spent.observeAsState(BigDecimal.ZERO)
+    val spentFromDailyBudget by spendsViewModel.spentFromDailyBudget.observeAsState(BigDecimal.ZERO)
+    // Not howMuchBudgetRest(): this redraws on every frame, and would read storage again each time
+    val restBudget = wholeBudget - spent - spentFromDailyBudget
 
-    val percent = remember (restBudget) { restBudget.divide(wholeBudget, 4, RoundingMode.HALF_EVEN) }
+    val percent = remember(restBudget, wholeBudget) {
+        if (wholeBudget.signum() == 0) {
+            BigDecimal.ZERO
+        } else {
+            restBudget.divide(wholeBudget, 4, RoundingMode.HALF_EVEN)
+        }
+    }
 
     val overString = stringResource(R.string.over)
 

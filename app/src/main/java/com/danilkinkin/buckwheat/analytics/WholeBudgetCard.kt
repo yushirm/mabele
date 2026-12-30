@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.zIndex
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
@@ -44,13 +45,21 @@ fun WholeBudgetCard(
     colors: CardColors = CardDefaults.cardColors(),
     bigVariant: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(vertical = 16.dp, horizontal = 24.dp),
+    topUps: List<Transaction> = emptyList(),
 ) {
     val context = LocalContext.current
+    val toppedUp = topUps.fold(BigDecimal.ZERO) { total, topUp -> total + topUp.value }
+    val format = { value: BigDecimal -> numberFormat(context, value, currency).trim() }
 
     StatCard(
         modifier = modifier.fillMaxWidth(),
         contentPadding = contentPadding,
-        label = stringResource(R.string.whole_budget),
+        label = when {
+            topUps.isEmpty() -> stringResource(R.string.whole_budget)
+            bigVariant || toppedUp.signum() == 0 -> stringResource(R.string.wallet_title)
+            toppedUp.signum() > 0 -> stringResource(R.string.includes_top_ups, format(toppedUp))
+            else -> stringResource(R.string.after_taking_out, format(toppedUp.abs()))
+        },
         value = numberFormat(
             context,
             budget,
@@ -60,6 +69,19 @@ fun WholeBudgetCard(
         valueFontSize = if (bigVariant) MaterialTheme.typography.headlineLarge.fontSize else MaterialTheme.typography.titleLarge.fontSize,
         colors = colors,
         content = {
+            if (bigVariant && topUps.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                BudgetLine(stringResource(R.string.budget_at_start, format(budget - toppedUp)))
+                topUps.forEach {
+                    BudgetLine(
+                        stringResource(
+                            if (it.value.signum() > 0) R.string.top_up_on else R.string.taken_out_on,
+                            format(it.value.abs()),
+                            prettyDate(it.date, pattern = "d MMM", simplifyIfToday = false),
+                        )
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(16.dp))
             Layout(
                 modifier = Modifier.height(IntrinsicSize.Min),
@@ -175,6 +197,14 @@ fun WholeBudgetCard(
                 },
             )
         }
+    )
+}
+
+@Composable
+private fun BudgetLine(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
     )
 }
 

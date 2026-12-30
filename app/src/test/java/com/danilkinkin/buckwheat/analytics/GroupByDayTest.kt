@@ -15,7 +15,7 @@ class GroupByDayTest {
     )
 
     @Test
-    fun spendBeforeTheDailyBudgetWasSet() {
+    fun onlySpendsCountAsSpending() {
         // Budget set at 10:00, then a coffee from 08:00 is added
         val day = groupByDay(
             listOf(
@@ -23,10 +23,11 @@ class GroupByDayTest {
                 row(TransactionType.INCOME, 1000, day = 1, hour = 10),
                 row(TransactionType.SET_DAILY_BUDGET, 100, day = 1, hour = 10),
                 row(TransactionType.SPENT, 20, day = 1, hour = 12),
+                row(TransactionType.TOP_UP, 500, day = 1, hour = 13),
             )
         ).getValue(LocalDate.of(2026, 3, 1))
 
-        // 30 + 20, without the daily budget
+        // 30 + 20, without the daily budget or the top-up
         assertEquals(BigDecimal(50), day.spending)
         assertEquals(BigDecimal(100), day.budget)
         assertEquals(2, day.spends.size)

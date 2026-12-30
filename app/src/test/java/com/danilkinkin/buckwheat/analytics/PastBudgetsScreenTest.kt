@@ -49,14 +49,14 @@ class PastBudgetsScreenTest {
         SpendsViewModel(SavedStateHandle(), SpendsRepository(context, dao, GetCurrentDateUseCase()))
     }
 
-    private fun show(vararg spends: Pair<Int, Int>) {
+    private fun show(vararg spends: Pair<Int, Int>, topUps: List<Transaction> = emptyList()) {
         val budget = PastBudget(
             period = BudgetPeriod(BigDecimal(1000), "ZAR", day(1), day(10), null),
             transactions = (1..10).map {
                 Transaction(TransactionType.SET_DAILY_BUDGET, BigDecimal(100), day(it))
             } + spends.map { (day, amount) ->
                 Transaction(TransactionType.SPENT, BigDecimal(amount), day(day), "Groceries")
-            },
+            } + topUps,
         )
 
         // The cards animate forever, so the clock never goes idle by itself
@@ -113,5 +113,21 @@ class PastBudgetsScreenTest {
         compose.onNodeWithText("11 Mar – 20 Mar 2025").assertIsDisplayed()
         compose.onNodeWithText("21 Mar 2025").assertIsDisplayed()
         compose.onNodeWithText("Spent R225 of R1", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun showsTopUps() {
+        show(
+            1 to 50,
+            topUps = listOf(
+                Transaction(TransactionType.TOP_UP, BigDecimal(300), day(4)),
+                Transaction(TransactionType.TOP_UP, BigDecimal(-100), day(6)),
+            ),
+        )
+
+        // The budget is 1000 in total, so it started at 1000 - 300 + 100
+        compose.onNodeWithText("R800 at the start").assertIsDisplayed()
+        compose.onNodeWithText("+ R300 on 4 Mar").assertIsDisplayed()
+        compose.onNodeWithText("− R100 on 6 Mar").assertIsDisplayed()
     }
 }

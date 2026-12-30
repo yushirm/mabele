@@ -56,7 +56,5 @@ class DatabaseMigrationTest {
         assertEquals(Date(2), transactions[1].date)
         assertEquals("Groceries", transactions[1].comment)
         assertTrue(database.transactionDao().getPastBudgets().await().isEmpty())
-
-        database.close()
     }
 }

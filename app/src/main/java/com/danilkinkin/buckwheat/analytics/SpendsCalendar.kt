@@ -84,7 +84,7 @@ fun groupByDay(transactions: List<Transaction>): Map<LocalDate, SpendingDay> {
     var dailyBudget = BigDecimal.ZERO
 
     transactions.forEach {
-        if (it.type == TransactionType.INCOME) return@forEach
+        if (it.type != TransactionType.SPENT && it.type != TransactionType.SET_DAILY_BUDGET) return@forEach
 
         val date = it.date.toLocalDate()
         val day = days[date] ?: SpendingDay(

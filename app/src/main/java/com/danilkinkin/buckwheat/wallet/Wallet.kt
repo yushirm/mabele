@@ -51,10 +51,12 @@ fun Wallet(
     val haptic = LocalHapticFeedback.current
     val localBottomSheetScrollState = LocalBottomSheetScrollState.current
 
-    var budgetCache by remember { mutableStateOf(spendsViewModel.budget.value!!) }
     val budget by spendsViewModel.budget.observeAsState(BigDecimal.ZERO)
     val spent by spendsViewModel.spent.observeAsState(BigDecimal.ZERO)
     val spentFromDailyBudget by spendsViewModel.spentFromDailyBudget.observeAsState(BigDecimal.ZERO)
+    var budgetCache by remember {
+        mutableStateOf(startingAmount(forceChange, budget, spent + spentFromDailyBudget))
+    }
     val startPeriodDate by spendsViewModel.startPeriodDate.observeAsState(Date())
     val finishPeriodDate by spendsViewModel.finishPeriodDate.observeAsState(Date())
     val dateToValue = remember { mutableStateOf(spendsViewModel.finishPeriodDate.value) }
@@ -63,12 +65,13 @@ fun Wallet(
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val restedBudgetDistributionMethod by spendsViewModel.restedBudgetDistributionMethod.observeAsState()
 
-    val restBudget =
-        (budgetCache - spent - spentFromDailyBudget)
-
     val openConfirmFinishBudgetDialog = remember { mutableStateOf(false) }
 
     if (spends === null) return
+
+    // Fixing a budget on the day it was set up, before spending anything, starts it over.
+    // Any later change is a top-up, or money taken out.
+    val isNewBudget = forceChange || (spends!!.isEmpty() && isToday(startPeriodDate))
 
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding()
         .coerceAtLeast(16.dp)
@@ -107,11 +110,16 @@ fun Wallet(
             ) {
                 if (!forceChange && isEdit) {
                     IconButton(
-                        onClick = { isEdit = false },
+                        onClick = {
+                            isEdit = false
+                            // Forget what was typed, or the next edit would save it unseen
+                            budgetCache = budget
+                            dateToValue.value = finishPeriodDate
+                        },
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.cancel_editing),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -134,7 +142,7 @@ fun Wallet(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_edit),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.change_budget),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -192,6 +200,8 @@ fun Wallet(
                         )
                     } else {
                         BudgetSummary(
+                            appViewModel = appViewModel,
+                            spendsViewModel = spendsViewModel,
                             onEdit = {
                                 isEdit = true
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -273,6 +283,8 @@ fun Wallet(
                         }
 
                         val exportCSVLaunch = rememberExportCSV(
+                            appViewModel = appViewModel,
+                            spendsViewModel = spendsViewModel,
                             activityResultRegistryOwner = activityResultRegistryOwner
                         )
 
@@ -313,8 +325,9 @@ fun Wallet(
                     Column {
                         Divider()
                         Total(
-                            budget = budgetCache,
-                            restBudget = restBudget,
+                            // Today's amount is worked out before today's spending
+                            budget = if (isNewBudget) budgetCache else budgetCache - spent,
+                            topUp = if (isNewBudget) BigDecimal.ZERO else budgetCache - budget,
                             days = days,
                             currency = currency!!,
                         )
@@ -322,7 +335,7 @@ fun Wallet(
                             onClick = {
                                 spendsViewModel.changeDisplayCurrency(currency!!)
 
-                                if (spends!!.isNotEmpty() && !forceChange) {
+                                if (!isNewBudget) {
                                     spendsViewModel.changeBudget(budgetCache, dateToValue.value!!)
                                 } else {
                                     spendsViewModel.setBudget(budgetCache, dateToValue.value!!)
@@ -341,7 +354,7 @@ fun Wallet(
                             )
                         ) {
                             Text(
-                                text = if (spends!!.isNotEmpty() && !forceChange) {
+                                text = if (!isNewBudget) {
                                     stringResource(R.string.change_budget)
                                 } else {
                                     stringResource(R.string.apply)

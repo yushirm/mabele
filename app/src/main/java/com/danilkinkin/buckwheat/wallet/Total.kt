@@ -20,7 +20,7 @@ import java.math.RoundingMode
 @Composable
 fun Total(
     budget: BigDecimal,
-    restBudget: BigDecimal,
+    topUp: BigDecimal,
     days: Int,
     currency: ExtendCurrency,
 ) {
@@ -30,6 +30,17 @@ fun Total(
     Column {
         if (budget > BigDecimal.ZERO && days > 0) {
             Spacer(modifier = Modifier.height(16.dp))
+            if (topUp.signum() != 0) {
+                Text(
+                    text = stringResource(
+                        if (topUp.signum() > 0) R.string.adding_top_up else R.string.taking_out,
+                        numberFormat(context, topUp.abs(), currency).trim(),
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 64.dp, end = 16.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+            }
             Text(
                 text = stringResource(R.string.total_title),
                 style = MaterialTheme.typography.titleMedium,

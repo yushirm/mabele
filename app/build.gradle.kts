@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -14,8 +16,8 @@ android {
         applicationId = "io.github.yushirm.mabele"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     ksp {
@@ -76,6 +78,8 @@ room {
 
 // List every test in the log, so CI shows what actually ran.
 tasks.withType<Test>().configureEach {
+    // A stuck test fails here instead of holding up the build
+    timeout.set(Duration.ofMinutes(8))
     testLogging {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
