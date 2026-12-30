@@ -61,8 +61,9 @@ class EditorViewModel @Inject constructor(
     }
 
     fun resetEditingSpent() {
-        isMoneyIn.value = false
+        // The amount goes first, or for a moment the money in would count as a spend
         currentSpent = BigDecimal.ZERO
+        isMoneyIn.value = false
         currentDate = Date()
         currentComment.value = ""
         rawSpentValue.value = ""

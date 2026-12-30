@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.util.numberFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -37,13 +38,17 @@ class RestBudgetPillViewModel @Inject constructor(
     var newDailyBudget = MutableLiveData("")
         private set
 
+    private var calculation: Job? = null
+
     /** Shows what today looks like once [amount] is saved, as a spend or as money in. */
     fun calculateValues(context: Context, amount: BigDecimal, isMoneyIn: Boolean) {
         val ths = this
         val currentSpent = if (isMoneyIn) BigDecimal.ZERO else amount
         val moneyIn = if (isMoneyIn) amount else BigDecimal.ZERO
 
-        viewModelScope.launch {
+        // Only the newest amount counts. An older one finishing last would leave a wrong number on screen.
+        calculation?.cancel()
+        calculation = viewModelScope.launch {
             val budget = spendsRepository.getBudget().first()
             val spentFromDailyBudget = spendsRepository.getSpentFromDailyBudget().first()
             val dailyBudget =
