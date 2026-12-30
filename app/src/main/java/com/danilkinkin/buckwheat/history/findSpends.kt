@@ -3,6 +3,8 @@ package com.danilkinkin.buckwheat.history
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import java.math.BigDecimal
 
 data class Found(val transaction: Transaction, val currency: ExtendCurrency)
 
@@ -31,3 +33,26 @@ fun findSpends(
         }
         .sortedByDescending { it.transaction.date }
 }
+
+/** Everything ever spent on one tag, in one currency. */
+data class TagTotal(val tag: String, val currency: ExtendCurrency, val count: Int, val total: BigDecimal)
+
+/** The tags from the current and past budgets, the most expensive first. */
+fun tagTotals(
+    current: List<Transaction>,
+    currentCurrency: ExtendCurrency,
+    pastBudgets: List<PastBudget>,
+): List<TagTotal> =
+    (current.map { Found(it, currentCurrency) } + pastBudgets.flatMap { past -> past.history.map { Found(it, past.currency) } })
+        .filter { it.transaction.type == TransactionType.SPENT && it.transaction.comment.isNotBlank() }
+        // Lunch and lunch are the same thing
+        .groupBy { it.transaction.comment.trim().lowercase() to it.currency }
+        .map { (_, spends) ->
+            TagTotal(
+                tag = spends.last().transaction.comment.trim(),
+                currency = spends.first().currency,
+                count = spends.size,
+                total = spends.fold(BigDecimal.ZERO) { sum, it -> sum + it.transaction.value },
+            )
+        }
+        .sortedWith(compareByDescending<TagTotal> { it.currency == currentCurrency }.thenByDescending { it.total })

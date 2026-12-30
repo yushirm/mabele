@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Totals per tag** (0.19.0). Find a spend starts with what you spent on each tag, across every budget.
 - **Sums on the keypad** (0.18.0). 45 + 30 is logged as one spend of 75.
 - **Repeating budgets** (0.17.0). A budget can start again by itself, every month or after the same number of days. It repeats the amount you set, without money that came in along the way. What's left, or what you overspent, can go along to the next one.
 - **Tags** (0.16.2). A tag can be taken off again with the x, and a long list of tags scrolls instead of closing.

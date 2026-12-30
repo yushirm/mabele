@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,12 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -51,6 +54,7 @@ fun FindSpends(spendsViewModel: SpendsViewModel = hiltViewModel()) {
     val found = remember(query, current, currency, pastBudgets) {
         findSpends(query, current, currency, pastBudgets)
     }
+    val tags = remember(current, currency, pastBudgets) { tagTotals(current, currency, pastBudgets) }
     val spends = found.filter { it.transaction.type == TransactionType.SPENT }
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -96,6 +100,24 @@ fun FindSpends(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                 )
             }
             LazyColumn(Modifier.padding(bottom = LocalWindowInsets.current.calculateBottomPadding())) {
+                if (query.isBlank()) {
+                    if (tags.isNotEmpty()) item("tags") {
+                        Text(
+                            text = stringResource(R.string.all_tags),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                        )
+                    }
+                    items(tags) {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_label),
+                            text = it.tag,
+                            description = pluralStringResource(R.plurals.found_spends, it.count, it.count),
+                            endCaption = numberFormat(context, it.total, it.currency).trim(),
+                            onClick = { query = it.tag },
+                        )
+                    }
+                }
                 itemsIndexed(found, key = { _, it -> it.transaction.uid }) { index, it ->
                     val day = it.transaction.date.toLocalDate()
 
