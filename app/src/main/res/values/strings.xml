@@ -196,6 +196,19 @@
   <string name="new_day">A new day</string>
   <string name="remove_tag">Remove the tag</string>
   <string name="pick_tag">Pick a tag</string>
+  <string name="repeat">Repeat</string>
+  <string name="repeat_never">Never</string>
+  <string name="repeat_monthly">Every month</string>
+  <plurals name="repeat_days">
+    <item quantity="one">Every day</item>
+    <item quantity="other">Every %1$d days</item>
+  </plurals>
+  <string name="repeat_with_rest">Carry over what\'s left</string>
+  <string name="repeat_with_rest_description">If you overspend, that comes off the next one</string>
+  <string name="repeat_next">The next one is %1$s and starts on %2$s</string>
+  <string name="repeat_started">A new budget has started. The last one is in Past budgets.</string>
+  <string name="carried_over">Left from last time</string>
+  <string name="overspent_before">Overspent last time</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

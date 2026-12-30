@@ -67,6 +67,8 @@ fun Wallet(
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val restedBudgetDistributionMethod by spendsViewModel.restedBudgetDistributionMethod.observeAsState()
 
+    val repeat by spendsViewModel.repeat.observeAsState()
+
     val openConfirmFinishBudgetDialog = remember { mutableStateOf(false) }
 
     val topUps by spendsViewModel.topUps.observeAsState()
@@ -233,6 +235,14 @@ fun Wallet(
                             R.string.method_add_to_current_day_title
                         )
                     },
+                )
+                if (!isEdit) ButtonRow(
+                    icon = painterResource(R.drawable.ic_autorenew),
+                    text = stringResource(R.string.repeat),
+                    onClick = {
+                        appViewModel.openSheet(PathState(REPEAT_SHEET))
+                    },
+                    endCaption = repeatLabel(repeat),
                 )
                 ButtonRow(
                     icon = painterResource(R.drawable.ic_currency),

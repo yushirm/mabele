@@ -15,6 +15,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.math.BigDecimal
 import java.util.Date
 import javax.inject.Inject
@@ -46,11 +48,17 @@ class SpendsViewModel @Inject constructor(
     var restedBudgetDistributionMethod =
         spendsRepository.getRestedBudgetDistributionMethod().asLiveData()
     var hideOverspendingWarn = spendsRepository.getHideOverspendingWarn().asLiveData()
+    val repeat = spendsRepository.getRepeat().asLiveData()
+    val isRepeatWithRest = spendsRepository.isRepeatWithRest().asLiveData()
 
     var requireDistributionRestedBudget = MutableLiveData(false)
     var requireSetBudget = MutableLiveData(false)
     var periodFinished = MutableLiveData(false)
     var lastRemovedTransaction: MutableLiveData<Transaction> = MutableLiveData()
+
+    /** A repeated budget has just started by itself. */
+    val nextBudgetStarted = MutableLiveData(false)
+    private val changingDay = Mutex()
 
     init {
         runChangeDayAction()
@@ -169,6 +177,16 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    fun setRepeat(repeat: Repeat?) {
+        viewModelScope.launch { spendsRepository.setRepeat(repeat) }
+    }
+
+    fun setRepeatWithRest(on: Boolean) {
+        viewModelScope.launch { spendsRepository.setRepeatWithRest(on) }
+    }
+
+    suspend fun amountToRepeat(): BigDecimal = spendsRepository.amountToRepeat()
+
     /** What each day after today gets, if nothing more is spent today. */
     suspend fun dailyAmountAfterToday(): BigDecimal =
         spendsRepository.whatBudgetForDay(excludeCurrentDay = true, applyTodaySpends = true)
@@ -184,6 +202,14 @@ class SpendsViewModel @Inject constructor(
     // Background tasks
     private fun runChangeDayAction() {
         viewModelScope.launch {
+            // One at a time, or the next budget could start twice
+            changingDay.withLock {
+                if (spendsRepository.startNextBudget()) {
+                    periodFinished.value = false
+                    nextBudgetStarted.value = true
+                }
+            }
+
             val lastChangeDailyBudgetDate = spendsRepository.getLastChangeDailyBudgetDate().first()
             val finishPeriodDate = spendsRepository.getFinishPeriodDate().first()
             val finishPeriodActualDate = spendsRepository.getFinishPeriodActualDate().first()

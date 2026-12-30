@@ -120,6 +120,15 @@ fun MainScreen(
         }
     }
 
+    val nextBudgetStarted = stringResource(R.string.repeat_started)
+
+    observeLiveData(spendsViewModel.nextBudgetStarted) {
+        if (it) {
+            spendsViewModel.nextBudgetStarted.value = false
+            appViewModel.showSnackbar(message = nextBudgetStarted, duration = SnackbarDuration.Long)
+        }
+    }
+
     observeLiveData(spendsViewModel.requireDistributionRestedBudget) {
         if (it) appViewModel.openSheet(PathState(RECALCULATE_DAILY_BUDGET_SHEET))
     }

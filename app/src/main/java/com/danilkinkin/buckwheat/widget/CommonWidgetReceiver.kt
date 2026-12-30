@@ -125,10 +125,12 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
             val earlyFinishDateReached =
                 actualFinishDate !== null && actualFinishDate.time <= Date().time
 
+            // The next budget starts when the app is opened
+            val startsAgain = finishDateReached && databaseRepository.getRepeat().first() != null
+
             if (
-                finishDate === null
-                || finishDateReached
-                || earlyFinishDateReached
+                !startsAgain
+                && (finishDate === null || finishDateReached || earlyFinishDateReached)
             ) {
                 glanceIds.forEach { glanceId ->
                     updateAppWidgetState(

@@ -22,6 +22,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Support refunds
 - [x] Back up everything to a file, and restore it
 - [x] See the whole budget day by day
+- [x] Start a new budget by itself every payday
 - [ ] Import bank statements from CSV
 
 ## Building it

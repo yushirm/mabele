@@ -38,8 +38,13 @@ fun SpentItem(
                     .weight(1f)
             ) {
                 Text(
-                    text = numberFormat(context = context, transaction.value, currency = currency).let {
-                        if (transaction.type == TransactionType.MONEY_IN) "+ ${it.trim()}" else it
+                    text = numberFormat(context = context, transaction.value.abs(), currency = currency).let {
+                        when {
+                            transaction.type != TransactionType.MONEY_IN -> it
+                            // Overspent before, and taken off this budget
+                            transaction.value.signum() < 0 -> "− ${it.trim()}"
+                            else -> "+ ${it.trim()}"
+                        }
                     },
                     style = MaterialTheme.typography.headlineMedium,
                     fontSize = MaterialTheme.typography.headlineMedium.fontSize,
