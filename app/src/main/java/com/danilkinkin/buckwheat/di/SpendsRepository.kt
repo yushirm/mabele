@@ -10,7 +10,9 @@ import androidx.lifecycle.LiveData
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.HISTORY_TYPES
 import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -50,7 +52,11 @@ class SpendsRepository @Inject constructor(
     fun getAllTransactions(): LiveData<List<Transaction>> = transactionDao.getAll()
     fun getAllSpends(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.SPENT)
 
-    fun getTopUps(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.TOP_UP)
+    /** Spends and money in. */
+    fun getHistory(): LiveData<List<Transaction>> = transactionDao.getAll(HISTORY_TYPES)
+
+    /** Everything that changed the budget after it started: top-ups, money taken out and money in. */
+    fun getTopUps(): LiveData<List<Transaction>> = transactionDao.getAll(TOP_UP_TYPES)
 
     fun getPastBudgets(): LiveData<List<PastBudget>> = transactionDao.getPastBudgets()
 
@@ -132,8 +138,8 @@ class SpendsRepository @Inject constructor(
         val actualFinishDate = getFinishPeriodActualDate().first()
         val isFinished = actualFinishDate != null || finishDate <= now
 
-        // Still being set up: nothing spent yet and time left, so there's nothing to remember
-        if (!isFinished && transactionDao.getLast(TransactionType.SPENT) == null) {
+        // Still being set up: nothing logged yet and time left, so there's nothing to remember
+        if (!isFinished && HISTORY_TYPES.all { transactionDao.getLast(it) == null }) {
             transactionDao.deleteCurrent()
             return
         }
@@ -479,7 +485,48 @@ class SpendsRepository @Inject constructor(
         return nextDailyBudget
     }
 
+    /**
+     * What [amount] adds to today when it's spread over the days left, today included.
+     * Nothing if today's amount isn't worked out yet: that will share it out by itself.
+     */
+    suspend fun shareForToday(amount: BigDecimal): BigDecimal {
+        val now = getCurrentDateUseCase()
+        val lastChange = getLastChangeDailyBudgetDate().first() ?: return BigDecimal.ZERO
+        val finishDate = getFinishPeriodDate().first() ?: return BigDecimal.ZERO
+
+        if (!isSameDay(lastChange, now)) return BigDecimal.ZERO
+
+        return amount.divide(
+            countDays(finishDate, now).coerceAtLeast(1).toBigDecimal(),
+            2,
+            RoundingMode.HALF_EVEN,
+        )
+    }
+
+    // Adds to today's amount instead of working it out again, to keep what was carried over to today
+    private suspend fun addToBudget(amount: BigDecimal) {
+        val share = shareForToday(amount)
+
+        context.budgetDataStore.edit {
+            it[budgetStoreKey] =
+                ((it[budgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + amount).toString()
+            it[dailyBudgetStoreKey] =
+                ((it[dailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + share).toString()
+        }
+
+        if (share.signum() != 0) {
+            updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
+        }
+    }
+
+    /** Logs a spend, or money in. */
     suspend fun addSpent(newTransaction: Transaction) {
+        if (newTransaction.type == TransactionType.MONEY_IN) {
+            transactionDao.insert(newTransaction)
+            addToBudget(newTransaction.value)
+            return
+        }
+
         this.transactionDao.insert(newTransaction)
 
         context.budgetDataStore.edit {
@@ -527,7 +574,14 @@ class SpendsRepository @Inject constructor(
         }
     }
 
+    /** Removes a spend, or money in. */
     suspend fun removeSpent(transactionForRemove: Transaction) {
+        if (transactionForRemove.type == TransactionType.MONEY_IN) {
+            transactionDao.deleteById(transactionForRemove.uid)
+            addToBudget(transactionForRemove.value.negate())
+            return
+        }
+
         this.transactionDao.deleteById(transactionForRemove.uid)
 
         context.budgetDataStore.edit {

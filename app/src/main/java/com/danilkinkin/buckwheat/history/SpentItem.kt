@@ -36,7 +36,9 @@ fun SpentItem(
                     .weight(1f)
             ) {
                 Text(
-                    text = numberFormat(context = context, transaction.value, currency = currency),
+                    text = numberFormat(context = context, transaction.value, currency = currency).let {
+                        if (transaction.type == TransactionType.MONEY_IN) "+ ${it.trim()}" else it
+                    },
                     style = MaterialTheme.typography.headlineMedium,
                     fontSize = MaterialTheme.typography.headlineMedium.fontSize,
                     color = colorOnEditor,

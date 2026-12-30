@@ -130,7 +130,7 @@ fun CurrentSpendEditor(
 
                         if (fixed === "") {
                             if (mode === EditMode.ADD) runBlocking {
-                                editorViewModel.resetEditingSpent()
+                                editorViewModel.clearAmount()
                             }
                         }
                     },

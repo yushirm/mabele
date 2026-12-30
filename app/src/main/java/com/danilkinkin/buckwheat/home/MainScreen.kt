@@ -59,6 +59,7 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.SystemBarState
+import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.editor.Editor
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.history.History
@@ -89,6 +90,7 @@ fun MainScreen(
     val windowInsets = LocalWindowInsets.current
 
     val snackBarMessage = stringResource(R.string.remove_spent)
+    val moneyInRemoved = stringResource(R.string.remove_money_in)
     val snackBarAction = stringResource(R.string.remove_spent_undo)
 
     nightMode.value = isNightMode()
@@ -107,7 +109,7 @@ fun MainScreen(
 
     observeLiveData(spendsViewModel.lastRemovedTransaction) {
         appViewModel.showSnackbar(
-            message = snackBarMessage,
+            message = if (it.type == TransactionType.MONEY_IN) moneyInRemoved else snackBarMessage,
             actionLabel = snackBarAction,
             duration = SnackbarDuration.Long,
         ) { snackbarResult ->

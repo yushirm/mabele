@@ -17,6 +17,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type = :type ORDER BY date ASC")
     fun getAll(type: TransactionType): LiveData<List<Transaction>>
 
+    @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type IN (:types) ORDER BY date ASC")
+    fun getAll(types: List<TransactionType>): LiveData<List<Transaction>>
+
     @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type = :type ORDER BY date DESC, uid DESC LIMIT 1")
     fun getLast(type: TransactionType): Transaction?
 
@@ -56,7 +59,7 @@ interface TransactionDao {
     @Query("SELECT * FROM budget_periods ORDER BY startDate DESC, uid DESC")
     fun getPastBudgets(): LiveData<List<PastBudget>>
 
-    /** Most used first, from the current and past budgets. */
-    @Query("SELECT comment FROM transactions WHERE comment != '' GROUP BY comment ORDER BY COUNT(*) DESC")
+    /** Tags of spends, most used first, from the current and past budgets. */
+    @Query("SELECT comment FROM transactions WHERE type = 'SPENT' AND comment != '' GROUP BY comment ORDER BY COUNT(*) DESC")
     fun getTagsFromAllBudgets(): LiveData<List<String>>
 }

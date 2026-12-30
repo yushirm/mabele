@@ -28,6 +28,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.TUTORIAL_STAGE
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.editor.EditorViewModel
@@ -65,8 +66,8 @@ fun History(
     val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val currentCurrency = spendsViewModel.currency.observeAsState(initial = ExtendCurrency.none())
     val currency = pastBudget?.currency ?: currentCurrency.value
-    val spends = remember(pastBudget) {
-        pastBudget?.let { MutableLiveData(it.spends) } ?: spendsViewModel.spends
+    val entries = remember(pastBudget) {
+        pastBudget?.let { MutableLiveData(it.history) } ?: spendsViewModel.history
     }
     val startPeriodDate = spendsViewModel.startPeriodDate.observeAsState(initial = Date())
     val finishPeriodDate = spendsViewModel.finishPeriodDate.observeAsState(initial = Date())
@@ -74,10 +75,11 @@ fun History(
     val tutorial by appViewModel.getTutorialStage(TUTORS.SWIPE_EDIT_SPENT).observeAsState(TUTORIAL_STAGE.NONE)
     var isUserTrySwipe by remember { mutableStateOf(false) }
 
-    observeLiveData(spends) { transactions ->
+    observeLiveData(entries) { transactions ->
         val composedList = emptyList<RowEntity>().toMutableList()
         var lastSpentDate: LocalDate? = null
-        var lastDayTotal: BigDecimal = BigDecimal.ZERO
+        // Stays null on a day with only money in, because that has no spending to add up
+        var lastDayTotal: BigDecimal? = null
 
         transactions
             .forEach { spent ->
@@ -86,7 +88,7 @@ fun History(
                         lastSpentDate!!.toDate().time
                     )
                 ) {
-                    if (lastSpentDate !== null) {
+                    if (lastDayTotal !== null) {
                         composedList.add(
                             RowEntity(
                                 type = RowEntityType.DayTotal,
@@ -100,7 +102,7 @@ fun History(
                     }
 
                     lastSpentDate = spent.date.toLocalDate()
-                    lastDayTotal = BigDecimal.ZERO
+                    lastDayTotal = null
 
                     composedList.add(
                         RowEntity(
@@ -114,7 +116,9 @@ fun History(
                     )
                 }
 
-                lastDayTotal += spent.value
+                if (spent.type == TransactionType.SPENT) {
+                    lastDayTotal = (lastDayTotal ?: BigDecimal.ZERO) + spent.value
+                }
 
                 composedList.add(
                     RowEntity(
@@ -128,7 +132,7 @@ fun History(
                 )
             }
 
-        if (transactions.isNotEmpty() && lastSpentDate !== null) {
+        if (lastDayTotal !== null) {
             composedList.add(
                 RowEntity(
                     type = RowEntityType.DayTotal,

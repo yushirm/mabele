@@ -57,6 +57,8 @@ class WalletKeyboardTest {
         )
         spendsViewModel.budget.await()
         spendsViewModel.currency.await()
+        spendsViewModel.spends.await()
+        spendsViewModel.topUps.await()
 
         compose.runOnUiThread {
             WindowCompat.setDecorFitsSystemWindows(compose.activity.window, false)

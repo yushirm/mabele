@@ -37,13 +37,17 @@ class RestBudgetPillViewModel @Inject constructor(
     var newDailyBudget = MutableLiveData("")
         private set
 
-    fun calculateValues(context: Context, currentSpent: BigDecimal) {
+    /** Shows what today looks like once [amount] is saved, as a spend or as money in. */
+    fun calculateValues(context: Context, amount: BigDecimal, isMoneyIn: Boolean) {
         val ths = this
+        val currentSpent = if (isMoneyIn) BigDecimal.ZERO else amount
+        val moneyIn = if (isMoneyIn) amount else BigDecimal.ZERO
 
         viewModelScope.launch {
             val budget = spendsRepository.getBudget().first()
             val spentFromDailyBudget = spendsRepository.getSpentFromDailyBudget().first()
-            val dailyBudget = spendsRepository.getDailyBudget().first()
+            val dailyBudget =
+                spendsRepository.getDailyBudget().first() + spendsRepository.shareForToday(moneyIn)
             val currency = spendsRepository.getCurrency().first()
 
             if (spendsRepository.getFinishPeriodDate().first() == null) {
@@ -65,7 +69,7 @@ class RestBudgetPillViewModel @Inject constructor(
             val newDailyBudget = spendsRepository.whatBudgetForDay(
                 excludeCurrentDay = true,
                 applyTodaySpends = true,
-                notCommittedSpent = currentSpent,
+                notCommittedSpent = currentSpent - moneyIn,
             )
 
             val isOverdraft = restFromDayBudget < BigDecimal.ZERO

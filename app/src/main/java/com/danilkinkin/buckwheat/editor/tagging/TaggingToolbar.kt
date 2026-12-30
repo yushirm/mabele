@@ -42,7 +42,10 @@ fun TaggingToolbar(
 ) {
     val localDensity = LocalDensity.current
 
-    val tags by spendsViewModel.tags.observeAsState(emptyList())
+    val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
+    val spendTags by spendsViewModel.tags.observeAsState(emptyList())
+    // Tags are for spends. Money in gets a note instead.
+    val tags = if (isMoneyIn) emptyList() else spendTags
     val currentComment by editorViewModel.currentComment.observeAsState("")
 
     var showAddComment by remember { mutableStateOf(false) }

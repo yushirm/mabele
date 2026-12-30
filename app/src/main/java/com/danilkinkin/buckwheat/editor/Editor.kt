@@ -49,6 +49,8 @@ fun Editor(
             EditorToolbar()
             if (mode == EditMode.EDIT) {
                 DateTimeEditPill()
+            } else {
+                MoneyInSwitch()
             }
             CurrentSpendEditor(
                 modifier = Modifier
