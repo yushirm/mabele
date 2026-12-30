@@ -1,6 +1,5 @@
 package com.danilkinkin.buckwheat.wallet
 
-import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.Divider
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
@@ -33,6 +33,7 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
+import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
@@ -287,6 +288,13 @@ fun Wallet(
                     ),
                 ) {
                     Column {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_calendar),
+                            text = stringResource(R.string.whole_period),
+                            onClick = {
+                                appViewModel.openSheet(PathState(WHOLE_PERIOD_SHEET))
+                            }
+                        )
                         if (spends!!.isNotEmpty()) {
                             ButtonRow(
                                 icon = painterResource(R.drawable.ic_analytics),
