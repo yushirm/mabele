@@ -28,7 +28,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -57,13 +56,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
 
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
 class MoneyInScreenTest {
     @get:Rule
@@ -257,13 +254,11 @@ class MoneyInScreenTest {
     fun refundsPartOfASpend() {
         showKeypad()
         editGroceries()
-        printScreenshot("edit", compose.activity)
         compose.onNodeWithText("Refund").performClick()
         settle()
         compose.onNodeWithText("Refund from R40").assertIsSelected()
         repeat(2) { compose.onNodeWithContentDescription("Delete").performClick(); settle() }
         type("15")
-        printScreenshot("refund", compose.activity)
         save()
 
         eventually {
@@ -315,6 +310,5 @@ class MoneyInScreenTest {
         spendsViewModel.refundSpent(spendsViewModel.spends.value!!.single(), BigDecimal(15))
 
         eventually { compose.onNodeWithText("R15 of R40 refunded").assertIsDisplayed() }
-        printScreenshot("history", compose.activity)
     }
 }
