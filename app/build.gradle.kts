@@ -24,21 +24,6 @@ android {
         arg("dagger.hilt.disableModulesHaveInstallInCheck", "true")
     }
 
-    // Set by CI once the signing secrets exist. Without them, builds use the
-    // debug key, which differs per machine, so updates won't install over each other.
-    val releaseKeystore = System.getenv("MABELE_KEYSTORE_FILE")
-
-    signingConfigs {
-        if (releaseKeystore != null) {
-            create("release") {
-                storeFile = file(releaseKeystore)
-                storePassword = System.getenv("MABELE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("MABELE_KEY_ALIAS")
-                keyPassword = System.getenv("MABELE_KEY_PASSWORD")
-            }
-        }
-    }
-
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
@@ -46,7 +31,8 @@ android {
 
         getByName("release") {
             isMinifyEnabled = true
-            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
+            // A throwaway key. The sign job in build.yml puts the real one on.
+            signingConfig = signingConfigs.getByName("debug")
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

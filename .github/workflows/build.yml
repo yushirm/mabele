@@ -48,27 +48,52 @@ jobs:
             exit 1
           fi
 
-      # Skipped until the signing secrets are added. See app/build.gradle.kts.
-      - name: Load signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.MABELE_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mabele.jks"
-            echo "MABELE_KEYSTORE_FILE=$RUNNER_TEMP/mabele.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No signing key set, so this APK uses a throwaway debug key."
-          fi
-
+      # Signed with a throwaway key here. The sign job replaces it with the real one.
       - name: Build APK
-        env:
-          MABELE_KEYSTORE_PASSWORD: ${{ secrets.MABELE_KEYSTORE_PASSWORD }}
-          MABELE_KEY_ALIAS: ${{ secrets.MABELE_KEY_ALIAS }}
-          MABELE_KEY_PASSWORD: ${{ secrets.MABELE_KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --stacktrace
 
       - uses: actions/upload-artifact@v7
         with:
-          name: mabele-apk
+          name: mabele-unsigned-do-not-install
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+  # Waits for Yushir to approve it, because the key lives in the "signing" environment.
+  # Kept apart from "apk" so it never holds up a merge, and so no code from the
+  # repo runs while the key is around. Skipped on master: the PR build was the same code.
+  sign:
+    needs: apk
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: signing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: mabele-unsigned-do-not-install
+          path: unsigned
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MABELE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MABELE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MABELE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MABELE_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::The secret MABELE_$name is missing from the signing environment."; exit 1; }
+          done
+          key="$RUNNER_TEMP/mabele.jks"
+          trap 'rm -f "$key"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$key"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out mabele.apk unsigned/*.apk
+          "$tools/apksigner" verify --print-certs mabele.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mabele-apk
+          path: mabele.apk
           if-no-files-found: error

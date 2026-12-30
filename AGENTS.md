@@ -32,6 +32,8 @@ gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -E ' e: file|PASSED|FA
 
 Say a change works only once that run is green, and check that your new tests are listed as `PASSED`. You can't download the APK or reports from a cloud session, so read the log. Say plainly when nobody has tried it on a phone.
 
+The `sign` job makes the APK to install (`mabele-apk`). It waits for Yushir's approval, because the key is in the `signing` environment. Don't wait for it, and don't move the key's secrets into `apk` or any step that runs code from the repo.
+
 ## Where things are
 
 Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
