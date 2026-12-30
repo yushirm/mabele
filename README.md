@@ -8,7 +8,7 @@ It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by
 
 ## Where it's at
 
-Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. Everything else works like Buckwheat 4.8.0. There's no release to download yet.
+Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening and have it back itself up. The daily amount still works like Buckwheat 4.8.0. There's no release to download yet.
 
 If you'd like a budgeting app today, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
 
@@ -39,7 +39,7 @@ The app is written in Kotlin with Jetpack Compose. Transactions are stored with 
 
 ## Privacy
 
-There's no account, no ads and no tracking. Backups are files you save yourself. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
+There's no account, no ads and no tracking. Backups are files in a place you pick. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
 
 If the app crashes, it offers to write an email with the error details. Nothing is sent unless you send it.
 

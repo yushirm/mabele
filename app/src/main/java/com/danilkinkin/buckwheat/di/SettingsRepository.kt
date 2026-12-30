@@ -1,19 +1,26 @@
 package com.danilkinkin.buckwheat.di
 
-import java.time.LocalTime
-import androidx.datastore.preferences.core.intPreferencesKey
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.danilkinkin.buckwheat.settingsDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import android.net.Uri
+import java.time.LocalTime
+import java.util.Date
 
 val debugStoreKey = booleanPreferencesKey("debug")
 val showSpentCardByDefaultStoreKey = booleanPreferencesKey("showSpentCardByDefault")
+/** The folder picked for automatic backups. Missing when they're off. */
+val autoBackupFolderStoreKey = stringPreferencesKey("autoBackupFolder")
+val autoBackupTimeStoreKey = longPreferencesKey("autoBackupTime")
+val autoBackupFailedStoreKey = booleanPreferencesKey("autoBackupFailed")
 /** Minutes after midnight. Missing when the reminder is off. */
 val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 
@@ -28,6 +35,8 @@ enum class TUTORS(val key: Preferences.Key<String>) {
     OPEN_WALLET(stringPreferencesKey("tutorialOpenWalletPassed")),
     OPEN_HISTORY(stringPreferencesKey("tutorialOpenHistoryPassed")),
 }
+
+data class AutoBackupState(val folder: Uri, val lastSaved: Date?, val isFailing: Boolean)
 
 class SettingsRepository @Inject constructor(
     @ApplicationContext val context: Context,
@@ -80,6 +89,37 @@ class SettingsRepository @Inject constructor(
             } else {
                 it[reminderTimeStoreKey] = time.hour * 60 + time.minute
             }
+        }
+    }
+
+    fun getAutoBackup() = context.settingsDataStore.data.map {
+        it[autoBackupFolderStoreKey]?.let { folder ->
+            AutoBackupState(
+                folder = Uri.parse(folder),
+                lastSaved = it[autoBackupTimeStoreKey]?.let { time -> Date(time) },
+                isFailing = it[autoBackupFailedStoreKey] ?: false,
+            )
+        }
+    }
+
+    /** Null turns automatic backups off. */
+    suspend fun setAutoBackupFolder(folder: Uri?) {
+        context.settingsDataStore.edit {
+            it.remove(autoBackupTimeStoreKey)
+            it.remove(autoBackupFailedStoreKey)
+            if (folder == null) {
+                it.remove(autoBackupFolderStoreKey)
+            } else {
+                it[autoBackupFolderStoreKey] = folder.toString()
+            }
+        }
+    }
+
+    /** [savedAt] is null when it failed. The time of the last good one stays. */
+    suspend fun autoBackupRan(savedAt: Date?) {
+        context.settingsDataStore.edit {
+            it[autoBackupFailedStoreKey] = savedAt == null
+            if (savedAt != null) it[autoBackupTimeStoreKey] = savedAt.time
         }
     }
 }

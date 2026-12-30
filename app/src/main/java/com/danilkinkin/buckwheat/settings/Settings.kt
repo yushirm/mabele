@@ -1,6 +1,5 @@
 package com.danilkinkin.buckwheat.settings
 
-import com.danilkinkin.buckwheat.reminder.ReminderRow
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Box
@@ -21,9 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.BuildConfig
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.backup.AutoBackupRow
 import com.danilkinkin.buckwheat.backup.BackupRows
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.TextRow
+import com.danilkinkin.buckwheat.reminder.ReminderRow
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 
 const val SETTINGS_SHEET = "settings"
@@ -65,6 +66,7 @@ fun Settings(
                 })
                 ReminderRow(activityResultRegistryOwner)
                 BackupRows(activityResultRegistryOwner)
+                AutoBackupRow(activityResultRegistryOwner)
                 TextRow(
                     text = stringResource(R.string.version, BuildConfig.VERSION_NAME),
                 )
