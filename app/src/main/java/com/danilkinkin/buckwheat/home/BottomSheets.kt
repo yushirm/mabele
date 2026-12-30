@@ -186,6 +186,7 @@ fun BottomSheets(
         Onboarding(
             activityResultRegistryOwner = activityResultRegistryOwner,
             onSetBudget = {
+                spendsViewModel.startWithPhoneCurrency()
                 appViewModel.openSheet(PathState(WALLET_SHEET))
                 appViewModel.activateTutorial(TUTORS.SWIPE_EDIT_SPENT)
             },

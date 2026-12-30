@@ -58,7 +58,7 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-  # Waits for Yushir to approve it, because the key lives in the "signing" environment.
+  # The key lives in the "signing" environment.
   # Kept apart from "apk" so it never holds up a merge, and so no code from the
   # repo runs while the key is around. Skipped on master: the PR build was the same code.
   sign:
