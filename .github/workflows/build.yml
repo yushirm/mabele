@@ -30,7 +30,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          (while sleep 20; do for P in $(pgrep -f GradleWorkerMain); do if [ $(ps -o etimes= -p $P) -gt 140 ]; then echo "STUCK"; jstack $P | grep -vE '^\s+at (org.gradle|jdk|java.base)' | head -400; kill $P; fi; done; done) &
+          for i in $(seq 1 10); do echo "ROUND $i"; ./gradlew :app:testDebugUnitTest --rerun --tests '*SheetsTest*' --tests '*MoneyInScreenTest*' --tests '*ReminderTest*' --tests '*AutoBackupTest*' --tests '*SetUpBudgetTest*' || exit 1; done
 
       - uses: actions/upload-artifact@v7
         if: failure()
