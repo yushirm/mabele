@@ -61,6 +61,10 @@ fun ExtendWidgetContent() {
         prefs[WidgetReceiver.stateBudgetPreferenceKey]
             ?: WidgetReceiver.StateBudget.NOT_SET.name
     )
+    // A line of text instead of an amount
+    val hasNoAmount = stateBudget === WidgetReceiver.StateBudget.NOT_SET ||
+            stateBudget === WidgetReceiver.StateBudget.END_PERIOD ||
+            stateBudget === WidgetReceiver.StateBudget.NEW_DAY
 
 
     CompositionLocalProvider(
@@ -83,10 +87,7 @@ fun ExtendWidgetContent() {
                 )
         ) {
             Column(modifier = GlanceModifier.fillMaxSize()) {
-                if (
-                    stateBudget !== WidgetReceiver.StateBudget.NOT_SET &&
-                    stateBudget !== WidgetReceiver.StateBudget.END_PERIOD
-                ) {
+                if (!hasNoAmount) {
                     Row(
                         modifier = GlanceModifier.padding(24.dp, 16.dp, 16.dp, 0.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -176,11 +177,7 @@ fun ExtendWidgetContent() {
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Row {
-                            if (
-                                stateBudget !== WidgetReceiver.StateBudget.NOT_SET &&
-                                stateBudget !== WidgetReceiver.StateBudget.IS_OVER &&
-                                stateBudget !== WidgetReceiver.StateBudget.END_PERIOD
-                            ) {
+                            if (!hasNoAmount && stateBudget !== WidgetReceiver.StateBudget.IS_OVER) {
                                 val splittedValue = emptyList<String>().toMutableList()
                                 val value = numberFormat(
                                     context,
@@ -233,9 +230,11 @@ fun ExtendWidgetContent() {
                             } else if (stateBudget !== WidgetReceiver.StateBudget.IS_OVER) {
                                 CanvasText(
                                     text = context.resources.getString(
-                                        if (stateBudget === WidgetReceiver.StateBudget.NOT_SET) {
-                                            R.string.budget_not_set
-                                        } else R.string.finish_period_title
+                                        when (stateBudget) {
+                                            WidgetReceiver.StateBudget.NOT_SET -> R.string.budget_not_set
+                                            WidgetReceiver.StateBudget.NEW_DAY -> R.string.new_day
+                                            else -> R.string.finish_period_title
+                                        }
                                     ),
                                     style = TextStyle(
                                         color = contentColor,
@@ -281,10 +280,7 @@ fun ExtendWidgetContent() {
                     }
                 }
             }
-            if (
-                stateBudget !== WidgetReceiver.StateBudget.NOT_SET &&
-                stateBudget !== WidgetReceiver.StateBudget.END_PERIOD
-            ) {
+            if (!hasNoAmount) {
                 Column(
                     modifier = GlanceModifier.fillMaxSize(),
                     horizontalAlignment = Alignment.End,
@@ -319,10 +315,7 @@ fun ExtendWidgetContent() {
                     }
                 }
             }
-            if (
-                stateBudget === WidgetReceiver.StateBudget.NOT_SET ||
-                stateBudget === WidgetReceiver.StateBudget.END_PERIOD
-            ) {
+            if (hasNoAmount) {
                 Column(
                     modifier = GlanceModifier.fillMaxSize(),
                     horizontalAlignment = Alignment.End,
@@ -335,7 +328,11 @@ fun ExtendWidgetContent() {
                         CanvasText(
                             modifier = GlanceModifier.padding(0.dp, 0.dp, 8.dp, 0.dp),
                             text = context.resources.getString(
-                                R.string.set_period_title
+                                if (stateBudget === WidgetReceiver.StateBudget.NEW_DAY) {
+                                    R.string.tile_open_app
+                                } else {
+                                    R.string.set_period_title
+                                }
                             ),
                             style = TextStyle(
                                 color = accentColor,

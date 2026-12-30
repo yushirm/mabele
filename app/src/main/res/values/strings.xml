@@ -193,6 +193,7 @@
   <string name="auto_backup_nothing_yet">On. There\'s nothing to save yet.</string>
   <string name="auto_backup_failing">The last one failed. Tap to pick the folder again.</string>
   <string name="auto_backup_failing_warning">Your last automatic backup failed. You can fix it in Settings.</string>
+  <string name="new_day">A new day</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
