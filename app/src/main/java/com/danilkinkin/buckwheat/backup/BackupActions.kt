@@ -1,6 +1,5 @@
 package com.danilkinkin.buckwheat.backup
 
-import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,7 +10,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalContext
@@ -21,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
+import com.danilkinkin.buckwheat.base.WithResultsFrom
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.EditorViewModel
@@ -80,7 +79,7 @@ fun rememberBackupActions(
         )
     }
 
-    val actions = CompositionLocalProviderWithResult(activityResultRegistryOwner) {
+    val actions = WithResultsFrom(activityResultRegistryOwner) {
         val saver = rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/json")
         ) { uri ->
@@ -137,21 +136,6 @@ fun rememberBackupActions(
     }
 
     return actions
-}
-
-/** Sheets don't have the activity's launcher by themselves, so it's handed over. */
-@Composable
-private fun <T> CompositionLocalProviderWithResult(
-    owner: ActivityResultRegistryOwner,
-    content: @Composable () -> T,
-): T {
-    var result: T? = null
-
-    CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
-        result = content()
-    }
-
-    return result!!
 }
 
 @Composable

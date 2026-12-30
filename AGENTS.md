@@ -52,6 +52,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `recalcBudget/` | Asks what to do with money left over from yesterday |
 | `widget/` | Home screen widgets (Glance) |
 | `tile/` | Quick Settings tile |
+| `reminder/` | Evening reminder: the alarm, the notification and its row in settings |
 | `base/`, `ui/`, `util/`, `effects/` | Shared UI, theme, helpers |
 
 ## How the money works
