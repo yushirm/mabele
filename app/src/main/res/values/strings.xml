@@ -177,6 +177,10 @@
   <string name="whole_period">Day by day</string>
   <string name="coming_days">If you spend nothing more today</string>
   <string name="spent_of">%1$s of %2$s</string>
+  <string name="tile_name">Left today</string>
+  <string name="tile_left_today">%1$s left today</string>
+  <string name="tile_over_today">%1$s over today</string>
+  <string name="tile_open_app">Open to see today</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

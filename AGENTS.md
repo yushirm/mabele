@@ -51,6 +51,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `backup/` | Saving everything to a file, and restoring it |
 | `recalcBudget/` | Asks what to do with money left over from yesterday |
 | `widget/` | Home screen widgets (Glance) |
+| `tile/` | Quick Settings tile |
 | `base/`, `ui/`, `util/`, `effects/` | Shared UI, theme, helpers |
 
 ## How the money works
