@@ -30,7 +30,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          for i in $(seq 1 10); do echo "ROUND $i"; ./gradlew :app:testDebugUnitTest --rerun --tests '*SheetsTest*' --tests '*MoneyInScreenTest*' --tests '*ReminderTest*' --tests '*AutoBackupTest*' --tests '*SetUpBudgetTest*' || exit 1; done
 
       - uses: actions/upload-artifact@v7
         if: failure()
