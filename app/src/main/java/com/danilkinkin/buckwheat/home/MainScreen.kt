@@ -52,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.LocalWindowSize
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.backup.AutoBackupWarning
 import com.danilkinkin.buckwheat.base.SwipeableSnackbarHost
 import com.danilkinkin.buckwheat.base.TopSheetLayout
 import com.danilkinkin.buckwheat.base.TopSheetValue
@@ -130,6 +131,8 @@ fun MainScreen(
     observeLiveData(spendsViewModel.periodFinished) {
         if (it) appViewModel.openSheet(PathState(ANALYTICS_SHEET))
     }
+
+    AutoBackupWarning(appViewModel)
 
     BoxWithConstraints(
         modifier = Modifier

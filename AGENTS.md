@@ -48,7 +48,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `editor/`, `keyboard/` | Typing in a spend |
 | `wallet/` | Setting and editing a budget, currency, CSV export |
 | `analytics/`, `history/` | Budget summary, charts, list of spends, past budgets |
-| `backup/` | Saving everything to a file, and restoring it |
+| `backup/` | Saving everything to a file, by hand or once a day, and restoring it |
 | `recalcBudget/` | Asks what to do with money left over from yesterday |
 | `widget/` | Home screen widgets (Glance) |
 | `tile/` | Quick Settings tile |

@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Automatic backups** (0.16.0). One file a day in a folder you pick, kept up to date each time you leave the app. The last 30 stay.
 - **Evening reminder** (0.15.0). Off by default. At a time you pick, and only when nothing was logged that day.
 - **Quick Settings tile** (0.14.0). What's left today, without opening the app. It hides the amount on a locked phone.
 - **Day by day** (0.13.0). Every day of the budget: what you spent of what you had, and what each coming day gets.

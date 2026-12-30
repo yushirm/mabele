@@ -186,6 +186,13 @@
   <string name="reminder_title">Did you spend anything today?</string>
   <string name="reminder_text">Nothing\'s logged yet</string>
   <string name="reminder_not_allowed">Allow notifications for Mabele in your phone\'s settings first</string>
+  <string name="auto_backup">Automatic backups</string>
+  <string name="auto_backup_description">Saves one file a day to a folder you pick, and keeps the last 30. The files aren\'t locked, so keep them somewhere private.</string>
+  <string name="auto_backup_on">Automatic backups are on</string>
+  <string name="auto_backup_last">Last saved: %1$s</string>
+  <string name="auto_backup_nothing_yet">On. There\'s nothing to save yet.</string>
+  <string name="auto_backup_failing">The last one failed. Tap to pick the folder again.</string>
+  <string name="auto_backup_failing_warning">Your last automatic backup failed. You can fix it in Settings.</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

@@ -25,6 +25,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.backup.AutoBackup
+import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.budgetDataStore
@@ -42,6 +44,9 @@ import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
+import com.danilkinkin.buckwheat.reminder.Reminder
+import com.danilkinkin.buckwheat.reminder.ReminderViewModel
+import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import kotlinx.coroutines.runBlocking
@@ -69,6 +74,7 @@ class SheetsTest {
         .build()
         .transactionDao()
     private val repository = SpendsRepository(context, dao, GetCurrentDateUseCase())
+    private val settings = SettingsRepository(context)
     private lateinit var spendsViewModel: SpendsViewModel
     private lateinit var appViewModel: AppViewModel
 
@@ -112,11 +118,17 @@ class SheetsTest {
             initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
             initializer { EditorViewModel(SavedStateHandle()) }
             initializer { BackupViewModel(BackupRepository(context, dao)) }
+            initializer { ReminderViewModel(settings, Reminder(context, settings, repository)) }
+            initializer {
+                AutoBackupViewModel(context, settings, AutoBackup(context, BackupRepository(context, dao), settings))
+            }
         })
         spendsViewModel = provider[SpendsViewModel::class.java]
         appViewModel = provider[AppViewModel::class.java]
         provider[EditorViewModel::class.java]
         provider[BackupViewModel::class.java]
+        provider[ReminderViewModel::class.java]
+        provider[AutoBackupViewModel::class.java]
         // The main screen behind the sheets has loaded these. It never needs the top-ups.
         spendsViewModel.currency.await()
         spendsViewModel.spends.await()
@@ -168,5 +180,13 @@ class SheetsTest {
         compose.onNodeWithText("At this pace you'll have about R100 left at the end")
             .performScrollTo()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsHaveTheSwitches() {
+        show(SETTINGS_SHEET)
+
+        compose.onNodeWithText("Evening reminder").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Automatic backups").performScrollTo().assertIsDisplayed()
     }
 }

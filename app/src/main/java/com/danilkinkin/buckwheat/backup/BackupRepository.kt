@@ -56,6 +56,11 @@ class Backup(
     internal val transactions: List<Transaction>,
 ) {
     val spendsCount get() = transactions.count { it.type == TransactionType.SPENT }
+    val isEmpty get() = transactions.isEmpty() && periods.isEmpty()
+
+    /** Whether nothing but the time changed. */
+    fun hasSameDataAs(other: Backup?) =
+        other != null && budget == other.budget && periods == other.periods && transactions == other.transactions
 }
 
 class NotABackupException(cause: Throwable? = null) : Exception(cause)
@@ -66,8 +71,8 @@ class BackupRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val transactionDao: TransactionDao,
 ) {
-    suspend fun save(uri: Uri) = withContext(Dispatchers.IO) {
-        val text = write(current())
+    suspend fun save(uri: Uri, backup: Backup? = null) = withContext(Dispatchers.IO) {
+        val text = write(backup ?: current())
 
         // "wt" empties the file first, or saving over a longer backup would leave its end behind
         val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()

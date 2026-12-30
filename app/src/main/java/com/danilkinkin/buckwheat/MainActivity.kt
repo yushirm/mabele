@@ -1,6 +1,5 @@
 package com.danilkinkin.buckwheat
 
-import com.danilkinkin.buckwheat.reminder.Reminder
 import OverrideLocalize
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -22,11 +21,13 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.lifecycleScope
+import com.danilkinkin.buckwheat.backup.AutoBackup
 import com.danilkinkin.buckwheat.base.balloon.BalloonProvider
 import com.danilkinkin.buckwheat.data.dao.StorageDao
 import com.danilkinkin.buckwheat.di.migrateToDataStore
 import com.danilkinkin.buckwheat.home.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
+import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.ThemeMode
 import com.danilkinkin.buckwheat.ui.syncTheme
@@ -59,6 +60,14 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var reminder: Reminder
+
+    @Inject
+    lateinit var autoBackup: AutoBackup
+
+    override fun onStop() {
+        super.onStop()
+        autoBackup.runInBackground()
+    }
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
