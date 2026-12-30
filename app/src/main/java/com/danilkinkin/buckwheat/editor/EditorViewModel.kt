@@ -1,16 +1,17 @@
 package com.danilkinkin.buckwheat.editor
 
-import java.time.ZoneId
-import java.time.LocalTime
-import java.time.LocalDate
 import androidx.lifecycle.*
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.util.join
 import com.danilkinkin.buckwheat.util.tryConvertStringToNumber
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.Date
 import javax.inject.Inject
 
@@ -69,6 +70,13 @@ class EditorViewModel @Inject constructor(
         isRefund.value = on
         rawSpentValue.value = tryConvertStringToNumber(spend.value.toString()).join(third = false)
         modifyEditingSpent(spend.value)
+    }
+
+    /** Fills in a spend that's bought often. It isn't saved yet, so a wrong tap costs nothing. */
+    fun fillIn(usual: UsualSpend) {
+        rawSpentValue.value = tryConvertStringToNumber(usual.value.toString()).join(third = false)
+        currentComment.value = usual.comment
+        modifyEditingSpent(usual.value)
     }
 
     /** When a new spend happened: the chosen day, at the time it is now. */

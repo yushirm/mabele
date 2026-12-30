@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.data.dao
 
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import androidx.lifecycle.LiveData
 import androidx.room.*
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
@@ -40,6 +41,17 @@ interface TransactionDao {
 
     @Query("DELETE FROM transactions WHERE periodId IS NULL")
     fun deleteCurrent()
+
+    /** The same amount with the same tag, at least three times since [since]. */
+    @Query(
+        """
+        SELECT value, comment FROM transactions
+        WHERE type = 'SPENT' AND comment != '' AND date >= :since
+        GROUP BY value, comment HAVING COUNT(*) >= 3
+        ORDER BY COUNT(*) DESC, MAX(date) DESC LIMIT 3
+        """
+    )
+    fun getUsualSpends(since: Long): LiveData<List<UsualSpend>>
 
     // Past budgets
 

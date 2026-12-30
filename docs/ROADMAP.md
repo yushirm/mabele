@@ -16,6 +16,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Usual spends** (0.9.0). Something bought three times for the same amount shows up above the keypad. Tapping fills it in, and nothing is saved until you press the tick.
 - **Log a spend for another day** (0.8.0). Tap Today above the amount. It's spread over the days left, because that day is over.
 - **Starts with your phone's currency** (0.7.0), instead of none.
 - **Backup and restore** (0.6.0). One file with every budget and spend, saved wherever you like. Restoring replaces everything, asks first and can be undone. Theme and language aren't in it.

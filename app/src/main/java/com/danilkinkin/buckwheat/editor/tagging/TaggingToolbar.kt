@@ -25,13 +25,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.editor.EditMode
 import com.danilkinkin.buckwheat.editor.EditStage
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.editor.FocusController
+import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.observeLiveData
 
 @Composable
@@ -48,11 +52,17 @@ fun TaggingToolbar(
     val tags = if (isMoneyIn) emptyList() else spendTags
     val currentComment by editorViewModel.currentComment.observeAsState("")
 
+    val context = LocalContext.current
+    val usualSpends by spendsViewModel.usualSpends.observeAsState(emptyList())
+    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
+    var isIdle by remember { mutableStateOf(true) }
     var showAddComment by remember { mutableStateOf(false) }
     var isEdit by remember { mutableStateOf(false) }
 
     observeLiveData(editorViewModel.stage) {
         showAddComment = it === EditStage.EDIT_SPENT
+        isIdle = it === EditStage.IDLE
     }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -71,6 +81,13 @@ fun TaggingToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.End,
         ) {
+            // Before anything is typed
+            if (isIdle && mode == EditMode.ADD && !isMoneyIn) usualSpends.forEach { usual ->
+                Tag(
+                    value = "${numberFormat(context, usual.value, currency).trim()} ${usual.comment}",
+                    onClick = { editorViewModel.fillIn(usual) },
+                )
+            }
             tags.take(5).reversed().filter { it != currentComment }.forEach { tag ->
                 AnimatedVisibility(
                     visible = showAddComment,
