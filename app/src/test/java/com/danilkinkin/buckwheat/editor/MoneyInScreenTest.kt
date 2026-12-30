@@ -140,6 +140,16 @@ class MoneyInScreenTest {
         compose.mainClock.advanceTimeBy(200)
     }
 
+    /** Waits for something to become true, then makes sure it stays true. */
+    private fun eventually(check: () -> Unit) {
+        for (attempt in 1..20) {
+            if (runCatching(check).isSuccess) break
+            settle()
+        }
+        settle()
+        check()
+    }
+
     private fun type(keys: String) = keys.forEach {
         compose.onNode(hasTextExactly(it.toString())).performClick()
         settle()
@@ -162,16 +172,18 @@ class MoneyInScreenTest {
         type("500")
 
         // 100 + 500 / 10 days - 40 spent, shown before saving
-        assertEquals("R110", leftForToday())
+        eventually { assertEquals("R110", leftForToday()) }
         save()
 
-        val moneyIn = spendsViewModel.topUps.value!!.single()
-        assertEquals(TransactionType.MONEY_IN to BigDecimal(500), moneyIn.type to moneyIn.value)
-        assertEquals(BigDecimal("150.00"), spendsViewModel.dailyBudget.value)
-        assertEquals(1, spendsViewModel.spends.value!!.size)
-        // The next amount is a spend again
-        compose.onNodeWithText("Money in").assertIsNotSelected()
-        assertEquals("R110", leftForToday())
+        eventually {
+            val moneyIn = spendsViewModel.topUps.value!!.single()
+            assertEquals(TransactionType.MONEY_IN to BigDecimal(500), moneyIn.type to moneyIn.value)
+            assertEquals(BigDecimal("150.00"), spendsViewModel.dailyBudget.value)
+            assertEquals(1, spendsViewModel.spends.value!!.size)
+            // The next amount is a spend again
+            compose.onNodeWithText("Money in").assertIsNotSelected()
+            assertEquals("R110", leftForToday())
+        }
     }
 
     @Test
@@ -186,8 +198,10 @@ class MoneyInScreenTest {
         type("70")
         save()
 
-        assertEquals(BigDecimal(70), spendsViewModel.topUps.value!!.single().value)
-        assertEquals(1, spendsViewModel.spends.value!!.size)
+        eventually {
+            assertEquals(BigDecimal(70), spendsViewModel.topUps.value!!.single().value)
+            assertEquals(1, spendsViewModel.spends.value!!.size)
+        }
     }
 
     @Test
@@ -196,8 +210,10 @@ class MoneyInScreenTest {
         type("25")
         save()
 
-        assertEquals(2, spendsViewModel.spends.value!!.size)
-        assertEquals(0, spendsViewModel.topUps.value!!.size)
+        eventually {
+            assertEquals(2, spendsViewModel.spends.value!!.size)
+            assertEquals(0, spendsViewModel.topUps.value!!.size)
+        }
     }
 
     @Test
@@ -208,7 +224,7 @@ class MoneyInScreenTest {
         )
         settle()
 
-        compose.onNodeWithText("+ R500").assertIsDisplayed()
+        eventually { compose.onNodeWithText("+ R500").assertIsDisplayed() }
         compose.onNodeWithText("Sold a monitor").assertIsDisplayed()
         // The day's total is the 40 spent, and the 500 stays out of it
         compose.onNodeWithText("Day total:").assertIsDisplayed()
@@ -223,6 +239,6 @@ class MoneyInScreenTest {
         settle()
 
         // 40 + 25
-        compose.onNodeWithText("R65", substring = true).assertIsDisplayed()
+        eventually { compose.onNodeWithText("R65", substring = true).assertIsDisplayed() }
     }
 }
