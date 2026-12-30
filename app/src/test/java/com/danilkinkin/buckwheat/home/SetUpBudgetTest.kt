@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider
@@ -39,8 +40,10 @@ import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.wallet.FINISH_DATE_SELECTOR_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -103,6 +106,8 @@ class SetUpBudgetTest {
         spendsViewModel.budget.await()
         spendsViewModel.startPeriodDate.await()
         spendsViewModel.finishPeriodDate.await()
+        spendsViewModel.dailyBudget.observeForever { }
+        spendsViewModel.budget.observeForever { }
 
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -115,9 +120,26 @@ class SetUpBudgetTest {
         settle()
     }
 
-    private fun setUpScreenIsOpen() {
-        compose.onNode(hasSetTextAction()).assertIsDisplayed()
-        compose.onNodeWithText("Apply").performScrollTo().assertIsDisplayed()
+    /** 2000 for 10 days, all the way to a saved budget. */
+    private fun setUpTheBudget() {
+        compose.onNode(hasSetTextAction()).assertIsDisplayed().performTextReplacement("2000")
+        settle()
+        compose.onNodeWithText("No finish date selected").performScrollTo().performClick()
+        settle()
+        // Instead of tapping through the calendar
+        appViewModel.sheetStates.value!![FINISH_DATE_SELECTOR_SHEET]!!.callback(
+            mapOf("finishDate" to LocalDate.now().plusDays(9).toDate())
+        )
+        appViewModel.closeSheet(FINISH_DATE_SELECTOR_SHEET)
+        settle()
+        compose.onNodeWithText("Apply").performScrollTo().performClick()
+
+        for (attempt in 1..20) {
+            settle()
+            if (spendsViewModel.dailyBudget.value == BigDecimal("200.00")) break
+        }
+        assertEquals(BigDecimal("200.00"), spendsViewModel.dailyBudget.value)
+        assertEquals(BigDecimal("2000.00"), spendsViewModel.budget.value)
     }
 
     @Test
@@ -126,7 +148,7 @@ class SetUpBudgetTest {
         compose.onNodeWithText("Set up a budget").performScrollTo().performClick()
         settle()
 
-        setUpScreenIsOpen()
+        setUpTheBudget()
     }
 
     @Test
@@ -137,10 +159,10 @@ class SetUpBudgetTest {
             repository.finishBudget(Date())
         }
         show(ANALYTICS_SHEET)
-        compose.onNodeWithText("Set up a new budget").performScrollTo().performClick()
+        compose.onNodeWithText("Set up a new budget").performClick()
         settle()
 
-        setUpScreenIsOpen()
+        setUpTheBudget()
     }
 
     @Test
@@ -150,9 +172,9 @@ class SetUpBudgetTest {
             repository.finishBudget(Date())
         }
         show(ANALYTICS_SHEET)
-        compose.onNodeWithText("Set up a new budget").performScrollTo().performClick()
+        compose.onNodeWithText("Set up a new budget").performClick()
         settle()
 
-        setUpScreenIsOpen()
+        setUpTheBudget()
     }
 }

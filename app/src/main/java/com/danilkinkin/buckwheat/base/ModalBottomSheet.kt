@@ -244,7 +244,11 @@ fun ModalBottomSheetLayout(
                 Box(
                     modifier = Modifier
                         .onGloballyPositioned {
-                            sheetHeightState.value = it.size.height.toFloat()
+                            // Still loading. With no height, open and closed are the same spot, and
+                            // that crashes a sheet that can't be dismissed.
+                            if (it.size.height > 0) {
+                                sheetHeightState.value = it.size.height.toFloat()
+                            }
                         }
                 ) {
                     sheetContent()
