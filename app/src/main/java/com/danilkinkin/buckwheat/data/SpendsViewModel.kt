@@ -160,6 +160,14 @@ class SpendsViewModel @Inject constructor(
         return data
     }
 
+    /** After restoring a backup: forget what was asked about the old budget, and look at the new one. */
+    fun onEverythingReplaced() {
+        requireDistributionRestedBudget.value = false
+        requireSetBudget.value = false
+        periodFinished.value = false
+        runChangeDayAction()
+    }
+
     // Background tasks
     private fun runChangeDayAction() {
         viewModelScope.launch {
