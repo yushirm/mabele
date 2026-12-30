@@ -88,6 +88,7 @@ Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDail
 - `PastBudgetsTest` uses a real in-memory database. Copy that for new storage tests; the fake DAO is only for the older sums.
 - To see a screen without a phone, call `printScreenshot` in a test and set `showStandardStreams = true` in `app/build.gradle.kts`. The image is in the CI log as base64 `SHOT:` lines. Take both out before merging.
 - Don't use `runBlocking` in a UI test after the screen is up. Saving needs the main thread, so it deadlocks. Wait on LiveData instead.
+- To store something in a test while a view model is running, use `waitFor` from `testUtils.kt`, not `runBlocking`.
 - A test that saves through a `SpendsViewModel` must finish those saves before it ends, with `finishSaving` from `testUtils.kt`. Otherwise the next test can hang.
 - If the build fails on the schema check, the new file is in the log as a diff. Copy it exactly, `identityHash` included.
 - Screens that get their view models from Hilt can be tested too. `MoneyInScreenTest` hands them over through `LocalViewModelStoreOwner`.

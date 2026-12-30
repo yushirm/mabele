@@ -2,9 +2,12 @@ package com.danilkinkin.buckwheat.editor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -14,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -24,25 +30,67 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.prettyDate
+import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.util.toLocalDate
+import java.time.LocalDate
 
-/** Turns the amount being typed into money in, instead of a spend. */
+/** For a new entry: which day it was, and whether it's money in instead of a spend. */
 @Composable
-fun MoneyInSwitch(
+fun NewEntrySwitches(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     editorViewModel: EditorViewModel = hiltViewModel(),
 ) {
     val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
+    val spendDay by editorViewModel.spendDay.observeAsState()
+    val startPeriodDate by spendsViewModel.startPeriodDate.observeAsState()
     val finishPeriodDate by spendsViewModel.finishPeriodDate.observeAsState()
+    var isPickingDay by remember { mutableStateOf(false) }
 
-    // No budget yet, so there's nothing to add the money to
+    // No budget yet, so there's nothing to add to
     if (finishPeriodDate == null) return
 
-    EditorSwitch(
-        isOn = isMoneyIn,
-        label = stringResource(R.string.money_in),
-        onChange = { editorViewModel.isMoneyIn.value = it },
-    )
+    val firstDay = startPeriodDate?.toLocalDate() ?: LocalDate.now()
+
+    SwitchesRow {
+        // On the first day there's no other day to pick
+        if (!isMoneyIn && firstDay.isBefore(LocalDate.now())) {
+            EditorSwitch(
+                isOn = spendDay != null,
+                label = when (val day = spendDay) {
+                    null -> stringResource(R.string.today)
+                    LocalDate.now().minusDays(1) -> stringResource(R.string.yesterday)
+                    else -> prettyDate(day.toDate(), pattern = "d MMM", simplifyIfToday = false)
+                },
+                icon = R.drawable.ic_calendar,
+                onChange = { isPickingDay = true },
+            )
+            Spacer(Modifier.width(8.dp))
+        }
+        EditorSwitch(
+            isOn = isMoneyIn,
+            label = stringResource(R.string.money_in),
+            onChange = {
+                editorViewModel.spendDay.value = null
+                editorViewModel.isMoneyIn.value = it
+            },
+        )
+    }
+
+    if (isPickingDay) {
+        DatePickerDialog(
+            initDate = spendDay ?: LocalDate.now(),
+            disableBeforeDate = firstDay,
+            disableAfterDate = LocalDate.now(),
+            onSelect = {
+                editorViewModel.spendDay.value = it.takeIf { day -> day != LocalDate.now() }
+                isPickingDay = false
+            },
+            onClose = { isPickingDay = false },
+        )
+    }
 }
 
 /** Turns the amount being edited into what came back for that spend. */
@@ -58,38 +106,49 @@ fun RefundSwitch(
 
     if (spend.type != TransactionType.SPENT || spend.value.signum() <= 0) return
 
-    EditorSwitch(
-        isOn = isRefund,
-        label = if (isRefund) {
-            stringResource(R.string.refund_of, numberFormat(context, spend.value, currency).trim())
-        } else {
-            stringResource(R.string.refund)
-        },
-        onChange = { editorViewModel.setRefund(it) },
-    )
+    SwitchesRow {
+        EditorSwitch(
+            isOn = isRefund,
+            label = if (isRefund) {
+                stringResource(R.string.refund_of, numberFormat(context, spend.value, currency).trim())
+            } else {
+                stringResource(R.string.refund)
+            },
+            onChange = { editorViewModel.setRefund(it) },
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditorSwitch(isOn: Boolean, label: String, onChange: (Boolean) -> Unit) {
+private fun SwitchesRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.End,
-    ) {
-        FilterChip(
-            selected = isOn,
-            onClick = { onChange(!isOn) },
-            shape = CircleShape,
-            label = { Text(label) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(if (isOn) R.drawable.ic_apply else R.drawable.ic_add),
-                    contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                )
-            },
-        )
-    }
+        content = content,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorSwitch(
+    isOn: Boolean,
+    label: String,
+    icon: Int = if (isOn) R.drawable.ic_apply else R.drawable.ic_add,
+    onChange: (Boolean) -> Unit,
+) {
+    FilterChip(
+        selected = isOn,
+        onClick = { onChange(!isOn) },
+        shape = CircleShape,
+        label = { Text(label) },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(FilterChipDefaults.IconSize),
+            )
+        },
+    )
 }

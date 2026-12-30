@@ -16,6 +16,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Log a spend for another day** (0.8.0). Tap Today above the amount. It's spread over the days left, because that day is over.
 - **Starts with your phone's currency** (0.7.0), instead of none.
 - **Backup and restore** (0.6.0). One file with every budget and spend, saved wherever you like. Restoring replaces everything, asks first and can be undone. Theme and language aren't in it.
 - **Refunds** (0.5.0). Open a spend and turn on Refund. All or part of it comes off that spend. For something bought in an earlier budget, use Money in.

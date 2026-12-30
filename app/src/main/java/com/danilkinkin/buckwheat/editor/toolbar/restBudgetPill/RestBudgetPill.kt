@@ -58,7 +58,12 @@ fun RowScope.RestBudgetPill(
         context,
         editorViewModel.currentSpent,
         isMoneyIn = editorViewModel.isMoneyIn.value == true,
+        isOtherDay = editorViewModel.spendDay.value != null,
     )
+
+    observeLiveData(editorViewModel.spendDay) {
+        calculateValues()
+    }
 
     observeLiveData(editorViewModel.isMoneyIn) {
         calculateValues()

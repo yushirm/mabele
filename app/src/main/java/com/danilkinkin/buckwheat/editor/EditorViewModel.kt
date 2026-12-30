@@ -1,5 +1,8 @@
 package com.danilkinkin.buckwheat.editor
 
+import java.time.ZoneId
+import java.time.LocalTime
+import java.time.LocalDate
 import androidx.lifecycle.*
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -24,6 +27,9 @@ class EditorViewModel @Inject constructor(
 
     /** The amount is what came back for [editedTransaction], not what it cost. */
     val isRefund = MutableLiveData(false)
+
+    /** The day a new spend is for. Null means today. */
+    val spendDay = MutableLiveData<LocalDate?>(null)
 
     var editedTransaction: Transaction? = null
     var currentDate: Date = Date()
@@ -65,12 +71,20 @@ class EditorViewModel @Inject constructor(
         modifyEditingSpent(spend.value)
     }
 
-    /** Clears the amount, but keeps the kind of entry: fixing a typo must not turn money in into a spend. */
+    /** When a new spend happened: the chosen day, at the time it is now. */
+    fun dateOfNewSpend(): Date = spendDay.value
+        ?.atTime(LocalTime.now())
+        ?.let { Date.from(it.atZone(ZoneId.systemDefault()).toInstant()) }
+        ?: Date()
+
+    /** Clears the amount, but keeps the day and the kind of entry: fixing a typo must not turn money in into a spend. */
     fun clearAmount() {
         val keepMoneyIn = isMoneyIn.value
+        val keepDay = spendDay.value
 
         resetEditingSpent()
         isMoneyIn.value = keepMoneyIn
+        spendDay.value = keepDay
     }
 
     fun resetEditingSpent() {
@@ -78,6 +92,7 @@ class EditorViewModel @Inject constructor(
         currentSpent = BigDecimal.ZERO
         isMoneyIn.value = false
         isRefund.value = false
+        spendDay.value = null
         currentDate = Date()
         currentComment.value = ""
         rawSpentValue.value = ""

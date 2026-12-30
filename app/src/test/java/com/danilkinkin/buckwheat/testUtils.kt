@@ -9,8 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import org.robolectric.Shadows.shadowOf
 
 /** Waits for the first value of a LiveData that Room fills in the background. */
@@ -33,16 +34,22 @@ fun <T> LiveData<T>.await(): T {
     error("LiveData had no value after 5 seconds")
 }
 
-/** Call after a test that saves. A save still waiting for the main thread would block the next test for good. */
-fun finishSaving(context: Context, viewModels: List<SpendsViewModel>) {
-    viewModels.forEach { it.viewModelScope.cancel() }
-    val flushed = CoroutineScope(Dispatchers.IO).launch { context.budgetDataStore.edit { } }
+/** Does something slow without blocking the main thread, which a save may be waiting for. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun waitFor(block: suspend () -> Unit) {
+    val job = CoroutineScope(Dispatchers.IO).async { block() }
 
     repeat(500) {
         shadowOf(Looper.getMainLooper()).idle()
-        if (flushed.isCompleted) return
+        if (job.isCompleted) return job.getCompleted()
         Thread.sleep(10)
     }
 
-    error("Still saving after 5 seconds")
+    error("Still busy after 5 seconds")
+}
+
+/** Call after a test that saves. A save still waiting for the main thread would block the next test for good. */
+fun finishSaving(context: Context, viewModels: List<SpendsViewModel>) {
+    viewModels.forEach { it.viewModelScope.cancel() }
+    waitFor { context.budgetDataStore.edit { } }
 }

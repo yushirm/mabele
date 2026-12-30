@@ -163,6 +163,7 @@
     <item quantity="other">This backup is from %1$s and has %2$d spends. It replaces all the budgets and spends in the app now.</item>
   </plurals>
   <string name="restore_confirm">Replace</string>
+  <string name="yesterday">Yesterday</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
