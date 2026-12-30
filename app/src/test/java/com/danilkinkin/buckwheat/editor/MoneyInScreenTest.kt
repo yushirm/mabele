@@ -435,4 +435,40 @@ class MoneyInScreenTest {
     private fun visibleTags() = compose.onAllNodes(hasScrollToIndexAction()).onLast()
         .onChildren().fetchSemanticsNodes()
         .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { text -> text.text } }
+
+    @Test
+    fun addsUpOnTheKeypad() {
+        showKeypad()
+        type("15+20")
+        compose.onNodeWithText("15 + 20 = R35").assertIsDisplayed()
+        // 100 - 40 - 35, as one spend
+        eventually { assertEquals("R25", leftForToday()) }
+
+        // Back to 15, then on to 15 + 5 with nothing after the last plus
+        repeat(3) { compose.onNodeWithContentDescription("Delete").performClick(); settle() }
+        compose.onNodeWithText("15 +", substring = true).assertDoesNotExist()
+        type("+5+")
+        compose.onNodeWithText("15 + 5 = R20").assertIsDisplayed()
+        save()
+
+        eventually {
+            assertEquals(20, spendsViewModel.spends.value!!.last().value.toInt())
+            assertEquals(2, spendsViewModel.spends.value!!.size)
+            assertEquals(emptyList<BigDecimal>(), ViewModelProvider(owner)[EditorViewModel::class.java].addends.value)
+        }
+    }
+
+    @Test
+    fun addingToAnOldSpendKeepsIt() {
+        showKeypad()
+        editGroceries()
+        type("+")
+        // Not the button that deletes it
+        compose.onNodeWithContentDescription("Save").assertIsDisplayed()
+        type("15")
+        save()
+
+        // 40 + 15
+        eventually { assertEquals(55, spendsViewModel.spends.value!!.single().value.toInt()) }
+    }
 }
