@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.BigIconButton
+import com.danilkinkin.buckwheat.calories.CaloriesPill
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -42,6 +43,7 @@ fun EditorToolbar(
     val coroutineScope = rememberCoroutineScope()
     val isDebug = appViewModel.isDebug.observeAsState(false)
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
+    val isCalories by editorViewModel.isCalories.observeAsState(false)
 
     val spendsCountScale = remember { Animatable(1f) }
 
@@ -84,6 +86,8 @@ fun EditorToolbar(
         Spacer(modifier = Modifier.width(4.dp))
         if (mode == EditMode.EDIT) {
             CancelEditSpent()
+        } else if (isCalories) {
+            CaloriesPill()
         } else {
             RestBudgetPill()
         }

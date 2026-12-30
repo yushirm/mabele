@@ -52,6 +52,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `recalcBudget/` | Asks what to do with money left over from yesterday |
 | `widget/` | Home screen widgets (Glance) |
 | `tile/` | Quick Settings tile |
+| `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
 | `reminder/` | Evening reminder: the alarm, the notification and its row in settings |
 | `base/`, `ui/`, `util/`, `effects/` | Shared UI, theme, helpers |
 
@@ -73,6 +74,8 @@ A refund isn't a row of its own. It lowers the spend's `value` and adds to its `
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
 
 A budget that repeats (`Repeat`, in the DataStore) starts again in `startNextBudget`, the first time the app is opened after it ended. It's dated from the day it should have started, and then the normal new day logic catches up to today. What's carried over is a `MONEY_IN` row, the only kind that can be negative.
+
+Calories have their own `calories` table and a daily number in the DataStore. They use the keypad, and nothing else in the money code knows about them. Nothing rolls over between days, on purpose.
 
 - Money is `BigDecimal` at scale 2, rounded `HALF_EVEN`. Never `Double` or `Float`. `equals` cares about scale, so `100` and `100.00` are different in tests.
 - `Transaction.copy()` drops `uid`. Set it again before an update, or nothing is saved.

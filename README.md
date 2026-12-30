@@ -23,6 +23,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Back up everything to a file, and restore it
 - [x] See the whole budget day by day
 - [x] Start a new budget by itself every payday
+- [x] Count calories on the same keypad, for anyone who wants to
 - [ ] Import bank statements from CSV
 
 ## Building it

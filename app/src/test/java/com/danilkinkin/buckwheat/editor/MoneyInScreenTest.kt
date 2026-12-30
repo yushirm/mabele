@@ -40,11 +40,14 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.CaloriesRepository
 import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
@@ -82,14 +85,12 @@ class MoneyInScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
-    private val repository = SpendsRepository(
-        context,
-        Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
-            .allowMainThreadQueries()
-            .build()
-            .transactionDao(),
-        GetCurrentDateUseCase(),
-    )
+    private val dao = Room.inMemoryDatabaseBuilder(context, DatabaseModule::class.java)
+        .allowMainThreadQueries()
+        .build()
+        .transactionDao()
+    private val repository = SpendsRepository(context, dao, GetCurrentDateUseCase())
+    private val calories = CaloriesRepository(context, dao, GetCurrentDateUseCase())
     private lateinit var spendsViewModel: SpendsViewModel
 
     // The screens look their view models up here, instead of asking Hilt
@@ -111,6 +112,7 @@ class MoneyInScreenTest {
             initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
             initializer { EditorViewModel(SavedStateHandle()) }
             initializer { KeyboardViewModel(SavedStateHandle()) }
+            initializer { CaloriesViewModel(calories) }
             initializer { RestBudgetPillViewModel(SavedStateHandle(), repository) }
         }
         val provider = ViewModelProvider(owner, factory)
@@ -118,6 +120,7 @@ class MoneyInScreenTest {
         provider[AppViewModel::class.java]
         provider[EditorViewModel::class.java]
         provider[KeyboardViewModel::class.java]
+        provider[CaloriesViewModel::class.java]
         provider[RestBudgetPillViewModel::class.java]
         spendsViewModel.finishPeriodDate.await()
         spendsViewModel.currency.await()
@@ -470,5 +473,54 @@ class MoneyInScreenTest {
 
         // 40 + 15
         eventually { assertEquals(55, spendsViewModel.spends.value!!.single().value.toInt()) }
+    }
+
+    @Test
+    fun logsCaloriesApartFromMoney() {
+        waitFor { calories.setTarget(2000) }
+        // Yesterday doesn't count for today
+        dao.insertCalories(Calories(1900, "Cake", LocalDate.now().minusDays(1).toDate()))
+        showKeypad()
+        compose.onNodeWithText("Calories").assertIsNotSelected().performClick()
+        settle()
+        compose.onNodeWithText("Money in").assertDoesNotExist()
+        type("300+95")
+        // 2000 - 395
+        eventually { compose.onNodeWithText("605 kcal", substring = true).assertIsDisplayed() }
+        save()
+
+        eventually {
+            assertEquals(listOf(1900, 395), dao.getAllCalories().map { it.value })
+            // The next amount is a spend again, and no money is gone
+            compose.onNodeWithText("Calories").assertIsNotSelected()
+            assertEquals("R60", leftForToday())
+            assertEquals(1, spendsViewModel.spends.value!!.size)
+        }
+    }
+
+    @Test
+    fun fillsInTheUsualFood() {
+        waitFor {
+            calories.setTarget(2000)
+            repeat(3) { calories.log(BigDecimal(95), "Apple") }
+        }
+        showKeypad()
+        compose.onNodeWithText("95 kcal Apple").assertDoesNotExist()
+        compose.onNodeWithText("Calories").performClick()
+        settle()
+        eventually { compose.onNodeWithText("95 kcal Apple").assertIsDisplayed() }
+        compose.onNodeWithText("95 kcal Apple").performClick()
+        settle()
+        // 2000 - 3 * 95 - 95
+        eventually { compose.onNodeWithText("620 kcal", substring = true).assertIsDisplayed() }
+        save()
+
+        eventually { assertEquals(4, dao.getAllCalories().size) }
+    }
+
+    @Test
+    fun noCaloriesUnlessAskedFor() {
+        showKeypad()
+        compose.onNodeWithText("Calories").assertDoesNotExist()
     }
 }

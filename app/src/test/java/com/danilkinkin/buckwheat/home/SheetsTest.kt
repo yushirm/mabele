@@ -5,8 +5,11 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -31,13 +34,17 @@ import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
+import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.CaloriesRepository
 import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
@@ -81,6 +88,7 @@ class SheetsTest {
         .transactionDao()
     private val repository = SpendsRepository(context, dao, GetCurrentDateUseCase())
     private val settings = SettingsRepository(context)
+    private val calories = CaloriesRepository(context, dao, GetCurrentDateUseCase())
     private lateinit var spendsViewModel: SpendsViewModel
     private lateinit var appViewModel: AppViewModel
 
@@ -124,6 +132,7 @@ class SheetsTest {
             initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
             initializer { EditorViewModel(SavedStateHandle()) }
             initializer { BackupViewModel(BackupRepository(context, dao)) }
+            initializer { CaloriesViewModel(calories) }
             initializer { ReminderViewModel(settings, Reminder(context, settings, repository)) }
             initializer {
                 AutoBackupViewModel(context, settings, AutoBackup(context, BackupRepository(context, dao), settings))
@@ -134,6 +143,7 @@ class SheetsTest {
         provider[EditorViewModel::class.java]
         provider[BackupViewModel::class.java]
         provider[ReminderViewModel::class.java]
+        provider[CaloriesViewModel::class.java]
         provider[AutoBackupViewModel::class.java]
         // The main screen behind the sheets has loaded these. It never needs the top-ups.
         spendsViewModel.currency.await()
@@ -234,5 +244,45 @@ class SheetsTest {
         // 1000 / 10 days, the first of them today
         compose.onNodeWithText("R0 of R100").assertIsDisplayed()
         assertEquals(1, spendsViewModel.pastBudgets.await().size)
+    }
+
+    @Test
+    fun caloriesOfTodayAndEarlier() {
+        runBlocking {
+            calories.setTarget(2000)
+            calories.log(BigDecimal(300), "Porridge")
+            calories.log(BigDecimal("94.6"), "Apple")
+        }
+        val yesterday = LocalDate.now().minusDays(1).toDate()
+        dao.insertCalories(Calories(1000, "Lunch", yesterday), Calories(950, "Supper", yesterday))
+        show(CALORIES_SHEET)
+
+        compose.onNodeWithText("395 kcal of 2", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("950 kcal", substring = true).assertIsDisplayed()
+
+        compose.onAllNodesWithContentDescription("Delete").onFirst().performClick()
+        settle()
+        assertEquals(listOf("Porridge", "Lunch", "Supper"), dao.getAllCalories().map { it.note })
+        appViewModel._snackbarHostState.currentSnackbarData!!.performAction()
+        settle()
+        assertEquals(4, dao.getAllCalories().size)
+    }
+
+    @Test
+    fun turningCaloriesOnAsksForYourNumber() {
+        show(SETTINGS_SHEET)
+        compose.onNodeWithText("Calories").performScrollTo().performClick()
+        settle()
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("800")
+        settle()
+        compose.onNodeWithText("That's very low", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("2000")
+        settle()
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        settle()
+        compose.onNodeWithText("kcal a day", substring = true).assertIsDisplayed()
     }
 }

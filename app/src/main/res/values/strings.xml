@@ -210,6 +210,15 @@
   <string name="carried_over">Left from last time</string>
   <string name="overspent_before">Overspent last time</string>
   <string name="all_tags">What you\'ve spent on each tag</string>
+  <string name="calories">Calories</string>
+  <string name="calories_description">Log what you eat on the same keypad. It stays apart from your money.</string>
+  <string name="calories_a_day">%1$s a day</string>
+  <string name="calories_how_many">How many a day?</string>
+  <string name="calories_your_number">The number you\'ve chosen. Every day starts fresh.</string>
+  <string name="calories_very_low">That\'s very low. Please only go this low with a doctor\'s help.</string>
+  <string name="calories_over">Over for today</string>
+  <string name="calories_earlier">Earlier days</string>
+  <string name="calories_removed">Removed</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

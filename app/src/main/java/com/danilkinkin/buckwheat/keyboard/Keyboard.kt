@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
@@ -43,6 +44,7 @@ fun Keyboard(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     appViewModel: AppViewModel = hiltViewModel(),
     editorViewModel: EditorViewModel = hiltViewModel(),
+    caloriesViewModel: CaloriesViewModel = hiltViewModel(),
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -320,6 +322,18 @@ fun Keyboard(
                                 }
 
                                 debugProgress = 0
+
+                                if (editorViewModel.isCalories.value == true) {
+                                    if (!editorViewModel.canCommitEditingSpent()) return@KeyboardButton
+
+                                    caloriesViewModel.log(
+                                        editorViewModel.currentSpent,
+                                        editorViewModel.currentComment.value.orEmpty(),
+                                    )
+                                    editorViewModel.resetEditingSpent()
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    return@KeyboardButton
+                                }
 
                                 if (isRefund) {
                                     val spend = editorViewModel.editedTransaction!!

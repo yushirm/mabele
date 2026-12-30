@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Calories** (0.20.0). Off by default. Turn it on in Settings with your own number for a day, then log what you eat on the same keypad. It's kept apart from money, and every day starts fresh.
 - **Totals per tag** (0.19.0). Find a spend starts with what you spent on each tag, across every budget.
 - **Sums on the keypad** (0.18.0). 45 + 30 is logged as one spend of 75.
 - **Repeating budgets** (0.17.0). A budget can start again by itself, every month or after the same number of days. It repeats the amount you set, without money that came in along the way. What's left, or what you overspent, can go along to the next one.
@@ -56,5 +57,7 @@ Sync, accounts, a server, and recurring commitments like subscriptions. Revisit 
 | 2026-12-30 | Money in is spread over the days left, not added to today | A windfall shouldn't make today a spending day |
 | 2026-12-30 | Signing is its own job. It first needed approval, and now runs by itself | No code from the repo runs while the key is there |
 | 2026-12-30 | A refund belongs to a spend, and can't be more than it cost | The app knows when it was bought, so a same day refund cancels out and spending never goes below zero |
+| 2026-12-30 | Calories have their own table and daily number, and nothing rolls over | Money rolls over. Food shouldn't, or one big day would shrink the next |
+| 2026-12-30 | The app doesn't work out a calorie number, and won't take 800 or less | That's a doctor's job |
 | 2026-12-30 | A repeated budget starts on its own day, even if the app is opened later | Payday doesn't move because you were busy |
 | 2026-12-30 | Backups are plain JSON, not a copy of the database | It can be checked before it replaces anything, and read without the app |
