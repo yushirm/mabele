@@ -36,6 +36,7 @@ fun Editor(
 ) {
     val focusController = remember { FocusController() }
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
+    val isRefund by editorViewModel.isRefund.observeAsState(false)
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -48,7 +49,9 @@ fun Editor(
         ) {
             EditorToolbar()
             if (mode == EditMode.EDIT) {
-                DateTimeEditPill()
+                RefundSwitch()
+                // A refund doesn't change when it was bought
+                if (!isRefund) DateTimeEditPill()
             } else {
                 MoneyInSwitch()
             }
@@ -58,7 +61,7 @@ fun Editor(
                     .weight(1f),
                 focusController = focusController,
             )
-            TaggingToolbar(editorFocusController = focusController)
+            if (!isRefund) TaggingToolbar(editorFocusController = focusController)
             Spacer(Modifier.height(24.dp))
         }
     }

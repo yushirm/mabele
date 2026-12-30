@@ -108,6 +108,18 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    fun refundSpent(spend: Transaction, amount: BigDecimal) {
+        viewModelScope.launch {
+            spendsRepository.refundSpent(spend.uid, amount)
+        }
+    }
+
+    fun undoRefund(spend: Transaction, amount: BigDecimal) {
+        viewModelScope.launch {
+            spendsRepository.undoRefund(spend.uid, amount)
+        }
+    }
+
     fun undoRemoveSpent() {
         viewModelScope.launch {
             lastRemovedTransaction.value?.let {

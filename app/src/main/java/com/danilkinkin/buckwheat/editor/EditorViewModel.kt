@@ -22,6 +22,9 @@ class EditorViewModel @Inject constructor(
     var stage = MutableLiveData(EditStage.IDLE)
     val isMoneyIn = MutableLiveData(false)
 
+    /** The amount is what came back for [editedTransaction], not what it cost. */
+    val isRefund = MutableLiveData(false)
+
     var editedTransaction: Transaction? = null
     var currentDate: Date = Date()
     var currentSpent: BigDecimal = BigDecimal.ZERO
@@ -31,6 +34,7 @@ class EditorViewModel @Inject constructor(
     fun startEditingSpent(transaction: Transaction) {
         editedTransaction = transaction
         currentSpent = transaction.value
+        isRefund.value = false
         isMoneyIn.value = transaction.type == TransactionType.MONEY_IN
         currentDate = transaction.date
         currentComment.value = transaction.comment
@@ -52,6 +56,15 @@ class EditorViewModel @Inject constructor(
         stage.value = EditStage.EDIT_SPENT
     }
 
+    /** Starts from the whole amount, both ways, so half a refund can't be saved as the new price. */
+    fun setRefund(on: Boolean) {
+        val spend = editedTransaction ?: return
+
+        isRefund.value = on
+        rawSpentValue.value = tryConvertStringToNumber(spend.value.toString()).join(third = false)
+        modifyEditingSpent(spend.value)
+    }
+
     /** Clears the amount, but keeps the kind of entry: fixing a typo must not turn money in into a spend. */
     fun clearAmount() {
         val keepMoneyIn = isMoneyIn.value
@@ -64,6 +77,7 @@ class EditorViewModel @Inject constructor(
         // The amount goes first, or for a moment the money in would count as a spend
         currentSpent = BigDecimal.ZERO
         isMoneyIn.value = false
+        isRefund.value = false
         currentDate = Date()
         currentComment.value = ""
         rawSpentValue.value = ""

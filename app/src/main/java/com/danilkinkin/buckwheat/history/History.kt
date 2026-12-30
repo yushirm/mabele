@@ -124,7 +124,7 @@ fun History(
                     RowEntity(
                         type = RowEntityType.Spent,
                         key = "spent-${spent.uid}",
-                        contentHash = "spent-${spent.uid}",
+                        contentHash = "spent-${spent.uid}-${spent.value}-${spent.refunded}",
                         transaction = spent,
                         day = lastSpentDate!!,
                         dayTotal = null,

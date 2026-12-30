@@ -574,6 +574,52 @@ class SpendsRepository @Inject constructor(
         }
     }
 
+    /** Money back for a spend. It comes off that spend, and off what was spent. */
+    suspend fun refundSpent(uid: Int, amount: BigDecimal) {
+        if (amount.signum() > 0) changeRefund(uid, amount)
+    }
+
+    suspend fun undoRefund(uid: Int, amount: BigDecimal) {
+        if (amount.signum() > 0) changeRefund(uid, amount.negate())
+    }
+
+    private suspend fun changeRefund(uid: Int, amount: BigDecimal) {
+        // Read again, because an earlier refund may have changed it
+        val spend = transactionDao.getById(uid) ?: return
+        val value = spend.value - amount
+        val refunded = spend.refunded + amount
+
+        if (spend.type != TransactionType.SPENT || spend.periodId != null) return
+        if (value.signum() < 0 || refunded.signum() < 0) return
+
+        transactionDao.update(
+            spend.copy(value = value, refunded = refunded).also { it.uid = spend.uid }
+        )
+
+        // Bought today, so today never lost the money
+        if (isSameDay(spend.date, getCurrentDateUseCase())) {
+            context.budgetDataStore.edit {
+                it[spentFromDailyBudgetStoreKey] =
+                    ((it[spentFromDailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) - amount).toString()
+            }
+            return
+        }
+
+        // Bought earlier, so it's spread over the days left
+        val share = shareForToday(amount)
+
+        context.budgetDataStore.edit {
+            it[spentStoreKey] =
+                ((it[spentStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) - amount).toString()
+            it[dailyBudgetStoreKey] =
+                ((it[dailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + share).toString()
+        }
+
+        if (share.signum() != 0) {
+            updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
+        }
+    }
+
     /** Removes a spend, or money in. */
     suspend fun removeSpent(transactionForRemove: Transaction) {
         if (transactionForRemove.type == TransactionType.MONEY_IN) {

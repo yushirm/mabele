@@ -143,6 +143,11 @@
   <string name="money_in">Money in</string>
   <string name="add_note">Note</string>
   <string name="remove_money_in">Money in removed</string>
+  <string name="refund">Refund</string>
+  <string name="refund_of">Refund from %1$s</string>
+  <string name="refund_saved">Refund saved</string>
+  <string name="refund_too_big">That\'s more than you paid</string>
+  <string name="refunded_of">%1$s of %2$s refunded</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

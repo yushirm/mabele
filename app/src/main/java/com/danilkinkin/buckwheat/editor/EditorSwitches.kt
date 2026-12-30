@@ -15,15 +15,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.numberFormat
 
 /** Turns the amount being typed into money in, instead of a spend. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoneyInSwitch(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
@@ -35,6 +38,40 @@ fun MoneyInSwitch(
     // No budget yet, so there's nothing to add the money to
     if (finishPeriodDate == null) return
 
+    EditorSwitch(
+        isOn = isMoneyIn,
+        label = stringResource(R.string.money_in),
+        onChange = { editorViewModel.isMoneyIn.value = it },
+    )
+}
+
+/** Turns the amount being edited into what came back for that spend. */
+@Composable
+fun RefundSwitch(
+    spendsViewModel: SpendsViewModel = hiltViewModel(),
+    editorViewModel: EditorViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val isRefund by editorViewModel.isRefund.observeAsState(false)
+    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val spend = editorViewModel.editedTransaction ?: return
+
+    if (spend.type != TransactionType.SPENT || spend.value.signum() <= 0) return
+
+    EditorSwitch(
+        isOn = isRefund,
+        label = if (isRefund) {
+            stringResource(R.string.refund_of, numberFormat(context, spend.value, currency).trim())
+        } else {
+            stringResource(R.string.refund)
+        },
+        onChange = { editorViewModel.setRefund(it) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorSwitch(isOn: Boolean, label: String, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -42,13 +79,13 @@ fun MoneyInSwitch(
         horizontalArrangement = Arrangement.End,
     ) {
         FilterChip(
-            selected = isMoneyIn,
-            onClick = { editorViewModel.isMoneyIn.value = !isMoneyIn },
+            selected = isOn,
+            onClick = { onChange(!isOn) },
             shape = CircleShape,
-            label = { Text(stringResource(R.string.money_in)) },
+            label = { Text(label) },
             leadingIcon = {
                 Icon(
-                    painter = painterResource(if (isMoneyIn) R.drawable.ic_apply else R.drawable.ic_add),
+                    painter = painterResource(if (isOn) R.drawable.ic_apply else R.drawable.ic_add),
                     contentDescription = null,
                     modifier = Modifier.size(FilterChipDefaults.IconSize),
                 )

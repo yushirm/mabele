@@ -57,4 +57,29 @@ class DatabaseMigrationTest {
         assertEquals("Groceries", transactions[1].comment)
         assertTrue(database.transactionDao().getPastBudgets().await().isEmpty())
     }
+
+    @Test
+    fun upgradeFrom6KeepsEverythingAndHasNoRefunds() {
+        createDatabase("upgrade-test-6", version = 6).use {
+            it.execSQL("INSERT INTO transactions (type, value, date) VALUES ('INCOME', '1000', 1)")
+            it.execSQL("INSERT INTO transactions (type, value, date, comment) VALUES ('SPENT', '12.50', 2, 'Groceries')")
+            it.execSQL("INSERT INTO transactions (type, value, date, comment) VALUES ('MONEY_IN', '500', 3, 'Gift')")
+            it.execSQL("INSERT INTO budget_periods (uid, amount, currency, startDate, finishDate) VALUES (1, '800', 'ZAR', 1, 2)")
+            it.execSQL("INSERT INTO transactions (type, value, date, periodId) VALUES ('SPENT', '40', 1, 1)")
+        }
+
+        val database = DatabaseModule.open(context, "upgrade-test-6")
+        val transactions = database.transactionDao().getAll().await()
+
+        assertEquals(
+            listOf(TransactionType.INCOME, TransactionType.SPENT, TransactionType.MONEY_IN),
+            transactions.map { it.type },
+        )
+        assertEquals(BigDecimal("12.50"), transactions[1].value)
+        assertTrue(transactions.all { it.refunded.signum() == 0 })
+
+        val past = database.transactionDao().getPastBudgets().await().single()
+        assertEquals(BigDecimal("800"), past.period.amount)
+        assertEquals(BigDecimal("40"), past.spent)
+    }
 }

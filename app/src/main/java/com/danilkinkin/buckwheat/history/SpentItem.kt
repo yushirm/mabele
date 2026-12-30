@@ -8,10 +8,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -70,6 +72,18 @@ fun SpentItem(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colorOnEditor.copy(alpha = 0.7f),
                 softWrap = true,
+            )
+        }
+        if (transaction.refunded.signum() > 0) {
+            Text(
+                modifier = Modifier.padding(horizontal = 32.dp),
+                text = stringResource(
+                    R.string.refunded_of,
+                    numberFormat(context, transaction.refunded, currency).trim(),
+                    numberFormat(context, transaction.value + transaction.refunded, currency).trim(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorOnEditor.copy(alpha = 0.7f),
             )
         }
     }

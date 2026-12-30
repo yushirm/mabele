@@ -51,13 +51,15 @@ val AutoMigration4to5: Migration = object : Migration(4, 5) {
 
 @Database(
     entities = [Transaction::class, Storage::class, BudgetPeriod::class],
-    version = 6,
+    version = 7,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AutoMigration1to2::class),
         AutoMigration(from = 2, to = 3, spec = AutoMigration2to3::class),
         AutoMigration(from = 3, to = 4, spec = AutoMigration3to4::class),
         // 4 to 5 is manual, below. 5 to 6 adds past budgets.
         AutoMigration(from = 5, to = 6),
+        // Adds refunds
+        AutoMigration(from = 6, to = 7),
     ],
     exportSchema = true
 )

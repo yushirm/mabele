@@ -35,6 +35,13 @@ data class Transaction(
     /** The closed budget this belongs to, or null for the current one. */
     @ColumnInfo(name = "periodId")
     val periodId: Int? = null,
+
+    /** What came back for this spend. [value] is what's left of it, so it was value + refunded. */
+    @ColumnInfo(name = "refunded", defaultValue = "0")
+    val refunded: BigDecimal = BigDecimal.ZERO,
 ) {
     @PrimaryKey(autoGenerate = true) var uid: Int = 0
 }
+
+/** Leaves out spends that were refunded completely, because they cost nothing in the end. */
+fun List<Transaction>.withoutFullRefunds() = filter { it.value.signum() != 0 }

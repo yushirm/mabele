@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.analytics.printScreenshot
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -56,11 +57,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
 class MoneyInScreenTest {
     @get:Rule
@@ -240,5 +243,78 @@ class MoneyInScreenTest {
 
         // 40 + 25
         eventually { compose.onNodeWithText("R65", substring = true).assertIsDisplayed() }
+    }
+
+    /** Opens the 40 spent on groceries, the way swiping it in the history does. */
+    private fun editGroceries() {
+        eventually { assertEquals(1, spendsViewModel.spends.value!!.size) }
+        val editor = ViewModelProvider(owner)[EditorViewModel::class.java]
+        editor.startEditingSpent(spendsViewModel.spends.value!!.single())
+        settle()
+    }
+
+    @Test
+    fun refundsPartOfASpend() {
+        showKeypad()
+        editGroceries()
+        printScreenshot("edit", compose.activity)
+        compose.onNodeWithText("Refund").performClick()
+        settle()
+        compose.onNodeWithText("Refund from R40").assertIsSelected()
+        repeat(2) { compose.onNodeWithContentDescription("Delete").performClick(); settle() }
+        type("15")
+        printScreenshot("refund", compose.activity)
+        save()
+
+        eventually {
+            val spend = spendsViewModel.spends.value!!.single()
+            // 40 - 15
+            assertEquals(BigDecimal(25) to BigDecimal(15), spend.value to spend.refunded)
+            // 100 - 25
+            assertEquals("R75", leftForToday())
+        }
+    }
+
+    @Test
+    fun aTooBigRefundIsNotSaved() {
+        showKeypad()
+        editGroceries()
+        compose.onNodeWithText("Refund").performClick()
+        settle()
+        type("0")
+        save()
+
+        eventually {
+            compose.onNodeWithText("Refund from R40").assertIsSelected()
+            assertEquals(BigDecimal(40), spendsViewModel.spends.value!!.single().value)
+        }
+    }
+
+    @Test
+    fun turningRefundOffKeepsThePrice() {
+        showKeypad()
+        editGroceries()
+        compose.onNodeWithText("Refund").performClick()
+        settle()
+        compose.onNodeWithContentDescription("Delete").performClick()
+        settle()
+        compose.onNodeWithText("Refund from R40").performClick()
+        settle()
+        save()
+
+        eventually {
+            val spend = spendsViewModel.spends.value!!.single()
+            assertEquals(40 to 0, spend.value.toInt() to spend.refunded.toInt())
+        }
+    }
+
+    @Test
+    fun historyShowsTheRefund() {
+        show { History() }
+        eventually { compose.onNodeWithText("Groceries").assertIsDisplayed() }
+        spendsViewModel.refundSpent(spendsViewModel.spends.value!!.single(), BigDecimal(15))
+
+        eventually { compose.onNodeWithText("R15 of R40 refunded").assertIsDisplayed() }
+        printScreenshot("history", compose.activity)
     }
 }
