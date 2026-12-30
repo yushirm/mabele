@@ -56,6 +56,7 @@ import java.time.LocalDate
 import java.util.Date
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "en-rZA-w360dp-h1000dp-xhdpi")
 class BackupScreenTest {
     @get:Rule
@@ -158,6 +159,7 @@ class BackupScreenTest {
     fun backsUpAndRestoresAfterAsking() {
         showRows()
         backUpThenSpendMore()
+        com.danilkinkin.buckwheat.analytics.printScreenshot("rows", compose.activity)
 
         compose.onNodeWithText("Restore a backup").performClick()
         eventually { compose.onNodeWithText("Replace everything?").assertIsDisplayed() }
@@ -209,6 +211,7 @@ class BackupScreenTest {
         isWelcome.value = true
 
         eventually { compose.onNodeWithText("Restore a backup").assertIsDisplayed() }
+        com.danilkinkin.buckwheat.analytics.printScreenshot("welcome", compose.activity)
         compose.onNodeWithText("Restore a backup").performClick()
         eventually { compose.onNodeWithText("Replace").assertIsDisplayed() }
         compose.onNodeWithText("Replace").performClick()
