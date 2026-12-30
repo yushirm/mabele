@@ -79,7 +79,7 @@ room {
 // List every test in the log, so CI shows what actually ran.
 tasks.withType<Test>().configureEach {
     // A stuck test fails here instead of holding up the build
-    timeout.set(Duration.ofMinutes(8))
+    timeout.set(Duration.ofMinutes(3) /* TEMP */)
     testLogging {
         events("passed", "skipped", "failed")
         showStandardStreams = true // TEMP

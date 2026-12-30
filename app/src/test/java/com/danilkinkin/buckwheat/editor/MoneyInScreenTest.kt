@@ -42,6 +42,7 @@ import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.RestBudgetPillVie
 import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.history.History
 import com.danilkinkin.buckwheat.keyboard.Keyboard
+import com.danilkinkin.buckwheat.keyboard.KeyboardViewModel
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import kotlinx.coroutines.runBlocking
@@ -95,12 +96,14 @@ class MoneyInScreenTest {
             initializer { SpendsViewModel(SavedStateHandle(), repository) }
             initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
             initializer { EditorViewModel(SavedStateHandle()) }
+            initializer { KeyboardViewModel(SavedStateHandle()) }
             initializer { RestBudgetPillViewModel(SavedStateHandle(), repository) }
         }
         val provider = ViewModelProvider(owner, factory)
         spendsViewModel = provider[SpendsViewModel::class.java]
         provider[AppViewModel::class.java]
         provider[EditorViewModel::class.java]
+        provider[KeyboardViewModel::class.java]
         provider[RestBudgetPillViewModel::class.java]
         spendsViewModel.finishPeriodDate.await()
         spendsViewModel.currency.await()
@@ -198,12 +201,11 @@ class MoneyInScreenTest {
 
     @Test
     fun historyShowsMoneyInApartFromSpending() {
-        runBlocking {
-            repository.addSpent(
-                Transaction(TransactionType.MONEY_IN, BigDecimal(500), Date(), "Sold a monitor")
-            )
-        }
         show { History() }
+        spendsViewModel.addSpent(
+            Transaction(TransactionType.MONEY_IN, BigDecimal(500), Date(), "Sold a monitor")
+        )
+        settle()
 
         compose.onNodeWithText("+ R500").assertIsDisplayed()
         compose.onNodeWithText("Sold a monitor").assertIsDisplayed()
@@ -212,5 +214,15 @@ class MoneyInScreenTest {
         compose.onNodeWithText("Day total:").assertIsDisplayed()
         compose.onNodeWithText("R460", substring = true).assertDoesNotExist()
         compose.onNodeWithText("R540", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun dayTotalFollowsNewSpends() {
+        show { History() }
+        spendsViewModel.addSpent(Transaction(TransactionType.SPENT, BigDecimal(25), Date()))
+        settle()
+
+        // 40 + 25
+        compose.onNodeWithText("R65", substring = true).assertIsDisplayed()
     }
 }
