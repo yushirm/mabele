@@ -21,7 +21,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Log money that arrives mid-month
 - [x] Support refunds
 - [x] Back up everything to a file, and restore it
-- [ ] Add a month view
+- [x] See the whole budget day by day
 - [ ] Import bank statements from CSV
 
 ## Building it

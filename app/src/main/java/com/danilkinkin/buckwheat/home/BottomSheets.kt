@@ -1,7 +1,5 @@
 package com.danilkinkin.buckwheat.home
 
-import com.danilkinkin.buckwheat.history.FindSpends
-import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
+import com.danilkinkin.buckwheat.analytics.WholePeriod
 import com.danilkinkin.buckwheat.base.BottomSheetWrapper
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
@@ -32,6 +32,8 @@ import com.danilkinkin.buckwheat.analytics.PastBudgetDetails
 import com.danilkinkin.buckwheat.analytics.PastBudgets
 import com.danilkinkin.buckwheat.analytics.VIEWER_HISTORY_SHEET
 import com.danilkinkin.buckwheat.analytics.ViewerHistory
+import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
+import com.danilkinkin.buckwheat.history.FindSpends
 import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.onboarding.Onboarding
 import com.danilkinkin.buckwheat.recalcBudget.RECALCULATE_DAILY_BUDGET_SHEET
@@ -150,6 +152,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = FIND_SPENDS_SHEET) {
         FindSpends(spendsViewModel = spendsViewModel)
+    }
+
+    BottomSheetWrapper(name = WHOLE_PERIOD_SHEET) {
+        WholePeriod(spendsViewModel = spendsViewModel)
     }
 
     BottomSheetWrapper(name = PAST_BUDGETS_SHEET) { state ->

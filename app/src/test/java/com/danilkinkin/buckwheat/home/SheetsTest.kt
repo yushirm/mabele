@@ -7,6 +7,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -21,6 +23,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
+import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
@@ -132,6 +135,15 @@ class SheetsTest {
         settle()
         appViewModel.openSheet(PathState(sheet))
         settle()
+    }
+
+    @Test
+    fun dayByDay() {
+        show(WHOLE_PERIOD_SHEET)
+
+        compose.onNodeWithText("Day by day").assertIsDisplayed()
+        compose.onAllNodesWithText("R90 of R100").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("Today").assertIsDisplayed()
     }
 
     @Test

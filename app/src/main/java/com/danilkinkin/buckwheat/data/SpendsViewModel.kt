@@ -169,6 +169,10 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    /** What each day after today gets, if nothing more is spent today. */
+    suspend fun dailyAmountAfterToday(): BigDecimal =
+        spendsRepository.whatBudgetForDay(excludeCurrentDay = true, applyTodaySpends = true)
+
     /** After restoring a backup: forget what was asked about the old budget, and look at the new one. */
     fun onEverythingReplaced() {
         requireDistributionRestedBudget.value = false

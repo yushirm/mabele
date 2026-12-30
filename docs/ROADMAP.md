@@ -6,16 +6,13 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 ## Plan
 
-### 1. Month view
-
-See the whole period at a glance, not only today.
-
-### 2. Import bank statements from CSV
+### 1. Import bank statements from CSV
 
 For checking against the bank after the fact. Importing the same file twice must not create duplicates.
 
 ## Done
 
+- **Day by day** (0.13.0). Every day of the budget: what you spent of what you had, and what each coming day gets.
 - **Pace** (0.12.0). After three days, the summary says what will be left at the end, or which day the money runs out.
 - **Money in and refunds in the CSV export** (0.11.0), in two new columns at the end.
 - **Find a spend** (0.10.0). By tag or amount, across every budget, with the total.
