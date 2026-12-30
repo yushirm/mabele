@@ -44,8 +44,11 @@ import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DaysLeftCard
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
+import java.math.BigDecimal
+import java.time.LocalDate
 
 const val ANALYTICS_SHEET = "finishPeriod"
 
@@ -124,6 +127,19 @@ fun Analytics(
                                         finishDate = spendsViewModel.finishPeriodDate.value!!,
                                     )
                                 }
+                            }
+                            val (today, before) = spends.partition { it.date.toLocalDate() >= LocalDate.now() }
+                            val pace = if (periodFinished) null else paceOf(
+                                budget = wholeBudget,
+                                spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
+                                spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
+                                start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                                finish = spendsViewModel.finishPeriodDate.value!!.toLocalDate(),
+                                today = LocalDate.now(),
+                            )
+                            if (pace != null) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                PaceCard(pace, spendsViewModel.currency.value!!)
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(

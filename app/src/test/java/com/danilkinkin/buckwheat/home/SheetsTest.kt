@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
@@ -19,6 +20,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
@@ -144,5 +146,15 @@ class SheetsTest {
         compose.onNode(hasSetTextAction()).performTextReplacement("nope")
         settle()
         compose.onNodeWithText("Nothing found").assertIsDisplayed()
+    }
+
+    @Test
+    fun paceInTheSummary() {
+        show(ANALYTICS_SHEET)
+
+        // 270 / 3 finished days = 90 a day. 1000 - 90 * 10 = 100.
+        compose.onNodeWithText("At this pace you'll have about R100 left at the end")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }

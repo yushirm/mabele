@@ -171,6 +171,9 @@
     <item quantity="one">%1$d spend</item>
     <item quantity="other">%1$d spends</item>
   </plurals>
+  <string name="pace_title">So far you\'ve spent %1$s a day</string>
+  <string name="pace_lasts">At this pace you\'ll have about %1$s left at the end</string>
+  <string name="pace_runs_out">At this pace the money runs out on %1$s</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
