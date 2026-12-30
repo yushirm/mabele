@@ -1,7 +1,5 @@
 package com.danilkinkin.buckwheat.editor
 
-import com.danilkinkin.buckwheat.util.toLocalDate
-import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import android.content.Context
 import android.os.Looper
 import androidx.activity.ComponentActivity
@@ -41,9 +39,9 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.RestBudgetPillViewModel
 import com.danilkinkin.buckwheat.finishSaving
-import com.danilkinkin.buckwheat.waitFor
 import com.danilkinkin.buckwheat.history.History
 import com.danilkinkin.buckwheat.keyboard.Keyboard
 import com.danilkinkin.buckwheat.keyboard.KeyboardViewModel
@@ -62,6 +60,8 @@ import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
+import com.danilkinkin.buckwheat.util.toLocalDate
+import com.danilkinkin.buckwheat.waitFor
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
@@ -353,5 +353,30 @@ class MoneyInScreenTest {
         showKeypad()
         compose.onNodeWithText("Money in").assertIsDisplayed()
         compose.onNodeWithText("Today").assertDoesNotExist()
+    }
+
+    @Test
+    fun fillsInAUsualSpend() {
+        showKeypad()
+        repeat(3) {
+            spendsViewModel.addSpent(Transaction(TransactionType.SPENT, BigDecimal(5), Date(), "Bread"))
+        }
+        // Not often enough
+        spendsViewModel.addSpent(Transaction(TransactionType.SPENT, BigDecimal(7), Date(), "Milk"))
+        eventually { compose.onNodeWithText("R5 Bread").assertIsDisplayed() }
+        compose.onNodeWithText("R7 Milk").assertDoesNotExist()
+
+        compose.onNodeWithText("R5 Bread").performClick()
+        settle()
+        // Only filled in so far. 100 - 40 - 15 - 7 - 5
+        eventually { assertEquals("R33", leftForToday()) }
+        assertEquals(5, spendsViewModel.spends.value!!.size)
+        save()
+
+        eventually {
+            val last = spendsViewModel.spends.value!!.last()
+            assertEquals(6, spendsViewModel.spends.value!!.size)
+            assertEquals(BigDecimal(5) to "Bread", last.value to last.comment)
+        }
     }
 }

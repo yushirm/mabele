@@ -30,6 +30,7 @@ class SpendsViewModel @Inject constructor(
     var transactions = spendsRepository.getAllTransactions()
     var spends = spendsRepository.getAllSpends()
     val history = spendsRepository.getHistory()
+    val usualSpends = spendsRepository.getUsualSpends()
     val topUps = spendsRepository.getTopUps()
     val pastBudgets = spendsRepository.getPastBudgets()
     var budget = spendsRepository.getBudget().asLiveData()

@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.di
 
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -22,6 +23,9 @@ class FakeTransactionDao: TransactionDao {
     override fun getAll(types: List<TransactionType>): LiveData<List<Transaction>> {
         return MutableLiveData(spends)
     }
+
+    override fun getUsualSpends(since: Long): LiveData<List<UsualSpend>> =
+        MutableLiveData(emptyList())
 
     override fun getById(uid: Int): Transaction? {
         return null

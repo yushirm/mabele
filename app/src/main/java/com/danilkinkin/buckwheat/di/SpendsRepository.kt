@@ -1,5 +1,8 @@
 package com.danilkinkin.buckwheat.di
 
+import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.util.toLocalDate
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import android.content.Context
 import android.util.Log
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -53,6 +56,11 @@ class SpendsRepository @Inject constructor(
 ) {
     fun getAllTransactions(): LiveData<List<Transaction>> = transactionDao.getAll()
     fun getAllSpends(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.SPENT)
+
+    /** Bought often in the last two months. */
+    fun getUsualSpends(): LiveData<List<UsualSpend>> = transactionDao.getUsualSpends(
+        getCurrentDateUseCase().toLocalDate().minusDays(60).toDate().time
+    )
 
     /** Spends and money in. */
     fun getHistory(): LiveData<List<Transaction>> = transactionDao.getAll(HISTORY_TYPES)
