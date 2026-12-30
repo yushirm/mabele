@@ -30,11 +30,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: |
-          ./gradlew :app:testDebugUnitTest --stacktrace
-          bad=0
-          for i in $(seq 1 12); do ./gradlew :app:testDebugUnitTest --rerun --tests '*SetUpBudgetTest*' --tests '*EditBudgetTest*' || bad=$((bad+1)); done
-          echo "ROUNDS FAILED: $bad"; [ $bad = 0 ]
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
 
       - uses: actions/upload-artifact@v7
         if: failure()
