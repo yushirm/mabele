@@ -209,6 +209,7 @@
   <string name="repeat_started">A new budget has started. The last one is in Past budgets.</string>
   <string name="carried_over">Left from last time</string>
   <string name="overspent_before">Overspent last time</string>
+  <string name="all_tags">What you\'ve spent on each tag</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

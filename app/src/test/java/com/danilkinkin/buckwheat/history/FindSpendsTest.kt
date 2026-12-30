@@ -53,4 +53,31 @@ class FindSpendsTest {
 
     @Test
     fun nothingTypedFindsNothing() = assertEquals(emptyList<String>(), find("  "))
+
+    @Test
+    fun addsUpEachTag() {
+        val totals = tagTotals(
+            current = listOf(
+                spend("40", "Lunch", 30),
+                spend("60", "lunch ", 40),
+                spend("900", "Lunch money", 41, TransactionType.MONEY_IN),
+                spend("20", "", 42),
+                spend("300", "Fuel", 43),
+            ),
+            currentCurrency = rand,
+            pastBudgets = listOf(
+                past.copy(
+                    period = past.period.copy(currency = "ZAR"),
+                    transactions = listOf(spend("5", "Lunch", 10)),
+                ),
+                past,
+            ),
+        )
+
+        // 40 + 60 + 5, and other currencies stay apart
+        assertEquals(
+            listOf("fuel 1 300 ZAR", "lunch 3 105 ZAR", "coffee 1 4 EUR"),
+            totals.map { "${it.tag.lowercase()} ${it.count} ${it.total} ${it.currency.value}" },
+        )
+    }
 }

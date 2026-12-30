@@ -167,6 +167,10 @@ class SheetsTest {
     @Test
     fun findASpend() {
         show(FIND_SPENDS_SHEET)
+        // 3 * 90
+        compose.onNodeWithText("Lunch").assertIsDisplayed()
+        compose.onNodeWithText("R270").assertIsDisplayed()
+
         compose.onNode(hasSetTextAction()).performTextReplacement("lun")
         settle()
 
