@@ -1,0 +1,110 @@
+package com.danilkinkin.buckwheat.history
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.LocalWindowInsets
+import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.toLocalDate
+import java.math.BigDecimal
+
+const val FIND_SPENDS_SHEET = "findSpends"
+
+@Composable
+fun FindSpends(spendsViewModel: SpendsViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    val current by spendsViewModel.history.observeAsState(emptyList())
+    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    var query by rememberSaveable { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+
+    val found = remember(query, current, currency, pastBudgets) {
+        findSpends(query, current, currency, pastBudgets)
+    }
+    val spends = found.filter { it.transaction.type == TransactionType.SPENT }
+
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    Surface(Modifier.padding(top = LocalBottomSheetScrollState.current.topPadding)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.9f)
+                .imePadding()
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text(stringResource(R.string.find_spends_hint)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp)
+                    .focusRequester(focusRequester),
+            )
+            if (query.isNotBlank()) {
+                // Adding up different currencies would be nonsense
+                val total = if (spends.distinctBy { it.currency }.size == 1) {
+                    numberFormat(
+                        context,
+                        spends.fold(BigDecimal.ZERO) { sum, it -> sum + it.transaction.value },
+                        spends.first().currency,
+                    ).trim()
+                } else {
+                    null
+                }
+                Text(
+                    text = when {
+                        found.isEmpty() -> stringResource(R.string.found_nothing)
+                        total != null -> pluralStringResource(
+                            R.plurals.found_spends, spends.size, spends.size,
+                        ) + ", " + total
+                        else -> pluralStringResource(R.plurals.found_spends, spends.size, spends.size)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            LazyColumn(Modifier.padding(bottom = LocalWindowInsets.current.calculateBottomPadding())) {
+                itemsIndexed(found, key = { _, it -> it.transaction.uid }) { index, it ->
+                    val day = it.transaction.date.toLocalDate()
+
+                    if (found.getOrNull(index - 1)?.transaction?.date?.toLocalDate() != day) {
+                        HistoryDateDivider(day)
+                    }
+                    SpentItem(transaction = it.transaction, currency = it.currency)
+                }
+            }
+        }
+    }
+}

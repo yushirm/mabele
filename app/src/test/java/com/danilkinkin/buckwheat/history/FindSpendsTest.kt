@@ -1,0 +1,56 @@
+package com.danilkinkin.buckwheat.history
+
+import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
+import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.util.Date
+
+class FindSpendsTest {
+    private val rand = ExtendCurrency.getInstance("ZAR")
+
+    private fun spend(value: String, tag: String, time: Long, type: TransactionType = TransactionType.SPENT) =
+        Transaction(type, value.toBigDecimal(), Date(time), tag)
+
+    private val current = listOf(
+        spend("49.99", "Coffee beans", 30),
+        spend("500", "Sold a coffee table", 40, TransactionType.MONEY_IN),
+        spend("120", "Fuel", 50),
+        spend("120", "", 55, TransactionType.SET_DAILY_BUDGET).copy(type = TransactionType.SPENT),
+    )
+    private val past = PastBudget(
+        period = BudgetPeriod("800".toBigDecimal(), "EUR", Date(1), Date(20), null),
+        transactions = listOf(
+            spend("800", "", 1, TransactionType.INCOME),
+            spend("4", "coffee", 10),
+        ),
+    )
+
+    private fun find(query: String) =
+        findSpends(query, current, rand, listOf(past)).map { it.transaction.comment }
+
+    @Test
+    fun findsTagsInEveryBudgetNewestFirst() =
+        assertEquals(listOf("Sold a coffee table", "Coffee beans", "coffee"), find(" COFFEE "))
+
+    @Test
+    fun findsAmounts() {
+        assertEquals(listOf("Coffee beans"), find("49"))
+        assertEquals(listOf("Coffee beans"), find("49,99"))
+        assertEquals(listOf("", "Fuel"), find("120"))
+        // The budget itself isn't a spend
+        assertEquals(emptyList<String>(), find("800"))
+    }
+
+    @Test
+    fun keepsTheCurrencyOfThePastBudget() = assertEquals(
+        listOf("ZAR", "ZAR", "EUR"),
+        findSpends("coffee", current, rand, listOf(past)).map { it.currency.value },
+    )
+
+    @Test
+    fun nothingTypedFindsNothing() = assertEquals(emptyList<String>(), find("  "))
+}

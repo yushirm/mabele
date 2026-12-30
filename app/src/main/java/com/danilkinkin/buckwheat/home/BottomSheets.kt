@@ -1,5 +1,7 @@
 package com.danilkinkin.buckwheat.home
 
+import com.danilkinkin.buckwheat.history.FindSpends
+import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -144,6 +146,10 @@ fun BottomSheets(
                 coroutineScope.launch { state.hide() }
             },
         )
+    }
+
+    BottomSheetWrapper(name = FIND_SPENDS_SHEET) {
+        FindSpends(spendsViewModel = spendsViewModel)
     }
 
     BottomSheetWrapper(name = PAST_BUDGETS_SHEET) { state ->
