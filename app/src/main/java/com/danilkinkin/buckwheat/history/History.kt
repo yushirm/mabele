@@ -93,7 +93,7 @@ fun History(
                             RowEntity(
                                 type = RowEntityType.DayTotal,
                                 key = "total-${lastSpentDate}",
-                                contentHash = "total-${lastSpentDate}",
+                                contentHash = "total-${lastSpentDate}-${lastDayTotal}",
                                 transaction = null,
                                 day = lastSpentDate!!,
                                 dayTotal = lastDayTotal,
@@ -137,7 +137,7 @@ fun History(
                 RowEntity(
                     type = RowEntityType.DayTotal,
                     key = "total-${lastSpentDate!!}",
-                    contentHash = "total-${lastSpentDate}",
+                    contentHash = "total-${lastSpentDate}-${lastDayTotal}",
                     transaction = null,
                     day = lastSpentDate!!,
                     dayTotal = lastDayTotal,

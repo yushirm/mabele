@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -142,9 +144,13 @@ class MoneyInScreenTest {
     }
 
     private fun type(keys: String) = keys.forEach {
-        compose.onNodeWithText(it.toString()).performClick()
+        compose.onNode(hasTextExactly(it.toString())).performClick()
         settle()
     }
+
+    /** What the pill at the top says is left for today. It draws every character by itself. */
+    private fun leftForToday() = compose.onNodeWithText("For today").fetchSemanticsNode()
+        .config[SemanticsProperties.Text].joinToString("") { it.text }.substringAfter("today").trim()
 
     private fun save() {
         compose.onNodeWithContentDescription("Save").performClick()
@@ -160,7 +166,7 @@ class MoneyInScreenTest {
         type("500")
 
         // 100 + 500 / 10 days - 40 spent, shown before saving
-        compose.onNodeWithText("R110", substring = true).assertIsDisplayed()
+        assertEquals("R110", leftForToday())
         printScreenshot("typing", compose.activity)
         save()
 
@@ -170,7 +176,7 @@ class MoneyInScreenTest {
         assertEquals(1, spendsViewModel.spends.value!!.size)
         // The next amount is a spend again
         compose.onNodeWithText("Money in").assertIsNotSelected()
-        compose.onNodeWithText("R110", substring = true).assertIsDisplayed()
+        assertEquals("R110", leftForToday())
     }
 
     @Test
