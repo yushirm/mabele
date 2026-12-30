@@ -120,10 +120,7 @@ class SetUpBudgetTest {
         settle()
     }
 
-    /** 2000 for 10 days, all the way to a saved budget. */
-    private fun setUpTheBudget() {
-        compose.onNode(hasSetTextAction()).assertIsDisplayed().performTextReplacement("2000")
-        settle()
+    private fun pickTheDate() {
         compose.onNodeWithText("No finish date selected").performScrollTo().performClick()
         settle()
         // Instead of tapping through the calendar
@@ -132,6 +129,13 @@ class SetUpBudgetTest {
         )
         appViewModel.closeSheet(FINISH_DATE_SELECTOR_SHEET)
         settle()
+    }
+
+    /** 2000 for 10 days, all the way to a saved budget. The last end date is filled in, if there was one. */
+    private fun setUpTheBudget(pickDate: Boolean) {
+        compose.onNode(hasSetTextAction()).assertIsDisplayed().performTextReplacement("2000")
+        settle()
+        if (pickDate) pickTheDate()
         compose.onNodeWithText("Apply").performScrollTo().performClick()
 
         for (attempt in 1..20) {
@@ -148,7 +152,7 @@ class SetUpBudgetTest {
         compose.onNodeWithText("Set up a budget").performScrollTo().performClick()
         settle()
 
-        setUpTheBudget()
+        setUpTheBudget(pickDate = true)
     }
 
     @Test
@@ -162,7 +166,7 @@ class SetUpBudgetTest {
         compose.onNodeWithText("Set up a new budget").performClick()
         settle()
 
-        setUpTheBudget()
+        setUpTheBudget(pickDate = false)
     }
 
     @Test
@@ -175,6 +179,6 @@ class SetUpBudgetTest {
         compose.onNodeWithText("Set up a new budget").performClick()
         settle()
 
-        setUpTheBudget()
+        setUpTheBudget(pickDate = false)
     }
 }
