@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.history
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,8 +42,11 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toLocalDate
+import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
 
 const val FIND_SPENDS_SHEET = "findSpends"
@@ -51,6 +55,7 @@ const val FIND_SPENDS_SHEET = "findSpends"
 fun FindSpends(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     appViewModel: AppViewModel = hiltViewModel(),
+    editorViewModel: EditorViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val current by spendsViewModel.history.observeAsState(emptyList())
@@ -118,6 +123,12 @@ fun FindSpends(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
+                if (spends.isNotEmpty()) Text(
+                    text = stringResource(R.string.log_again_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
             }
             LazyColumn(Modifier.padding(bottom = LocalWindowInsets.current.calculateBottomPadding())) {
                 if (query.isBlank()) {
@@ -144,7 +155,19 @@ fun FindSpends(
                     if (found.getOrNull(index - 1)?.transaction?.date?.toLocalDate() != day) {
                         HistoryDateDivider(day)
                     }
-                    SpentItem(transaction = it.transaction, currency = it.currency)
+                    SpentItem(
+                        transaction = it.transaction,
+                        currency = it.currency,
+                        // What it cost, before anything came back
+                        modifier = if (it.transaction.type != TransactionType.SPENT) Modifier else Modifier.clickable {
+                            editorViewModel.resetEditingSpent()
+                            editorViewModel.fillIn(
+                                UsualSpend(it.transaction.value + it.transaction.refunded, it.transaction.comment)
+                            )
+                            appViewModel.closeSheet(FIND_SPENDS_SHEET)
+                            appViewModel.closeSheet(WALLET_SHEET)
+                        },
+                    )
                 }
             }
         }

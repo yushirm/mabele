@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Log it again** (0.27.0). In Find a spend, tap a spend to put the same amount and tag on the keypad. Nothing is saved until you press the tick.
 - **No more crash on a new day** (0.26.1). The first time you opened the app on a new day, it could crash before asking what to do with the money left over. It lost the race with its own data.
 - **Undo looks right** (0.26.1). A spend you removed and brought back stayed red. The message with Undo no longer hides behind the keyboard.
 - **Delete a past budget** (0.26.0), for test ones and mistakes. At the bottom of a past budget. Asks first, and can be undone.

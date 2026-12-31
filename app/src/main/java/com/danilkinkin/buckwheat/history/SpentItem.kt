@@ -30,8 +30,8 @@ fun SpentItem(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    Column(Modifier.padding(bottom = 14.dp)) {
-        Row(modifier.fillMaxWidth()) {
+    Column(modifier.padding(bottom = 14.dp)) {
+        Row(Modifier.fillMaxWidth()) {
             Column(
                 Modifier
                     .padding( start = 32.dp, top = 14.dp)
