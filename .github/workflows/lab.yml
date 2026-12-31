@@ -29,6 +29,6 @@ jobs:
       - name: Use it
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          python3 -u phone/explore.py OLD.apk BROKEN.apk NEW.apk
+          python3 -u phone/journey.py NEW.apk OLD.apk
       - if: failure()
         run: tail -50 emulator.log

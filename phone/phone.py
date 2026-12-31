@@ -57,6 +57,8 @@ def texts():
 
 
 def matches(node, wanted, exact):
+    if not wanted:
+        return True
     return any(wanted == t if exact else wanted.lower() in t.lower() for t in (node.text, node.description) if t)
 
 
