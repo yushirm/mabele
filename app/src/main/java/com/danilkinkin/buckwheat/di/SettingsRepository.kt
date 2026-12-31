@@ -33,7 +33,8 @@ enum class TUTORIAL_STAGE {
 }
 
 enum class TUTORS(val key: Preferences.Key<String>) {
-    SWIPE_EDIT_SPENT(stringPreferencesKey("tutorialSwipePassed")),
+    // The first demo never showed with a single spend, so everyone gets to see the new one
+    SWIPE_EDIT_SPENT(stringPreferencesKey("swipeDemo")),
     OPEN_WALLET(stringPreferencesKey("tutorialOpenWalletPassed")),
     OPEN_HISTORY(stringPreferencesKey("tutorialOpenHistoryPassed")),
 }

@@ -72,7 +72,8 @@ fun History(
     val startPeriodDate = spendsViewModel.startPeriodDate.observeAsState(initial = Date())
     val finishPeriodDate = spendsViewModel.finishPeriodDate.observeAsState(initial = Date())
     val scrollToBottom = remember { mutableStateOf(true) }
-    val tutorial by appViewModel.getTutorialStage(TUTORS.SWIPE_EDIT_SPENT).observeAsState(TUTORIAL_STAGE.NONE)
+    // Null until it's known, so the demo doesn't start for someone who has swiped already
+    val tutorial by remember { appViewModel.getTutorialStage(TUTORS.SWIPE_EDIT_SPENT) }.observeAsState()
     var isUserTrySwipe by remember { mutableStateOf(false) }
 
     observeLiveData(entries) { transactions ->
@@ -154,11 +155,6 @@ fun History(
 
         onDispose {
             appViewModel.lockSwipeable.value = false
-
-            if (historyList.isNotEmpty() && isUserTrySwipe) {
-                appViewModel.passTutorial(TUTORS.SWIPE_EDIT_SPENT)
-            }
-
         }
     }
 
@@ -168,6 +164,8 @@ fun History(
     )
 
     val animatedList = updateAnimatedItemsState(newList = historyList)
+    // The newest comes first
+    val newestSpend = historyList.find { it.type == RowEntityType.Spent }?.key
 
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -198,7 +196,7 @@ fun History(
                 animatedItemsIndexed(
                     state = animatedList.value,
                     key = { rowItem -> rowItem.key },
-                ) { index, row ->
+                ) { _, row ->
                     when (row.type) {
                         RowEntityType.DayDivider -> HistoryDateDivider(row.day)
                         RowEntityType.DayTotal -> TotalPerDay(
@@ -232,8 +230,13 @@ fun History(
                                     spendsViewModel.removeSpent(row.transaction!!)
                                 }
                             ),
-                            onTried = { isUserTrySwipe = true },
-                            showTutorial = index == 2 && tutorial === TUTORIAL_STAGE.READY_TO_SHOW,
+                            onTried = {
+                                // Straight away, because the app may be closed from here
+                                if (!isUserTrySwipe) appViewModel.passTutorial(TUTORS.SWIPE_EDIT_SPENT)
+                                isUserTrySwipe = true
+                            },
+                            showDemo = row.key == newestSpend && !isUserTrySwipe &&
+                                    tutorial != null && tutorial != TUTORIAL_STAGE.PASSED,
                         ) { state ->
                             val size = with(LocalDensity.current) {
                                 java.lang.Float.max(

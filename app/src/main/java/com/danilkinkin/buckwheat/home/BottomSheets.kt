@@ -17,7 +17,6 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.PastBudget
-import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.editor.toolbar.DEBUG_MENU_SHEET
 import com.danilkinkin.buckwheat.editor.toolbar.DebugMenu
 import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.BUDGET_IS_OVER_DESCRIPTION_SHEET
@@ -210,7 +209,6 @@ fun BottomSheets(
             onSetBudget = {
                 spendsViewModel.startWithPhoneCurrency()
                 appViewModel.openSheet(PathState(WALLET_SHEET))
-                appViewModel.activateTutorial(TUTORS.SWIPE_EDIT_SPENT)
             },
             onClose = {
                 coroutineScope.launch { state.hide() }

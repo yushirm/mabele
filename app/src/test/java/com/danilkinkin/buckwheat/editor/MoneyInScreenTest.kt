@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
@@ -33,6 +35,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -52,12 +55,15 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.TUTORIAL_STAGE
+import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.RestBudgetPillViewModel
 import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.history.History
 import com.danilkinkin.buckwheat.keyboard.Keyboard
 import com.danilkinkin.buckwheat.keyboard.KeyboardViewModel
+import com.danilkinkin.buckwheat.settingsDataStore
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import kotlinx.coroutines.runBlocking
@@ -522,5 +528,57 @@ class MoneyInScreenTest {
     fun noCaloriesUnlessAskedFor() {
         showKeypad()
         compose.onNodeWithText("Calories").assertDoesNotExist()
+    }
+
+    /** Where the only spend is over the next ten seconds: furthest left, furthest right, and at the end. */
+    private fun watchTheSpend(): List<Float> {
+        val seen = (1..200).map {
+            shadowOf(Looper.getMainLooper()).idle()
+            compose.mainClock.advanceTimeBy(50)
+            compose.onNodeWithText("Groceries").getUnclippedBoundsInRoot().left.value
+        }
+
+        return listOf(seen.min(), seen.max(), seen.last())
+    }
+
+    @Test
+    fun theNewestSpendShowsThatItSlides() {
+        runBlocking { context.settingsDataStore.edit { it.remove(TUTORS.SWIPE_EDIT_SPENT.key) } }
+        show { History() }
+        val still = 32f
+
+        // 18% of 360 to both sides, and back. There's only one spend, which the old demo didn't manage.
+        val (left, right, end) = watchTheSpend()
+        assertEquals(still - 64.8f, left, 1f)
+        assertEquals(still + 64.8f, right, 1f)
+        assertEquals(still, end, 0.5f)
+        // It only shows it, and doesn't do it
+        assertEquals(1, spendsViewModel.spends.value!!.size)
+    }
+
+    @Test
+    fun noDemoForSomeoneWhoHasSwiped() {
+        runBlocking {
+            context.settingsDataStore.edit { it[TUTORS.SWIPE_EDIT_SPENT.key] = TUTORIAL_STAGE.PASSED.name }
+        }
+        show { History() }
+        settle()
+
+        assertEquals(listOf(32f, 32f, 32f), watchTheSpend())
+    }
+
+    @Test
+    fun swipingEndsTheDemoForGood() {
+        runBlocking { context.settingsDataStore.edit { it.remove(TUTORS.SWIPE_EDIT_SPENT.key) } }
+        show { History() }
+
+        compose.onNodeWithText("Groceries").performTouchInput { swipeLeft(startX = right, endX = right - 900f) }
+
+        eventually {
+            assertTrue(spendsViewModel.spends.value!!.isEmpty())
+            val stored = SettingsRepository(context).getTutorialStage(TUTORS.SWIPE_EDIT_SPENT).asLiveData()
+            // The list is still open
+            assertEquals(TUTORIAL_STAGE.PASSED, stored.await())
+        }
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.colorEditor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.absoluteValue
@@ -59,6 +60,22 @@ val DefaultSwipeActionsConfig = SwipeActionsConfig(
     onDismiss = {},
 )
 
+/** How far the demo goes. Enough to see the icon, and nowhere near doing anything. */
+private const val DEMO_SHARE = 0.18f
+
+/** Peeks at both sides, twice, and ends where it started. */
+private suspend fun demoSwipe(distance: Float, moveTo: (Float) -> Unit) {
+    val offset = Animatable(0f)
+
+    repeat(2) {
+        for (side in listOf(distance, -distance)) {
+            offset.animateTo(side, tween(450, easing = FastOutSlowInEasing)) { moveTo(value) }
+            offset.animateTo(0f, tween(450, delayMillis = 250, easing = FastOutSlowInEasing)) { moveTo(value) }
+        }
+        delay(900)
+    }
+}
+
 @OptIn(
     ExperimentalMaterialApi::class,
     ExperimentalComposeUiApi::class,
@@ -69,7 +86,7 @@ fun SwipeActions(
     startActionsConfig: SwipeActionsConfig = DefaultSwipeActionsConfig,
     endActionsConfig: SwipeActionsConfig = DefaultSwipeActionsConfig,
     onTried: () -> Unit = {},
-    showTutorial: Boolean = false,
+    showDemo: Boolean = false,
     content: @Composable (DismissState) -> Unit,
 ) = BoxWithConstraints(modifier) {
     val width = constraints.maxWidth.toFloat()
@@ -102,32 +119,20 @@ fun SwipeActions(
         )
     }
 
-    var showingTutorial by remember {
-        mutableStateOf(showTutorial)
-    }
+    var isTouched by remember { mutableStateOf(false) }
 
-    if (showingTutorial) {
-        val infiniteTransition = rememberInfiniteTransition()
-        val x by infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = width * (startActionsConfig.threshold) / 2f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(500, easing = FastOutSlowInEasing, delayMillis = 1000),
-                repeatMode = RepeatMode.Reverse
-            )
-        )
-        val dir by infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(4000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            )
-        )
+    // Doesn't change again after a touch, so it never gets in the way of the swipe itself
+    val isDemoOn = showDemo && !isTouched
 
-        LaunchedEffect(key1 = x, block = {
-            state.performDrag(x * (if (dir > 0.5f) 1f else -1f) - state.offset.value)
-        })
+    LaunchedEffect(isDemoOn) {
+        if (isDemoOn) {
+            // After the sheet has stopped moving
+            delay(700)
+            demoSwipe(width * DEMO_SHARE) { state.performDrag(it - state.offset.value) }
+        } else if (state.offset.value != 0f) {
+            // Stopped halfway, for example by a finger. A real swipe takes over from here.
+            state.reset()
+        }
     }
 
     LaunchedEffect(key1 = Unit, block = {
@@ -162,7 +167,7 @@ fun SwipeActions(
         modifier = Modifier
             .pointerInteropFilter {
                 if (it.action == MotionEvent.ACTION_DOWN) {
-                    showingTutorial = false
+                    isTouched = true
                 }
                 false
             },
