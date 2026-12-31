@@ -79,24 +79,28 @@ fun SwipeActions(
         mutableStateOf(null)
     }
 
-    val state = rememberDismissState(
-        confirmStateChange = {
-            onTried()
-            if (willDismissDirection == DismissDirection.StartToEnd
-                && it == DismissValue.DismissedToEnd
-            ) {
-                startActionsConfig.onDismiss()
-                startActionsConfig.stayDismissed
-            } else if (willDismissDirection == DismissDirection.EndToStart &&
-                it == DismissValue.DismissedToStart
-            ) {
-                endActionsConfig.onDismiss()
-                endActionsConfig.stayDismissed
-            } else {
-                false
-            }
-        }
-    )
+    // Not rememberDismissState, because that keeps a removed row swiped away after an undo
+    val state = remember {
+        DismissState(
+            initialValue = DismissValue.Default,
+            confirmStateChange = {
+                onTried()
+                if (willDismissDirection == DismissDirection.StartToEnd
+                    && it == DismissValue.DismissedToEnd
+                ) {
+                    startActionsConfig.onDismiss()
+                    startActionsConfig.stayDismissed
+                } else if (willDismissDirection == DismissDirection.EndToStart &&
+                    it == DismissValue.DismissedToStart
+                ) {
+                    endActionsConfig.onDismiss()
+                    endActionsConfig.stayDismissed
+                } else {
+                    false
+                }
+            },
+        )
+    }
 
     var showingTutorial by remember {
         mutableStateOf(showTutorial)

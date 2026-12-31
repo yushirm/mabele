@@ -22,10 +22,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.rememberSwipeableState
@@ -72,6 +75,7 @@ import com.danilkinkin.buckwheat.ui.colorBackground
 import com.danilkinkin.buckwheat.ui.colorEditor
 import com.danilkinkin.buckwheat.ui.colorOnEditor
 import com.danilkinkin.buckwheat.ui.isNightMode
+import com.danilkinkin.buckwheat.util.isLoaded
 import com.danilkinkin.buckwheat.util.observeLiveData
 import com.danilkinkin.buckwheat.util.setSystemStyle
 import kotlinx.coroutines.launch
@@ -83,6 +87,18 @@ fun MainScreen(
     spendsViewModel: SpendsViewModel = viewModel(),
     appViewModel: AppViewModel = viewModel(),
 ) {
+    // A sheet can open by itself, like on a new day, and it reads these straight away.
+    // Watching them here also keeps them up to date for as long as the app is open.
+    if (!isLoaded(
+            spendsViewModel.currency,
+            spendsViewModel.budget,
+            spendsViewModel.startPeriodDate,
+            spendsViewModel.finishPeriodDate,
+            spendsViewModel.dailyBudget,
+            appViewModel.isDebug,
+        )
+    ) return
+
     val topSheetState = rememberSwipeableState(TopSheetValue.HalfExpanded)
     val coroutineScope = rememberCoroutineScope()
     val nightMode = remember { mutableStateOf(false) }
@@ -356,7 +372,8 @@ fun BoxScope.SnackbarHost(
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
-            .navigationBarsPadding(),
+            // Above the phone's keyboard too, or nobody would see it
+            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
     ) {
         SwipeableSnackbarHost(hostState = remember { appViewModel._snackbarHostState })
     }

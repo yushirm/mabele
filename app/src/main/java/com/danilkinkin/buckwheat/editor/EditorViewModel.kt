@@ -107,7 +107,9 @@ class EditorViewModel @Inject constructor(
     /** Fills in a spend that's bought often. It isn't saved yet, so a wrong tap costs nothing. */
     fun fillIn(usual: UsualSpend) {
         addends.value = emptyList()
-        rawSpentValue.value = tryConvertStringToNumber(usual.value.toString()).join(third = false)
+        // 25.00 would show as 25.0
+        rawSpentValue.value =
+            tryConvertStringToNumber(usual.value.stripTrailingZeros().toPlainString()).join(third = false)
         currentComment.value = usual.comment
         modifyEditingSpent(usual.value)
     }

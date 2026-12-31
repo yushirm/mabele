@@ -24,6 +24,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -49,6 +50,7 @@ fun RecalcBudget(
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding().coerceAtLeast(16.dp)
 
     val howMuchNotSpent by recalcBudgetViewModel.howMuchNotSpent.observeAsState(BigDecimal.ZERO)
+    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val isLastDay by recalcBudgetViewModel.isLastDay.observeAsState(false)
 
     var rememberChoice by remember { mutableStateOf(false) }
@@ -123,7 +125,7 @@ fun RecalcBudget(
                         text = numberFormat(
                             context,
                             howMuchNotSpent,
-                            currency = spendsViewModel.currency.value!!,
+                            currency = currency,
                         ),
                         style = MaterialTheme.typography.displayLarge,
                         textAlign = TextAlign.Center,
