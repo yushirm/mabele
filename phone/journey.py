@@ -82,8 +82,13 @@ def wallet():
 
 def settings():
     # The only button in the top corner
-    tap(next(n for n in nodes() if n.kind == "Button" and n.x > 900 and n.y < 300))
+    tap("", where=lambda n: n.kind == "Button" and n.x > 900 and n.y < 300)
     find("Settings", exact=True)
+
+
+def scroll_and_tap(wanted, **options):
+    scroll_to(wanted, **options)
+    tap(wanted, **options)
 
 
 def history():
@@ -93,7 +98,7 @@ def history():
 
 def set_up(amount="3000", days=10):
     tap("Set up a budget", last=True)
-    tap(find("", where=lambda n: n.kind == "EditText"))
+    tap("", where=lambda n: n.kind == "EditText")
     shell(f"input text {amount}")
     time.sleep(1)
     tap("finish date")
@@ -205,10 +210,10 @@ def see_wallet():
 def find_a_spend():
     open_app()
     wallet()
-    tap(scroll_to("Find a spend"))
+    scroll_and_tap("Find a spend")
     find("Tag or amount")
     shot("find")
-    tap(find("", where=lambda n: n.kind == "EditText"))
+    tap("", where=lambda n: n.kind == "EditText")
     shell("input text lun")
     find("1 spend")
     shot("found")
@@ -217,7 +222,7 @@ def find_a_spend():
 def day_by_day():
     open_app()
     wallet()
-    tap(scroll_to("Day by day"))
+    scroll_and_tap("Day by day")
     time.sleep(1)
     shot("day_by_day")
     print("SCREEN day_by_day", texts())
@@ -226,7 +231,7 @@ def day_by_day():
 def analytics():
     open_app()
     wallet()
-    tap(scroll_to("View analytics"))
+    scroll_and_tap("View analytics")
     time.sleep(1.5)
     shot("analytics")
     print("SCREEN analytics", texts())
@@ -237,7 +242,7 @@ def analytics():
 def repeat():
     open_app()
     wallet()
-    tap(scroll_to("Repeat", exact=True))
+    scroll_and_tap("Repeat", exact=True)
     time.sleep(1)
     shot("repeat")
     print("SCREEN repeat", texts())
@@ -257,11 +262,11 @@ def see_settings():
 def calories():
     open_app()
     settings()
-    tap(scroll_to("Calories", exact=True))
+    scroll_and_tap("Calories", exact=True)
     time.sleep(1)
     shot("calories_ask")
     print("SCREEN calories_ask", texts())
-    tap(find("", where=lambda n: n.kind == "EditText"))
+    tap("", where=lambda n: n.kind == "EditText")
     shell("input text 2000")
     shot("calories_typed")
     tap("Apply", last=True) if is_there("Apply") else tap("Save", last=True)
@@ -273,7 +278,7 @@ def calories():
 def reminder():
     open_app()
     settings()
-    tap(scroll_to("Evening reminder"))
+    scroll_and_tap("Evening reminder")
     time.sleep(1.5)
     shot("reminder_permission")
     print("SCREEN reminder", texts())
@@ -288,7 +293,7 @@ def reminder():
 def back_up():
     open_app()
     settings()
-    tap(scroll_to("Back up", exact=True))
+    scroll_and_tap("Back up", exact=True)
     time.sleep(3)
     shot("back_up")
     print("NODES back_up", nodes())
@@ -300,7 +305,7 @@ def back_up():
 def automatic_backups():
     open_app()
     settings()
-    tap(scroll_to("Automatic backups"))
+    scroll_and_tap("Automatic backups")
     time.sleep(3)
     shot("auto_backup")
     print("NODES auto_backup", nodes())
@@ -319,7 +324,7 @@ def tile():
 def widget():
     open_app()
     settings()
-    tap(scroll_to("Home screen widgets"))
+    scroll_and_tap("Home screen widgets")
     time.sleep(1.5)
     shot("widgets")
     print("SCREEN widgets", texts())
@@ -361,7 +366,7 @@ def next_budget():
 def past_budgets():
     open_app()
     wallet()
-    tap(scroll_to("Past budgets"))
+    scroll_and_tap("Past budgets")
     time.sleep(1)
     shot("past_budgets")
     print("SCREEN past_budgets", texts())
