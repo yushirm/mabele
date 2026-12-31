@@ -190,7 +190,7 @@ class PastBudgetsTest {
             tags(),
         )
 
-        repository.setTags(old)
+        repository.undoRename(old)
 
         assertEquals(before, tags())
     }

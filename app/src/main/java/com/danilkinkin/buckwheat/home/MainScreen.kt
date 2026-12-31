@@ -39,8 +39,10 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -139,8 +141,11 @@ fun MainScreen(
 
     val nextBudgetStarted = stringResource(R.string.repeat_started)
 
-    observeLiveData(spendsViewModel.nextBudgetStarted) {
-        if (it) {
+    // Not observeLiveData, because that also gets it while nobody is looking
+    val isNextBudgetStarted by spendsViewModel.nextBudgetStarted.observeAsState(false)
+
+    LaunchedEffect(isNextBudgetStarted) {
+        if (isNextBudgetStarted) {
             spendsViewModel.nextBudgetStarted.value = false
             appViewModel.showSnackbar(message = nextBudgetStarted, duration = SnackbarDuration.Long)
         }

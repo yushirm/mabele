@@ -94,20 +94,6 @@ fun BottomSheetWrapper(
     val statusBarHeight = LocalWindowInsets.current.calculateTopPadding()
     val isNightModeNow = isNightMode()
 
-    setSystemStyle(
-        style = {
-            SystemBarState(
-                statusBarColor = Color.Transparent,
-                statusBarDarkIcons = false,
-                navigationBarDarkIcons = !isNightModeNow,
-                navigationBarColor = Color.Transparent,
-            )
-        },
-        key = state.targetValue,
-        confirmChange = { state.targetValue !== ModalBottomSheetValue.Hidden },
-        appViewModel = appViewModel,
-    )
-
     val statusBarFillProgress = if (statusBarHeight == 0.dp) {
         0F
     } else {
@@ -118,6 +104,23 @@ fun BottomSheetWrapper(
             )
         } / statusBarHeight
     }.coerceIn(0f, 1f)
+
+    // Dark icons once the sheet is behind the clock, or it would be white on white
+    val isBehindStatusBar = statusBarFillProgress > 0.5F
+
+    setSystemStyle(
+        style = {
+            SystemBarState(
+                statusBarColor = Color.Transparent,
+                statusBarDarkIcons = isBehindStatusBar && !isNightModeNow,
+                navigationBarDarkIcons = !isNightModeNow,
+                navigationBarColor = Color.Transparent,
+            )
+        },
+        key = state.targetValue to isBehindStatusBar,
+        confirmChange = { state.targetValue !== ModalBottomSheetValue.Hidden },
+        appViewModel = appViewModel,
+    )
 
     val focusManager = LocalFocusManager.current
 
@@ -141,20 +144,6 @@ fun BottomSheetWrapper(
             topEnd = CornerSize(28.dp * (1F - statusBarFillProgress)),
         ),
         sheetContent = {
-            setSystemStyle(
-                style = {
-                    SystemBarState(
-                        statusBarColor = Color.Transparent,
-                        statusBarDarkIcons = !isNightModeNow,
-                        navigationBarDarkIcons = !isNightModeNow,
-                        navigationBarColor = Color.Transparent,
-                    )
-                },
-                key = statusBarFillProgress,
-                confirmChange = { statusBarFillProgress > 0.5F },
-                appViewModel = appViewModel,
-            )
-
             Box {
                 CompositionLocalProvider(
                     LocalBottomSheetScrollState provides BottomSheetScrollState(

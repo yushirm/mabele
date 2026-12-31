@@ -51,6 +51,8 @@ class SpendsViewModel @Inject constructor(
     val repeat = spendsRepository.getRepeat().asLiveData()
     val isRepeatWithRest = spendsRepository.isRepeatWithRest().asLiveData()
 
+    val tagLimits = spendsRepository.getTagLimits().asLiveData()
+
     var requireDistributionRestedBudget = MutableLiveData(false)
     var requireSetBudget = MutableLiveData(false)
     var periodFinished = MutableLiveData(false)
@@ -138,12 +140,16 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    fun setTagLimit(tag: String, limit: BigDecimal?) {
+        viewModelScope.launch { spendsRepository.setTagLimit(tag, limit) }
+    }
+
     /** [onRenamed] gets what undoes it. */
     fun renameTag(from: String, to: String, onRenamed: (undo: () -> Unit) -> Unit) {
         viewModelScope.launch {
             val old = spendsRepository.renameTag(from, to)
 
-            onRenamed { viewModelScope.launch { spendsRepository.setTags(old) } }
+            onRenamed { viewModelScope.launch { spendsRepository.undoRename(old) } }
         }
     }
 

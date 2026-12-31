@@ -12,6 +12,8 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **A limit for a tag** (0.28.0). In Find a spend, tap a tag and then the pencil. Pick that tag while logging, and it says what's left for it. It only tells you. The daily amount doesn't change.
+- **You can read the clock again** (0.27.1). On a full screen sheet, like Settings, it could be white on white. The message about a new budget now waits until you're looking.
 - **Log it again** (0.27.0). In Find a spend, tap a spend to put the same amount and tag on the keypad. Nothing is saved until you press the tick.
 - **No more crash on a new day** (0.26.1). The first time you opened the app on a new day, it could crash before asking what to do with the money left over. It lost the race with its own data.
 - **Undo looks right** (0.26.1). A spend you removed and brought back stayed red. The message with Undo no longer hides behind the keyboard.
@@ -71,6 +73,7 @@ Sync, accounts, a server, and recurring commitments like subscriptions. Revisit 
 | 2026-12-30 | Calories have their own table and daily number, and nothing rolls over | Money rolls over. Food shouldn't, or one big day would shrink the next |
 | 2026-12-30 | The app doesn't work out a calorie number, and won't take 800 or less | That's a doctor's job |
 | 2026-12-30 | A repeated budget starts on its own day, even if the app is opened later | Payday doesn't move because you were busy |
+| 2026-12-31 | A limit on a tag only tells you, and never changes the daily amount | There should be one number that says whether you can spend |
 | 2026-12-31 | Every PR is tried on a virtual phone, and only signed if that works | Two crashes on opening got past 155 tests, because none of them opened the real app |
 | 2026-12-31 | The app lock uses the phone's own fingerprint or PIN, and does nothing on a phone without one | A password of its own could be forgotten, and there'd be no way back to the data |
 | 2026-12-30 | Backups are plain JSON, not a copy of the database | It can be checked before it replaces anything, and read without the app |

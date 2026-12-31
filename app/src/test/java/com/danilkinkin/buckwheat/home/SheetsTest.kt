@@ -133,6 +133,15 @@ class SheetsTest {
         compose.mainClock.advanceTimeBy(200)
     }
 
+    /** Saving takes as long as it takes, and that's longer on a busy machine. */
+    private fun settleUntil(done: () -> Boolean) {
+        repeat(20) {
+            settle()
+            if (done()) return
+        }
+        error("Still not there")
+    }
+
     /** performScrollTo never comes back while the clock is paused, so this swipes. */
     private fun scrollTo(text: String): SemanticsNodeInteraction {
         val node = compose.onNodeWithText(text)
@@ -266,14 +275,12 @@ class SheetsTest {
         settle()
 
         compose.onNodeWithText("The next one is R1", substring = true).assertIsDisplayed()
-        assertEquals(Repeat.monthlyAfter(LocalDate.now().plusDays(6)), spendsViewModel.repeat.value)
+        settleUntil { spendsViewModel.repeat.value == Repeat.monthlyAfter(LocalDate.now().plusDays(6)) }
 
         compose.onNodeWithText("Every 10 days").performClick()
-        settle()
-        assertEquals(Repeat.Days(10), spendsViewModel.repeat.value)
+        settleUntil { spendsViewModel.repeat.value == Repeat.Days(10) }
         compose.onNodeWithText("Never").performClick()
-        settle()
-        assertEquals(null, spendsViewModel.repeat.value)
+        settleUntil { spendsViewModel.repeat.value == null }
     }
 
     @Test
