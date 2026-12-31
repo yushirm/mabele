@@ -1,0 +1,79 @@
+package com.danilkinkin.buckwheat.history
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.data.ExtendCurrency
+import java.math.BigDecimal
+
+/** At most two decimals, with a dot or a comma. */
+private val AMOUNT = Regex("""\d{0,9}([.,]\d{0,2})?""")
+
+/** Null when it's empty or nothing. */
+fun readLimit(text: String): BigDecimal? =
+    text.replace(',', '.').toBigDecimalOrNull()?.takeIf { it.signum() > 0 }?.setScale(2)
+
+@Composable
+fun EditTagDialog(
+    tag: String,
+    limit: BigDecimal?,
+    currency: ExtendCurrency,
+    otherTags: List<String>,
+    onSave: (name: String, limit: BigDecimal?) -> Unit,
+    onClose: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(tag) }
+    var limitText by rememberSaveable { mutableStateOf(limit?.stripTrailingZeros()?.toPlainString().orEmpty()) }
+    // Joining takes the other tag's spelling, or there would be Food and food
+    val other = otherTags.find { it.equals(name.trim(), ignoreCase = true) }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.edit_tag)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.tag_name)) },
+                    supportingText = {
+                        Text(other?.let { stringResource(R.string.rename_tag_joins, it) }
+                            ?: stringResource(R.string.rename_tag_hint))
+                    },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = limitText,
+                    onValueChange = { if (AMOUNT.matches(it)) limitText = it },
+                    label = { Text(stringResource(R.string.tag_limit)) },
+                    supportingText = { Text(stringResource(R.string.tag_limit_hint)) },
+                    suffix = { currency.value?.let { Text(it) } },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank() && (name.trim() != tag || readLimit(limitText) != limit),
+                onClick = { onSave(other ?: name.trim(), readLimit(limitText)) },
+            ) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}

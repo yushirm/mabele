@@ -11,6 +11,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
+import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.HISTORY_TYPES
 import com.danilkinkin.buckwheat.data.entities.PastBudget
@@ -45,6 +46,8 @@ val restedBudgetDistributionMethodStoreKey = stringPreferencesKey("restedBudgetD
 /** See [Repeat]. Missing when the budget doesn't start again by itself. */
 val repeatStoreKey = stringPreferencesKey("repeat")
 val repeatWithRestStoreKey = booleanPreferencesKey("repeatWithRest")
+/** Limits per tag, as JSON. Missing when there are none. */
+val tagLimitsStoreKey = stringPreferencesKey("tagLimits")
 val hideOverspendingWarnStoreKey = booleanPreferencesKey("hideOverspendingWarn")
 
 val budgetStoreKey = stringPreferencesKey("budget")
@@ -55,6 +58,9 @@ val lastChangeDailyBudgetDateStoreKey = longPreferencesKey("lastChangeDailyBudge
 val startPeriodDateStoreKey = longPreferencesKey("startPeriodDate")
 val finishPeriodDateStoreKey = longPreferencesKey("finishPeriodDate")
 val finishPeriodActualDateStoreKey = longPreferencesKey("finishPeriodActualDate")
+
+/** The old tags by uid, and the old limits. */
+data class RenamedTag(val tags: Map<Int, String>, val limits: TagLimits)
 
 class SpendsRepository @Inject constructor(
     @ApplicationContext val context: Context,
@@ -94,19 +100,41 @@ class SpendsRepository @Inject constructor(
 
     /**
      * Changes a tag on every spend, past budgets included. Lunch and lunch count as the same one.
-     * If [to] is a tag already, the two become one. Returns the old tags by uid, for [setTags] to undo it.
+     * If [to] is a tag already, the two become one. Returns what [undoRename] needs.
      */
-    suspend fun renameTag(from: String, to: String): Map<Int, String> {
+    suspend fun renameTag(from: String, to: String): RenamedTag {
         val old = transactionDao.getAllFromAllBudgets()
             .filter { it.type == TransactionType.SPENT && it.comment.trim().equals(from.trim(), ignoreCase = true) }
             .associate { it.uid to it.comment }
-
         transactionDao.setTags(old.mapValues { to.trim() })
 
-        return old
+        return RenamedTag(old, changeTagLimits { it.renamed(from, to) })
     }
 
-    suspend fun setTags(tags: Map<Int, String>) = transactionDao.setTags(tags)
+    suspend fun undoRename(renamed: RenamedTag) {
+        transactionDao.setTags(renamed.tags)
+        changeTagLimits { renamed.limits }
+    }
+
+    fun getTagLimits() = context.budgetDataStore.data.map { TagLimits.read(it[tagLimitsStoreKey]) }
+
+    /** For every budget, until it's changed. Null takes it off. */
+    suspend fun setTagLimit(tag: String, limit: BigDecimal?) {
+        changeTagLimits { it.with(tag, limit) }
+    }
+
+    /** Reads and writes in one go, so two changes at once can't undo each other. Returns the old ones. */
+    private suspend fun changeTagLimits(change: (TagLimits) -> TagLimits): TagLimits {
+        var before = TagLimits()
+
+        context.budgetDataStore.edit {
+            before = TagLimits.read(it[tagLimitsStoreKey])
+            val text = change(before).write()
+            if (text == null) it.remove(tagLimitsStoreKey) else it[tagLimitsStoreKey] = text
+        }
+
+        return before
+    }
 
     fun getBudget() = context.budgetDataStore.data.map {
         (it[budgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO).setScale(2)

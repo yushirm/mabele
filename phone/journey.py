@@ -246,9 +246,9 @@ def rename_a_tag():
     wallet()
     scroll_and_tap("Find a spend")
     tap("Lunch", exact=True)
-    tap("Rename this tag")
+    tap("Change this tag")
     shot("rename")
-    tap("", where=lambda n: n.kind == "EditText" and "Lunch" in n.text, last=True)
+    tap("Name", exact=True)
     # The tap puts the cursor in the middle of the word
     shell("input keyevent MOVE_END")
     shell("input text Box")
@@ -259,6 +259,28 @@ def rename_a_tag():
     open_app()
     history()
     find("Lunch", exact=True)
+
+@step
+def limit_a_tag():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    tap("Lunch", exact=True)
+    tap("Change this tag")
+    tap("Limit for each budget")
+    shell("input text 60")
+    shot("limit")
+    tap("Save", exact=True)
+    open_app()
+    keys("20")
+    tap("Lunch", exact=True)
+    # 20 and 25 so far, and 20 more
+    find("5 over for Lunch")
+    shot("over_the_limit")
+    tap("Delete", exact=True)
+    # Only a warning
+    open_app()
+    settled("185")
 
 @step
 def see_wallet():

@@ -139,13 +139,14 @@ class BackupTest {
         CaloriesRepository(context, database.transactionDao(), clock).setTarget(2000)
         repository.setRepeat(Repeat.Monthly(25))
         repository.setRepeatWithRest(true)
+        repository.setTagLimit("Lunch", 500.toBigDecimal())
         repository.finishBudget(clock.value)
 
         val stored = context.budgetDataStore.data.first().asMap().mapKeys { it.key.name }
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(14, stored.size)
+        assertEquals(15, stored.size)
         assertEquals(stored, restored)
     }
 

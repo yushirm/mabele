@@ -41,8 +41,10 @@ import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -61,6 +63,7 @@ fun FindSpends(
     val current by spendsViewModel.history.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     var isRenaming by remember { mutableStateOf(false) }
@@ -90,7 +93,7 @@ fun FindSpends(
                         IconButton(onClick = { isRenaming = true }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_edit),
-                                contentDescription = stringResource(R.string.rename_tag),
+                                contentDescription = stringResource(R.string.edit_tag),
                             )
                         }
                     }
@@ -143,7 +146,13 @@ fun FindSpends(
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_label),
                             text = it.tag,
-                            description = pluralStringResource(R.plurals.found_spends, it.count, it.count),
+                            description = limits[it.tag]?.takeIf { _ -> it.currency == currency }?.let { limit ->
+                                stringResource(
+                                    R.string.tag_limit_used,
+                                    numberFormat(context, current.spentOn(it.tag), currency).trim(),
+                                    numberFormat(context, limit, currency).trim(),
+                                )
+                            } ?: pluralStringResource(R.plurals.found_spends, it.count, it.count),
                             endCaption = numberFormat(context, it.total, it.currency).trim(),
                             onClick = { query = it.tag },
                         )
@@ -176,11 +185,16 @@ fun FindSpends(
     val renamed = stringResource(R.string.tag_renamed)
     val undo = stringResource(R.string.remove_spent_undo)
 
-    if (isRenaming && tag != null) RenameTagDialog(
+    if (isRenaming && tag != null) EditTagDialog(
         tag = tag,
+        limit = limits[tag],
+        currency = currency,
         otherTags = tags.map { it.tag } - tag,
-        onRename = { newName ->
+        onSave = save@{ newName, limit ->
             isRenaming = false
+            if (limit != limits[tag]) spendsViewModel.setTagLimit(tag, limit)
+            if (newName == tag) return@save
+
             query = newName
             spendsViewModel.renameTag(tag, newName) { undoRename ->
                 appViewModel.showSnackbar(renamed, undo, SnackbarDuration.Long) {
