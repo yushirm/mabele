@@ -65,6 +65,8 @@ def nodes():
         start, end = out.find("<"), out.rfind("</hierarchy>")
         if start >= 0 and end > 0:
             found = [Node(e) for e in ET.fromstring(out[start:end + 12]).iter("node")]
+            # Without the clock and the battery
+            found = [n for n in found if n.package != "com.android.systemui" or n.bounds[3] > 140]
             return [n for n in found if n.bounds[2] > n.bounds[0] and n.bounds[3] > n.bounds[1]]
         time.sleep(1)
     raise RuntimeError(f"Can't read the screen: {out[:300]}")

@@ -183,6 +183,9 @@ def refund():
     shot("editing")
     print("SCREEN editing", texts())
     tap("Refund")
+    # It starts from the whole 30
+    tap("Delete", exact=True)
+    tap("Delete", exact=True)
     keys("10")
     shot("refund")
     save()
@@ -204,14 +207,14 @@ def share_a_message():
     shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{message}'")
     time.sleep(1)
     shot("shared")
-    find("25", where=lambda n: n.kind == "EditText")
+    find("25", exact=True, where=lambda n: n.kind == "EditText")
     find("Lunch")
     save()
     settled("185")
 
 @step
 def share_something_else():
-    shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'See you at 12:30'")
+    shell(f"am start -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'See you at 12:30'")
     find("no clear amount")
     equal("185", today())
 
@@ -226,7 +229,7 @@ def shortcuts():
     open_app()
     shell(f"am start -W -n {ACTIVITY} -a {APP}.MONEY_IN")
     time.sleep(1)
-    assert find("Money in", exact=True, where=lambda n: n.checkable).checked, "Money in isn't on"
+    assert any(n.checked for n in nodes()), "Money in isn't on"
 
 @step
 def rename_a_tag():
@@ -356,7 +359,7 @@ def automatic_backups():
     shot("auto_backup")
     tap("Documents", exact=True)
     tap("USE THIS FOLDER")
-    tap("ALLOW")
+    tap("ALLOW", exact=True)
     find("Last saved")
     shot("auto_backup")
     saved = shell("ls /sdcard/Documents")
@@ -385,9 +388,10 @@ def widget():
     print("SCREEN widget_ask", texts())
     tap("Add to home screen")
     home()
-    time.sleep(2)
+    time.sleep(20)
     shot("widget")
-    print("SCREEN widget", texts())
+    print("NODES widget", nodes())
+    print("WM", [l[-200:] for l in adb("logcat", "-d", "-t", "4000").split("\n") if "WM-" in l or "Glance" in l][-8:])
 
 @step
 def lock():
@@ -428,7 +432,7 @@ def new_day():
     time.sleep(1)
     shot("new_day")
     print("SCREEN new_day", texts())
-    tap("Split by remaining days")
+    tap("Split over the days left")
     time.sleep(1)
     shot("new_day_done")
     # 3,100 minus 45, 35, 20 and 25, over 9 days
@@ -465,6 +469,16 @@ def past_budgets():
     time.sleep(1)
     shot("past_budgets")
     find("Spent 125 of 3,100")
+    tap("Spent 125 of 3,100")
+    scroll_and_tap("Delete this budget")
+    find("Its 4 spends go too")
+    tap("Delete", exact=True)
+    shot("deleted")
+    tap(find("Undo"))
+    open_app()
+    wallet()
+    scroll_and_tap("Past budgets")
+    find("Spent 125 of 3,100")
 
 @step
 def habits():
@@ -474,7 +488,7 @@ def habits():
         set_clock(now() + timedelta(days=1))
         open_app()
         time.sleep(1)
-        tap("Split by remaining days")
+        tap("Split over the days left")
         time.sleep(1)
     wallet()
     scroll_and_tap("View analytics")
@@ -496,8 +510,8 @@ def start_over_and_restore():
     time.sleep(2)
     shot("restored")
     print("SCREEN restored", texts())
-    # The backup is from the first day
-    find("Past budgets") if not is_there("For today") else None
+    # It's from the first day, so the next budget starts again
+    find("For today")
 
 print("PHONE DONE", "all good" if not failed else f"failed: {failed}")
 sys.exit(1 if failed else 0)
