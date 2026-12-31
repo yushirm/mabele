@@ -233,6 +233,12 @@
     <item quantity="other">%1$d days without spending</item>
   </plurals>
   <string name="expensive_day">%1$s is your most expensive day, about %2$s</string>
+  <string name="lock">Lock the app</string>
+  <string name="lock_description">Asks for your fingerprint or PIN. Widgets still show today\'s amount.</string>
+  <string name="lock_needs_pin">Set a PIN or fingerprint on your phone first</string>
+  <string name="locked">Mabele is locked</string>
+  <string name="unlock">Unlock</string>
+  <string name="unlock_title">Unlock Mabele</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

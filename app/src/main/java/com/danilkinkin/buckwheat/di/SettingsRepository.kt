@@ -24,6 +24,8 @@ val autoBackupFailedStoreKey = booleanPreferencesKey("autoBackupFailed")
 /** Minutes after midnight. Missing when the reminder is off. */
 val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 
+val appLockStoreKey = booleanPreferencesKey("appLock")
+
 enum class TUTORIAL_STAGE {
     NONE,
     READY_TO_SHOW,
@@ -75,6 +77,12 @@ class SettingsRepository @Inject constructor(
         context.settingsDataStore.edit {
             it[name.key] = TUTORIAL_STAGE.PASSED.name
         }
+    }
+
+    fun isAppLockOn() = context.settingsDataStore.data.map { it[appLockStoreKey] ?: false }
+
+    suspend fun setAppLock(on: Boolean) {
+        context.settingsDataStore.edit { it[appLockStoreKey] = on }
     }
 
     fun getReminderTime() = context.settingsDataStore.data.map {

@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **App lock** (0.25.0). Off by default. Asks for your fingerprint or the phone's PIN when you open the app, and again after a minute away. The app has no password of its own to forget.
 - **How you're doing** (0.24.0). The summary compares this budget with the last one after the same number of days, counts the days without spending, and names your most expensive day of the week once there are three weeks to go on.
 - **Rename a tag** (0.23.0). Open Find a spend, tap a tag and then the pencil. It changes on every spend. Give it the name of another tag to join the two. It can be undone.
 - **Shortcuts on the icon** (0.22.0). Press long on the app's icon for Money in, Find a spend and Day by day.
@@ -65,4 +66,5 @@ Sync, accounts, a server, and recurring commitments like subscriptions. Revisit 
 | 2026-12-30 | Calories have their own table and daily number, and nothing rolls over | Money rolls over. Food shouldn't, or one big day would shrink the next |
 | 2026-12-30 | The app doesn't work out a calorie number, and won't take 800 or less | That's a doctor's job |
 | 2026-12-30 | A repeated budget starts on its own day, even if the app is opened later | Payday doesn't move because you were busy |
+| 2026-12-31 | The app lock uses the phone's own fingerprint or PIN, and does nothing on a phone without one | A password of its own could be forgotten, and there'd be no way back to the data |
 | 2026-12-30 | Backups are plain JSON, not a copy of the database | It can be checked before it replaces anything, and read without the app |
