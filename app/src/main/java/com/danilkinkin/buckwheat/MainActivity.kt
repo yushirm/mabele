@@ -77,10 +77,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             context.settingsDataStore.data.first()
         }
-        // Android drops alarms when it force stops an app
-        lifecycleScope.launch { reminder.schedule() }
 
         super.onCreate(savedInstanceState)
+
+        // After super.onCreate, because nothing is injected before it.
+        // It's here because Android drops alarms when it force stops an app.
+        lifecycleScope.launch { reminder.schedule() }
 
         setContent {
             val localContext = LocalContext.current
