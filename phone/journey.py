@@ -17,7 +17,7 @@ def step(does):
     name, started = does.__name__, time.time()
     try:
         does()
-        shot(f"end_{name}"); print(f"PHONE OK {name} ({time.time() - started:.0f} s)")
+        print(f"PHONE OK {name} ({time.time() - started:.0f} s)")
     except Exception as problem:
         failed.append(name)
         print(f"PHONE FAIL {name}: {problem}")

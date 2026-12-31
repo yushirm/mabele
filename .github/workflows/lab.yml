@@ -29,7 +29,7 @@ jobs:
       - name: Use it
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb shell cmd uimode night yes; adb shell settings put system font_scale 1.15
-          python3 -u phone/journey.py NEW.apk OLD.apk
+          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
+          python3 -u phone/demo.py NEW.apk
       - if: failure()
         run: tail -50 emulator.log
