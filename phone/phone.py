@@ -95,6 +95,15 @@ def tap(wanted, **options):
     return node
 
 
+def install(apk):
+    for attempt in range(4):
+        try:
+            return adb("install", "-r", apk)
+        except RuntimeError as problem:
+            time.sleep(5)
+    raise RuntimeError(f"Can't install {apk}")
+
+
 def scroll_to(wanted, exact=False, tries=8):
     width, height = size()
     for _ in range(tries):

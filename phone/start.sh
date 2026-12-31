@@ -23,6 +23,9 @@ timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null
 adb root || true
 sleep 3
 adb wait-for-device
+# Booted isn't the same as ready
+timeout 120 bash -c 'until adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*[Ll]auncher"; do sleep 2; done'
+sleep 8
 # Animations that never stop would keep the screen from being read
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global $scale 0
