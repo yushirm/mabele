@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Who made what** (0.28.1). About names both makers, with a button to Mabele's own page and one to support Buckwheat.
 - **A limit for a tag** (0.28.0). In Find a spend, tap a tag and then the pencil. Pick that tag while logging, and it says what's left for it. It only tells you. The daily amount doesn't change.
 - **You can read the clock again** (0.27.1). On a full screen sheet, like Settings, it could be white on white. The message about a new budget now waits until you're looking.
 - **Log it again** (0.27.0). In Find a spend, tap a spend to put the same amount and tag on the keypad. Nothing is saved until you press the tick.

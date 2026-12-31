@@ -253,6 +253,9 @@
   <string name="tag_limit_left">%1$s left for %2$s</string>
   <string name="tag_limit_over">%1$s over for %2$s</string>
   <string name="tag_limit_used">%1$s of %2$s in this budget</string>
+  <string name="made_by" translatable="false">Made by</string>
+  <string name="help_mabele">Mabele on GitHub</string>
+  <string name="support_buckwheat">Support Buckwheat</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
