@@ -265,6 +265,7 @@ class SheetsTest {
         scrollTo("Mabele on GitHub").assertIsDisplayed()
         compose.onNodeWithText("Made by @yushirm").assertIsDisplayed()
         compose.onNodeWithText("A fork of Buckwheat by @danilkinkin").assertIsDisplayed()
+        scrollTo("Support Mabele").assertIsDisplayed()
         scrollTo("Support Buckwheat").assertIsDisplayed()
     }
 
