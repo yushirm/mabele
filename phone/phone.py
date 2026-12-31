@@ -103,11 +103,14 @@ def tap(wanted, **options):
 
 
 def install(apk):
-    for attempt in range(4):
-        try:
-            return adb("install", "-r", apk)
-        except RuntimeError as problem:
-            time.sleep(5)
+    # A phone that has just started can say yes and then forget about it
+    for attempt in range(6):
+        done = adb("install", "-r", apk, check=False)
+        time.sleep(3)
+        if "Success" in done and "package:" in shell(f"pm path {APP}", check=False):
+            return
+        print(f"Installing again: {done[:200]}")
+        time.sleep(5)
     raise RuntimeError(f"Can't install {apk}")
 
 
@@ -141,6 +144,7 @@ def home():
 
 
 def open_app(fresh=True):
+    shell("cmd statusbar collapse")
     if fresh:
         shell(f"am force-stop {APP}")
     shell(f"am start -W -n {ACTIVITY}")
