@@ -91,7 +91,12 @@ def gone(wanted, exact=False, timeout=8):
 
 
 def tap(wanted, **options):
-    node = wanted if isinstance(wanted, Node) else find(wanted, **options)
+    node = wanted
+    if not isinstance(wanted, Node):
+        node = find(wanted, **options)
+        # Things slide around, for example when the keyboard opens
+        while (again := find(wanted, **options)).bounds != node.bounds:
+            node = again
     shell(f"input tap {node.x} {node.y}")
     time.sleep(0.6)
     return node

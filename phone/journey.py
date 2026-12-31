@@ -14,16 +14,18 @@ failed = []
 
 def step(does):
     """Runs straight away. A failure is written down and the rest still runs."""
-    name = does.__name__
+    name, started = does.__name__, time.time()
     try:
         does()
-        print(f"PHONE OK {name}")
+        print(f"PHONE OK {name} ({time.time() - started:.0f} s)")
     except Exception as problem:
         failed.append(name)
         print(f"PHONE FAIL {name}: {problem}")
         traceback.print_exc(limit=-2)
         shot(f"failed_{name}")
         print("NODES", nodes())
+        if name in ("old_version", "update", "set_up"):
+            sys.exit("PHONE DONE Can't go on without a budget")
         open_app()
     crashed = crashes()
     if crashed:
@@ -93,6 +95,7 @@ def set_up(amount="3000", days=10):
     tap("Set up a budget", last=True)
     tap(find("", where=lambda n: n.kind == "EditText"))
     shell(f"input text {amount}")
+    time.sleep(1)
     tap("finish date")
     last = now() + timedelta(days=days - 1)
     # The calendar goes on downwards, so the last match is the one ahead
