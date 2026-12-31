@@ -40,11 +40,29 @@ def plain(text):
     return re.sub(r"[\u00a0\u202f\u2009]", " ", text).replace("’", "'")
 
 
+fast = None
+
+
+def screen():
+    """What's on the screen, as XML. uiautomator2 is much quicker than asking adb each time."""
+    global fast
+    try:
+        if fast is None:
+            import uiautomator2
+            fast = uiautomator2.connect()
+            fast.settings["wait_timeout"] = 1
+        return fast.dump_hierarchy()
+    except Exception as problem:
+        print(f"Reading the screen the slow way: {str(problem)[:200]}")
+        fast = None
+        return adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
+
+
 def nodes():
     """Everything on screen right now."""
     for attempt in range(6):
-        out = adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
-        start, end = out.find("<?xml"), out.rfind("</hierarchy>")
+        out = screen()
+        start, end = out.find("<"), out.rfind("</hierarchy>")
         if start >= 0 and end > 0:
             found = [Node(e) for e in ET.fromstring(out[start:end + 12]).iter("node")]
             return [n for n in found if n.bounds[2] > n.bounds[0] and n.bounds[3] > n.bounds[1]]
@@ -146,6 +164,7 @@ def home():
 def open_app(fresh=True):
     shell("cmd statusbar collapse")
     if fresh:
+        shell("am force-stop com.google.android.documentsui")
         shell(f"am force-stop {APP}")
     shell(f"am start -W -n {ACTIVITY}")
     time.sleep(2)

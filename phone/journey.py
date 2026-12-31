@@ -168,9 +168,8 @@ def remove_and_undo():
     history()
     row = find("Lunch")
     swipe(900, row.y, 100, row.y, 300)
-    find("Undo")
-    shot("removed")
-    tap("Undo")
+    # It's gone after ten seconds
+    tap(find("Undo"))
     find("Lunch")
     open_app()
     settled("190")
@@ -200,6 +199,54 @@ def money_in():
     settled("210")
 
 @step
+def share_a_message():
+    message = "R25.00 paid at Lunch Place, card *1234. Avail R1 234.56"
+    shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{message}'")
+    time.sleep(1)
+    shot("shared")
+    find("25", where=lambda n: n.kind == "EditText")
+    find("Lunch")
+    save()
+    settled("185")
+
+@step
+def share_something_else():
+    shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'See you at 12:30'")
+    find("no clear amount")
+    equal("185", today())
+
+@step
+def shortcuts():
+    home()
+    shell(f"am start -W -n {ACTIVITY} -a {APP}.DAYS")
+    find("If you spend nothing more today")
+    open_app()
+    shell(f"am start -W -n {ACTIVITY} -a {APP}.FIND")
+    find("Tag or amount")
+    open_app()
+    shell(f"am start -W -n {ACTIVITY} -a {APP}.MONEY_IN")
+    time.sleep(1)
+    assert find("Money in", exact=True, where=lambda n: n.checkable).checked, "Money in isn't on"
+
+@step
+def rename_a_tag():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    tap("Lunch", exact=True)
+    tap("Rename this tag")
+    shot("rename")
+    tap("", where=lambda n: n.kind == "EditText" and "Lunch" in n.text, last=True)
+    shell("input text Box")
+    tap("Save", exact=True)
+    find("LunchBox")
+    shot("renamed")
+    tap(find("Undo"))
+    open_app()
+    history()
+    find("Lunch", exact=True)
+
+@step
 def see_wallet():
     open_app()
     wallet()
@@ -215,7 +262,7 @@ def find_a_spend():
     shot("find")
     tap("", where=lambda n: n.kind == "EditText")
     shell("input text lun")
-    find("1 spend")
+    find("2 spends")
     shot("found")
 
 @step
@@ -296,7 +343,6 @@ def back_up():
     scroll_and_tap("Back up", exact=True)
     time.sleep(3)
     shot("back_up")
-    print("NODES back_up", nodes())
     tap("SAVE", last=True)
     find("Backup saved")
     print(shell("ls -la /sdcard/Download /sdcard/Documents", check=False))
@@ -308,7 +354,13 @@ def automatic_backups():
     scroll_and_tap("Automatic backups")
     time.sleep(3)
     shot("auto_backup")
-    print("NODES auto_backup", nodes())
+    tap("Documents", exact=True)
+    tap("USE THIS FOLDER")
+    tap("ALLOW")
+    find("Last saved")
+    shot("auto_backup")
+    saved = shell("ls /sdcard/Documents")
+    assert ".json" in saved, f"Documents has {saved!r}"
 
 @step
 def tile():
@@ -327,7 +379,47 @@ def widget():
     scroll_and_tap("Home screen widgets")
     time.sleep(1.5)
     shot("widgets")
-    print("SCREEN widgets", texts())
+    tap("Mabele extend")
+    time.sleep(2)
+    shot("widget_ask")
+    print("SCREEN widget_ask", texts())
+    tap("Add to home screen")
+    home()
+    time.sleep(2)
+    shot("widget")
+    print("SCREEN widget", texts())
+
+@step
+def lock():
+    shell("svc power stayon true")
+    shell("locksettings set-pin 1234")
+    open_app()
+    settings()
+    scroll_and_tap("Lock the app")
+    time.sleep(2)
+    shot("lock_ask")
+    shell("input text 1234")
+    shell("input keyevent ENTER")
+    time.sleep(2)
+    shot("lock_on")
+    try:
+        open_app()
+        time.sleep(2)
+        shot("locked")
+        assert not is_there("For today"), "It opened without asking"
+        shell("input text 1234")
+        shell("input keyevent ENTER")
+        find("For today")
+        settings()
+        scroll_and_tap("Lock the app")
+        time.sleep(2)
+        shell("input text 1234")
+        shell("input keyevent ENTER")
+        time.sleep(1)
+        open_app()
+        find("For today")
+    finally:
+        shell("locksettings clear --old 1234")
 
 @step
 def new_day():
@@ -339,7 +431,8 @@ def new_day():
     tap("Split by remaining days")
     time.sleep(1)
     shot("new_day_done")
-    print("TODAY", today())
+    # 3,100 minus 45, 35, 20 and 25, over 9 days
+    settled("331")
 
 @step
 def reminder_comes():
@@ -361,6 +454,8 @@ def next_budget():
     time.sleep(1.5)
     shot("next_budget")
     print("SCREEN next_budget", texts())
+    find("A new budget has started")
+    settled("300")
 
 @step
 def past_budgets():
@@ -369,16 +464,40 @@ def past_budgets():
     scroll_and_tap("Past budgets")
     time.sleep(1)
     shot("past_budgets")
-    print("SCREEN past_budgets", texts())
+    find("Spent 125 of 3,100")
+
+@step
+def habits():
+    open_app()
+    spend("50")
+    for _ in range(3):
+        set_clock(now() + timedelta(days=1))
+        open_app()
+        time.sleep(1)
+        tap("Split by remaining days")
+        time.sleep(1)
+    wallet()
+    scroll_and_tap("View analytics")
+    time.sleep(1)
+    shot("habits")
+    # Three days in: 50 now, and 125 last time
+    find("75 less than at this point last time")
+    find("2 days without spending")
 
 @step
 def start_over_and_restore():
+    home()
     shell(f"pm clear {APP}")
     open_app()
     tap("Restore a backup")
     time.sleep(3)
     shot("restore")
-    print("NODES restore", nodes())
+    tap("mabele-backup")
+    time.sleep(2)
+    shot("restored")
+    print("SCREEN restored", texts())
+    # The backup is from the first day
+    find("Past budgets") if not is_there("For today") else None
 
 print("PHONE DONE", "all good" if not failed else f"failed: {failed}")
 sys.exit(1 if failed else 0)

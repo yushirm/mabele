@@ -19,11 +19,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           . phone/lab.env
-          for v in OLD BROKEN NEW; do gh run download ${!v} -n mabele-unsigned-do-not-install -D $v; done
+          for v in OLD NEW; do gh run download ${!v} -n mabele-unsigned-do-not-install -D $v; done
           keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias k -keyalg RSA -dname CN=test -validity 1000
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for v in OLD BROKEN NEW; do "$tools/apksigner" sign --ks k.jks --ks-pass pass:android --out $v.apk $v/*.apk; done
-          pip install --break-system-packages -q pillow
+          for v in OLD NEW; do "$tools/apksigner" sign --ks k.jks --ks-pass pass:android --out $v.apk $v/*.apk; done
+          pip install --break-system-packages -q pillow uiautomator2==3.17.0
       - name: Start the phone
         run: phone/start.sh ${ANDROID:-35}
       - name: Use it
