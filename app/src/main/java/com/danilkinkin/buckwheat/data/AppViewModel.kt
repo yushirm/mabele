@@ -97,6 +97,9 @@ class AppViewModel @Inject constructor(
         }
     }
 
+    /** Text shared from another app, until the keypad has taken the amount from it. */
+    val sharedText = MutableLiveData<String?>(null)
+
     fun openSheet(state: PathState) {
         sheetStates.value = sheetStates.value!!.plus(Pair(state.name, state))
     }

@@ -67,6 +67,7 @@ import com.danilkinkin.buckwheat.history.History
 import com.danilkinkin.buckwheat.keyboard.Keyboard
 import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.recalcBudget.RECALCULATE_DAILY_BUDGET_SHEET
+import com.danilkinkin.buckwheat.share.FillInSharedText
 import com.danilkinkin.buckwheat.ui.colorBackground
 import com.danilkinkin.buckwheat.ui.colorEditor
 import com.danilkinkin.buckwheat.ui.colorOnEditor
@@ -142,6 +143,7 @@ fun MainScreen(
     }
 
     AutoBackupWarning(appViewModel)
+    FillInSharedText()
 
     BoxWithConstraints(
         modifier = Modifier

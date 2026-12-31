@@ -219,6 +219,8 @@
   <string name="calories_over">Over for today</string>
   <string name="calories_earlier">Earlier days</string>
   <string name="calories_removed">Removed</string>
+  <string name="log_a_spend">Log a spend</string>
+  <string name="no_amount_in_text">There\'s no clear amount in that text</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
