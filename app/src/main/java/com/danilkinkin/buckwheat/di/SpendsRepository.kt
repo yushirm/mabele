@@ -77,6 +77,19 @@ class SpendsRepository @Inject constructor(
 
     fun getPastBudgets(): LiveData<List<PastBudget>> = transactionDao.getPastBudgets()
 
+    /** Returns everything that was in it, for [putBackPastBudget]. Null when it's gone already. */
+    suspend fun deletePastBudget(uid: Int): PastBudget? {
+        // Read again, because a tag may have been renamed since it was shown
+        val period = transactionDao.getAllPeriods().find { it.uid == uid } ?: return null
+        val transactions = transactionDao.getAllFromAllBudgets().filter { it.periodId == uid }
+
+        transactionDao.deletePastBudget(uid)
+
+        return PastBudget(period, transactions)
+    }
+
+    suspend fun putBackPastBudget(budget: PastBudget) = transactionDao.putBackPastBudget(budget)
+
     fun getAllTags(): LiveData<List<String>> = transactionDao.getTagsFromAllBudgets()
 
     /**

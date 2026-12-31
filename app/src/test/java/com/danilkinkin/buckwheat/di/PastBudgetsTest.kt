@@ -194,4 +194,32 @@ class PastBudgetsTest {
 
         assertEquals(before, tags())
     }
+
+    @Test
+    fun deletingAPastBudgetLeavesTheOthersAndCanBeUndone() = runTest {
+        setBudget(1000, days = 10)
+        spend(10, "Lunch")
+        skipDays(10)
+        setBudget(500, days = 5)
+        spend(20, "Food")
+        skipDays(5)
+        setBudget(300, days = 3)
+        spend(30)
+        fun everything() = database.transactionDao().getAllFromAllBudgets()
+            .map { listOf(it.uid, it.type, it.value, it.date, it.comment, it.periodId, it.refunded) }
+        val before = everything()
+        val (second, first) = repository.getPastBudgets().await()
+
+        val deleted = repository.deletePastBudget(first.period.uid)!!
+
+        assertEquals(listOf(second.period), repository.getPastBudgets().await().map { it.period })
+        assertEquals(before.filter { it[5] != first.period.uid }, everything())
+        assertEquals(money(270), repository.howMuchBudgetRest())
+
+        repository.putBackPastBudget(deleted)
+
+        assertEquals(before, everything())
+        assertEquals(listOf(second.period, first.period), repository.getPastBudgets().await().map { it.period })
+        assertNull(repository.deletePastBudget(999))
+    }
 }
