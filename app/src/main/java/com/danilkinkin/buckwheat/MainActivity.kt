@@ -2,11 +2,13 @@ package com.danilkinkin.buckwheat
 
 import OverrideLocalize
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -23,11 +25,13 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.lifecycleScope
 import com.danilkinkin.buckwheat.backup.AutoBackup
 import com.danilkinkin.buckwheat.base.balloon.BalloonProvider
+import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.dao.StorageDao
 import com.danilkinkin.buckwheat.di.migrateToDataStore
 import com.danilkinkin.buckwheat.home.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
 import com.danilkinkin.buckwheat.reminder.Reminder
+import com.danilkinkin.buckwheat.share.sharedText
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.ThemeMode
 import com.danilkinkin.buckwheat.ui.syncTheme
@@ -64,6 +68,13 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var autoBackup: AutoBackup
 
+    private val appViewModel: AppViewModel by viewModels()
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.sharedText()?.let { appViewModel.sharedText.value = it }
+    }
+
     override fun onStop() {
         super.onStop()
         autoBackup.runInBackground()
@@ -83,6 +94,9 @@ class MainActivity : ComponentActivity() {
         // After super.onCreate, because nothing is injected before it.
         // It's here because Android drops alarms when it force stops an app.
         lifecycleScope.launch { reminder.schedule() }
+
+        // Not after a restart, or the same text would be filled in again
+        if (savedInstanceState == null) appViewModel.sharedText.value = intent.sharedText()
 
         setContent {
             val localContext = LocalContext.current
