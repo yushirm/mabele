@@ -67,6 +67,7 @@ fun Analytics(
     val allSpends by spendsViewModel.spends.observeAsState(emptyList())
     val spends = allSpends.withoutFullRefunds()
     val topUps by spendsViewModel.topUps.observeAsState(emptyList())
+    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
 
@@ -140,6 +141,18 @@ fun Analytics(
                             if (pace != null) {
                                 Spacer(modifier = Modifier.height(16.dp))
                                 PaceCard(pace, spendsViewModel.currency.value!!)
+                            }
+                            val lastDay = (finishPeriodActualDate ?: spendsViewModel.finishPeriodDate.value!!).toLocalDate()
+                            val habits = habitsOf(
+                                spends = spends,
+                                currency = spendsViewModel.currency.value!!,
+                                start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                                until = if (periodFinished) lastDay.plusDays(1) else LocalDate.now(),
+                                pastBudgets = pastBudgets,
+                            )
+                            if (!habits.isEmpty) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                HabitsCard(habits, spendsViewModel.currency.value!!)
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(
