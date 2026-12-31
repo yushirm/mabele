@@ -98,11 +98,16 @@ def history():
 
 
 def set_up(amount="3000", days=10):
-    scroll_to("Set up a budget"); tap("Set up a budget", last=True)
-    tap("", where=lambda n: n.kind == "EditText")
-    shell(f"input text {amount}")
-    # The form moves up for the keyboard
-    time.sleep(3)
+    scroll_to("Set up a budget")
+    tap("Set up a budget", last=True)
+    for attempt in range(3):
+        tap("", where=lambda n: n.kind == "EditText")
+        # The form moves up for the keyboard, and keys pressed meanwhile get lost
+        time.sleep(3)
+        shell(f"input text {amount}")
+        if is_there(amount, exact=True, timeout=3):
+            break
+        shell("input keyevent " + "DEL " * 9)
     tap("finish date")
     last = now() + timedelta(days=days - 1)
     # The calendar goes on downwards, so the last match is the one ahead
