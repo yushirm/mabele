@@ -147,6 +147,15 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    /** [onDeleted] gets what undoes it. */
+    fun deletePastBudget(uid: Int, onDeleted: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val deleted = spendsRepository.deletePastBudget(uid) ?: return@launch
+
+            onDeleted { viewModelScope.launch { spendsRepository.putBackPastBudget(deleted) } }
+        }
+    }
+
     // Other
 
     fun changeDisplayCurrency(currency: ExtendCurrency) {

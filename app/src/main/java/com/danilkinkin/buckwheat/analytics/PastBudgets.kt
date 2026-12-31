@@ -13,18 +13,28 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -91,6 +101,7 @@ fun PastBudgetDetails(
     val period = budget.period
     val currency = budget.currency
     val spends = budget.spends.withoutFullRefunds()
+    var isDeleting by remember { mutableStateOf(false) }
 
     PastBudgetsLayout(title = datesOf(budget), onClose = onClose) {
         Column(Modifier.padding(horizontal = 16.dp)) {
@@ -187,6 +198,40 @@ fun PastBudgetDetails(
                 onClick = { exportCSVLaunch() },
             )
         }
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.error) {
+            ButtonRow(
+                icon = painterResource(R.drawable.ic_delete_forever),
+                text = stringResource(R.string.delete_budget),
+                onClick = { isDeleting = true },
+            )
+        }
+    }
+
+    if (isDeleting) {
+        val deleted = stringResource(R.string.budget_deleted)
+        val undo = stringResource(R.string.remove_spent_undo)
+
+        AlertDialog(
+            onDismissRequest = { isDeleting = false },
+            title = { Text(stringResource(R.string.delete_budget_title)) },
+            text = {
+                Text(pluralStringResource(R.plurals.delete_budget_description, budget.spends.size, budget.spends.size))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    isDeleting = false
+                    spendsViewModel.deletePastBudget(period.uid) { undoDelete ->
+                        appViewModel.showSnackbar(deleted, undo, SnackbarDuration.Long) {
+                            if (it == SnackbarResult.ActionPerformed) undoDelete()
+                        }
+                    }
+                    onClose()
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { isDeleting = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 }
 

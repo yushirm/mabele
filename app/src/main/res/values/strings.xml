@@ -239,6 +239,13 @@
   <string name="locked">Mabele is locked</string>
   <string name="unlock">Unlock</string>
   <string name="unlock_title">Unlock Mabele</string>
+  <string name="delete_budget">Delete this budget</string>
+  <string name="delete_budget_title">Delete this budget?</string>
+  <plurals name="delete_budget_description">
+    <item quantity="one">Its %1$d spend goes too, and no longer counts in your tags. Backups you already made keep it.</item>
+    <item quantity="other">Its %1$d spends go too, and no longer count in your tags. Backups you already made keep them.</item>
+  </plurals>
+  <string name="budget_deleted">Budget deleted</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

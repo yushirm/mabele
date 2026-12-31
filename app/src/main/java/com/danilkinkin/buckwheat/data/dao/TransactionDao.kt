@@ -76,6 +76,24 @@ interface TransactionDao {
     @Query("SELECT * FROM budget_periods ORDER BY startDate DESC, uid DESC")
     fun getPastBudgets(): LiveData<List<PastBudget>>
 
+    @Query("DELETE FROM transactions WHERE periodId = :periodId")
+    fun deleteTransactionsOf(periodId: Int)
+
+    @Query("DELETE FROM budget_periods WHERE uid = :uid")
+    fun deletePeriod(uid: Int)
+
+    @androidx.room.Transaction
+    fun deletePastBudget(uid: Int) {
+        deleteTransactionsOf(uid)
+        deletePeriod(uid)
+    }
+
+    @androidx.room.Transaction
+    fun putBackPastBudget(budget: PastBudget) {
+        insertPeriod(budget.period)
+        insert(*budget.transactions.toTypedArray())
+    }
+
     // Backup
 
     @Query("SELECT * FROM transactions ORDER BY uid ASC")
