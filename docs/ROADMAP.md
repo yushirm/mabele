@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Rename a tag** (0.23.0). Open Find a spend, tap a tag and then the pencil. It changes on every spend. Give it the name of another tag to join the two. It can be undone.
 - **Shortcuts on the icon** (0.22.0). Press long on the app's icon for Money in, Find a spend and Day by day.
 - **Share a message to log it** (0.21.0). Share a bank message, or select any text, and pick Mabele. It finds the amount, skips the balance, and uses a tag you already have if it's in there. Nothing is saved until you press the tick.
 - **The app opens again** (0.20.1). Every build from 0.15.0 crashed on opening, because the evening reminder was set before the app was ready.

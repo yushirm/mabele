@@ -8,8 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +37,7 @@ import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -43,18 +48,23 @@ import java.math.BigDecimal
 const val FIND_SPENDS_SHEET = "findSpends"
 
 @Composable
-fun FindSpends(spendsViewModel: SpendsViewModel = hiltViewModel()) {
+fun FindSpends(
+    spendsViewModel: SpendsViewModel = hiltViewModel(),
+    appViewModel: AppViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
     val current by spendsViewModel.history.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
+    var isRenaming by remember { mutableStateOf(false) }
 
     val found = remember(query, current, currency, pastBudgets) {
         findSpends(query, current, currency, pastBudgets)
     }
     val tags = remember(current, currency, pastBudgets) { tagTotals(current, currency, pastBudgets) }
+    val tag = tags.find { it.tag.equals(query.trim(), ignoreCase = true) }?.tag
     val spends = found.filter { it.transaction.type == TransactionType.SPENT }
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -70,6 +80,16 @@ fun FindSpends(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                 value = query,
                 onValueChange = { query = it },
                 label = { Text(stringResource(R.string.find_spends_hint)) },
+                trailingIcon = if (tag == null) null else {
+                    {
+                        IconButton(onClick = { isRenaming = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_edit),
+                                contentDescription = stringResource(R.string.rename_tag),
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -129,4 +149,22 @@ fun FindSpends(spendsViewModel: SpendsViewModel = hiltViewModel()) {
             }
         }
     }
+
+    val renamed = stringResource(R.string.tag_renamed)
+    val undo = stringResource(R.string.remove_spent_undo)
+
+    if (isRenaming && tag != null) RenameTagDialog(
+        tag = tag,
+        otherTags = tags.map { it.tag } - tag,
+        onRename = { newName ->
+            isRenaming = false
+            query = newName
+            spendsViewModel.renameTag(tag, newName) { undoRename ->
+                appViewModel.showSnackbar(renamed, undo, SnackbarDuration.Long) {
+                    if (it == SnackbarResult.ActionPerformed) undoRename()
+                }
+            }
+        },
+        onClose = { isRenaming = false },
+    )
 }

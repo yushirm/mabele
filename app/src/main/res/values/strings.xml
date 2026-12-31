@@ -221,6 +221,10 @@
   <string name="calories_removed">Removed</string>
   <string name="log_a_spend">Log a spend</string>
   <string name="no_amount_in_text">There\'s no clear amount in that text</string>
+  <string name="rename_tag">Rename this tag</string>
+  <string name="rename_tag_hint">On every spend that has it, in past budgets too.</string>
+  <string name="rename_tag_joins">You already have %1$s. The two become one tag.</string>
+  <string name="tag_renamed">Tag renamed</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

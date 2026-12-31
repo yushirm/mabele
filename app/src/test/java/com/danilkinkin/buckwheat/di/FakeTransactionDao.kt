@@ -81,4 +81,6 @@ class FakeTransactionDao: TransactionDao {
     override fun deleteCalories(uid: Int) {}
 
     override fun deleteAllCalories() {}
+
+    override fun setTag(uid: Int, tag: String) {}
 }

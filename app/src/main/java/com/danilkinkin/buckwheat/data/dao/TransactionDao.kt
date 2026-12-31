@@ -109,6 +109,13 @@ interface TransactionDao {
     @Query("SELECT comment FROM transactions WHERE type = 'SPENT' AND comment != '' GROUP BY comment ORDER BY COUNT(*) DESC")
     fun getTagsFromAllBudgets(): LiveData<List<String>>
 
+    @Query("UPDATE transactions SET comment = :tag WHERE uid = :uid")
+    fun setTag(uid: Int, tag: String)
+
+    /** All or nothing, so a tag is never left half renamed. */
+    @androidx.room.Transaction
+    fun setTags(tags: Map<Int, String>) = tags.forEach { (uid, tag) -> setTag(uid, tag) }
+
     // Calories
 
     @Query("SELECT * FROM calories WHERE date >= :since ORDER BY date ASC")
