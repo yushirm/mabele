@@ -79,6 +79,22 @@ class SpendsRepository @Inject constructor(
 
     fun getAllTags(): LiveData<List<String>> = transactionDao.getTagsFromAllBudgets()
 
+    /**
+     * Changes a tag on every spend, past budgets included. Lunch and lunch count as the same one.
+     * If [to] is a tag already, the two become one. Returns the old tags by uid, for [setTags] to undo it.
+     */
+    suspend fun renameTag(from: String, to: String): Map<Int, String> {
+        val old = transactionDao.getAllFromAllBudgets()
+            .filter { it.type == TransactionType.SPENT && it.comment.trim().equals(from.trim(), ignoreCase = true) }
+            .associate { it.uid to it.comment }
+
+        transactionDao.setTags(old.mapValues { to.trim() })
+
+        return old
+    }
+
+    suspend fun setTags(tags: Map<Int, String>) = transactionDao.setTags(tags)
+
     fun getBudget() = context.budgetDataStore.data.map {
         (it[budgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO).setScale(2)
     }

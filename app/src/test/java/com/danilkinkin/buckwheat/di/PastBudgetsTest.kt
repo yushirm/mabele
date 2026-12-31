@@ -165,4 +165,33 @@ class PastBudgetsTest {
 
         assertEquals(listOf("Groceries", "Transport"), repository.getAllTags().await())
     }
+
+    @Test
+    fun renamingATagChangesItEverywhereAndCanBeUndone() = runTest {
+        setBudget(1000, days = 10)
+        spend(10, "Lunch")
+        spend(20, "lunch ")
+        spend(30, "Lunch bar")
+        skipDays(10)
+        setBudget(500, days = 5)
+        spend(40, "Lunch")
+        spend(50, "Food")
+        repository.addSpent(Transaction(TransactionType.MONEY_IN, money(60), clock.value, "Lunch"))
+        fun tags() = database.transactionDao().getAllFromAllBudgets()
+            .filter { it.type == TransactionType.SPENT || it.type == TransactionType.MONEY_IN }
+            .map { it.value.toInt() to it.comment }
+        val before = tags()
+
+        val old = repository.renameTag("Lunch", " Food")
+
+        // A note on money in isn't a tag
+        assertEquals(
+            listOf(10 to "Food", 20 to "Food", 30 to "Lunch bar", 40 to "Food", 50 to "Food", 60 to "Lunch"),
+            tags(),
+        )
+
+        repository.setTags(old)
+
+        assertEquals(before, tags())
+    }
 }

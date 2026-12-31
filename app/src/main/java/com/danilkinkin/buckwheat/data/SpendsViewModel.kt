@@ -138,6 +138,15 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    /** [onRenamed] gets what undoes it. */
+    fun renameTag(from: String, to: String, onRenamed: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val old = spendsRepository.renameTag(from, to)
+
+            onRenamed { viewModelScope.launch { spendsRepository.setTags(old) } }
+        }
+    }
+
     // Other
 
     fun changeDisplayCurrency(currency: ExtendCurrency) {
