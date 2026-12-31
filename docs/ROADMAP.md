@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **The app opens again** (0.20.1). Every build from 0.15.0 crashed on opening, because the evening reminder was set before the app was ready.
 - **Calories** (0.20.0). Off by default. Turn it on in Settings with your own number for a day, then log what you eat on the same keypad. It's kept apart from money, and every day starts fresh.
 - **Totals per tag** (0.19.0). Find a spend starts with what you spent on each tag, across every budget.
 - **Sums on the keypad** (0.18.0). 45 + 30 is logged as one spend of 75.
