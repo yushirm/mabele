@@ -19,17 +19,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           . phone/lab.env
-          gh run download $OLD -n mabele-unsigned-do-not-install -D old
-          gh run download $NEW -n mabele-unsigned-do-not-install -D new
+          for v in OLD BROKEN NEW; do gh run download ${!v} -n mabele-unsigned-do-not-install -D $v; done
           keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias k -keyalg RSA -dname CN=test -validity 1000
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for v in old new; do "$tools/apksigner" sign --ks k.jks --ks-pass pass:android --out $v.apk $v/*.apk; done
+          for v in OLD BROKEN NEW; do "$tools/apksigner" sign --ks k.jks --ks-pass pass:android --out $v.apk $v/*.apk; done
           pip install --break-system-packages -q pillow
       - name: Start the phone
         run: phone/start.sh ${ANDROID:-35}
       - name: Use it
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          python3 -u phone/explore.py old.apk new.apk
+          python3 -u phone/explore.py OLD.apk BROKEN.apk NEW.apk
       - if: failure()
         run: tail -50 emulator.log
