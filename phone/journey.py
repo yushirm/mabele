@@ -100,6 +100,8 @@ def history():
 def set_up(amount="3000", days=10):
     scroll_to("Set up a budget")
     tap("Set up a budget", last=True)
+    # The sheet slides in, and a tap on the way lands on something else
+    time.sleep(4)
     for attempt in range(3):
         tap("", where=lambda n: n.kind == "EditText")
         # The form moves up for the keyboard, and keys pressed meanwhile get lost
@@ -247,6 +249,8 @@ def rename_a_tag():
     tap("Change this tag")
     shot("rename")
     tap("Name", exact=True)
+    # The tap puts the cursor in the middle of the word
+    shell("input keyevent MOVE_END")
     shell("input text Box")
     tap("Save", exact=True)
     find("LunchBox")
@@ -557,7 +561,10 @@ def start_over_and_restore():
     find("Replace everything?")
     tap("Replace", exact=True)
     # It's from the first day, so the next budget starts again
-    settled("300")
+    # Three days of 300 went by without spending, and 7 days are left of the 3000
+    find("Get 429")
+    tap("Split over the days left")
+    settled("429")
 
 print("PHONE DONE", "all good" if not failed else f"failed: {failed}")
 sys.exit(1 if failed else 0)

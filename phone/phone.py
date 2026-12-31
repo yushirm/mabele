@@ -191,8 +191,12 @@ def set_clock(when):
 
 
 def crashes():
+    """Only Mabele's. Android itself sometimes crashes too while a slow phone starts."""
     log = adb("logcat", "-b", "crash", "-d", check=False)
-    return "\n".join(l for l in log.split("\n") if "AndroidRuntime" in l and "beginning of" not in l)
+    lines = [l for l in log.split("\n") if "AndroidRuntime" in l]
+    starts = [i for i, l in enumerate(lines) if "FATAL EXCEPTION" in l] + [len(lines)]
+    each = ["\n".join(lines[a:b]) for a, b in zip(starts, starts[1:])]
+    return "\n".join(crash for crash in each if f"Process: {APP}" in crash)
 
 
 def shot(name):
