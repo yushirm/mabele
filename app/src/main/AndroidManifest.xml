@@ -73,6 +73,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <!-- Text shared from another app, or selected in it -->
             <intent-filter android:label="@string/log_a_spend">
                 <action android:name="android.intent.action.SEND" />

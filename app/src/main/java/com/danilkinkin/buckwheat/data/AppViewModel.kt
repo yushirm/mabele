@@ -15,6 +15,7 @@ import com.danilkinkin.buckwheat.base.balloon.BalloonController
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.effects.ConfettiController
+import com.danilkinkin.buckwheat.home.Shortcut
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -99,6 +100,9 @@ class AppViewModel @Inject constructor(
 
     /** Text shared from another app, until the keypad has taken the amount from it. */
     val sharedText = MutableLiveData<String?>(null)
+
+    /** Picked by pressing long on the app's icon. */
+    val shortcut = MutableLiveData<Shortcut?>(null)
 
     fun openSheet(state: PathState) {
         sheetStates.value = sheetStates.value!!.plus(Pair(state.name, state))

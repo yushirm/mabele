@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a long press on the app's icon offers. The first one ends up closest to the icon. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="money_in"
+        android:icon="@drawable/ic_shortcut_money_in"
+        android:shortcutShortLabel="@string/money_in">
+        <intent
+            android:action="io.github.yushirm.mabele.MONEY_IN"
+            android:targetPackage="io.github.yushirm.mabele"
+            android:targetClass="com.danilkinkin.buckwheat.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="find"
+        android:icon="@drawable/ic_shortcut_find"
+        android:shortcutShortLabel="@string/find_spends">
+        <intent
+            android:action="io.github.yushirm.mabele.FIND"
+            android:targetPackage="io.github.yushirm.mabele"
+            android:targetClass="com.danilkinkin.buckwheat.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="days"
+        android:icon="@drawable/ic_shortcut_days"
+        android:shortcutShortLabel="@string/whole_period">
+        <intent
+            android:action="io.github.yushirm.mabele.DAYS"
+            android:targetPackage="io.github.yushirm.mabele"
+            android:targetClass="com.danilkinkin.buckwheat.MainActivity" />
+    </shortcut>
+</shortcuts>

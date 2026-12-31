@@ -30,6 +30,7 @@ import com.danilkinkin.buckwheat.data.dao.StorageDao
 import com.danilkinkin.buckwheat.di.migrateToDataStore
 import com.danilkinkin.buckwheat.home.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
+import com.danilkinkin.buckwheat.home.shortcut
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.share.sharedText
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -72,7 +73,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        openedWith(intent)
+    }
+
+    private fun openedWith(intent: Intent) {
         intent.sharedText()?.let { appViewModel.sharedText.value = it }
+        intent.shortcut()?.let { appViewModel.shortcut.value = it }
     }
 
     override fun onStop() {
@@ -96,7 +102,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { reminder.schedule() }
 
         // Not after a restart, or the same text would be filled in again
-        if (savedInstanceState == null) appViewModel.sharedText.value = intent.sharedText()
+        if (savedInstanceState == null) openedWith(intent)
 
         setContent {
             val localContext = LocalContext.current
