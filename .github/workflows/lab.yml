@@ -47,6 +47,6 @@ jobs:
                   v=re.findall(r"<version>([^<]+)",x); s=[i for i in v if not re.search("alpha|beta|rc|dev|M\\d|RC|Beta|b\\d",i)]
                   print("VER",d,s[-4:],"newest",v[-1])
               except Exception as e: print("VER",d,e)
-          print("VER gradle",u.urlopen("https://services.gradle.org/versions/current").read().decode()[:300])
+          print("VER gradle",u.urlopen("https://services.gradle.org/versions/current").read().decode().replace("\n"," "))
           PY
-          ls $ANDROID_HOME/platforms | tail -5; echo; sed -n 1,3p /dev/null
+          ls $ANDROID_HOME/platforms | grep -v ext; echo; sed -n 1,3p /dev/null
