@@ -91,7 +91,7 @@ class PastBudgetsScreenTest {
     fun showsABudgetWithoutSpends() {
         show()
 
-        compose.onNodeWithText("Wow, you haven't spent anything in this period").assertIsDisplayed()
+        compose.onNodeWithText("You didn't spend anything").assertIsDisplayed()
         compose.onNodeWithText("Export to CSV").assertDoesNotExist()
     }
 
@@ -139,6 +139,6 @@ class PastBudgetsScreenTest {
             ),
         )
 
-        compose.onNodeWithText("Wow, you haven't spent anything in this period").assertIsDisplayed()
+        compose.onNodeWithText("You didn't spend anything").assertIsDisplayed()
     }
 }

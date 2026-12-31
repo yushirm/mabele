@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Plainer words** (0.25.1). Many texts came from a machine translation. They're shorter now, and say what happens.
 - **App lock** (0.25.0). Off by default. Asks for your fingerprint or the phone's PIN when you open the app, and again after a minute away. The app has no password of its own to forget.
 - **How you're doing** (0.24.0). The summary compares this budget with the last one after the same number of days, counts the days without spending, and names your most expensive day of the week once there are three weeks to go on.
 - **Rename a tag** (0.23.0). Open Find a spend, tap a tag and then the pencil. It changes on every spend. Give it the name of another tag to join the two. It can be undone.
