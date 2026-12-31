@@ -12,6 +12,7 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **Shortcuts on the icon** (0.22.0). Press long on the app's icon for Money in, Find a spend and Day by day.
 - **Share a message to log it** (0.21.0). Share a bank message, or select any text, and pick Mabele. It finds the amount, skips the balance, and uses a tag you already have if it's in there. Nothing is saved until you press the tick.
 - **The app opens again** (0.20.1). Every build from 0.15.0 crashed on opening, because the evening reminder was set before the app was ready.
 - **Calories** (0.20.0). Off by default. Turn it on in Settings with your own number for a day, then log what you eat on the same keypad. It's kept apart from money, and every day starts fresh.

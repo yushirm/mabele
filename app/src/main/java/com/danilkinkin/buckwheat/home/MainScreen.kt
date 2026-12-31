@@ -144,6 +144,7 @@ fun MainScreen(
 
     AutoBackupWarning(appViewModel)
     FillInSharedText()
+    OpenShortcut()
 
     BoxWithConstraints(
         modifier = Modifier
