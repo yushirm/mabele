@@ -104,10 +104,10 @@ class ModalBottomSheetState(
             skipHalfExpanded: Boolean,
             confirmStateChange: (ModalBottomSheetValue) -> Boolean,
         ): Saver<ModalBottomSheetState, *> = Saver(
-            save = { Pair(it.currentValue, it.render) },
+            save = { Pair(it.currentValue.name, it.render) },
             restore = { (value, render) ->
                 ModalBottomSheetState(
-                    initialValue = value,
+                    initialValue = ModalBottomSheetValue.valueOf(value),
                     animationSpec = animationSpec,
                     isSkipHalfExpanded = skipHalfExpanded,
                     confirmStateChange = confirmStateChange,

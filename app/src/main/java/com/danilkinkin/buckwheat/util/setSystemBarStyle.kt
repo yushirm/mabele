@@ -41,7 +41,8 @@ fun setSystemStyle(
         )
 
         onDispose {
-            appViewModel.statusBarStack.removeLastOrNull()
+            // Its own, because a sheet on top of this one may still be open
+            appViewModel.statusBarStack.remove(style)
             val systemBarState = appViewModel.statusBarStack.lastOrNull()
 
             if (systemBarState !== null) {
