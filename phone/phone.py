@@ -37,7 +37,10 @@ class Node:
 
 
 def plain(text):
-    return re.sub(r"[\u00a0\u202f\u2009]", " ", text).replace("’", "'")
+    """R3 000, R3,000 and 3,000 all become 3000, because old versions had no currency at first."""
+    text = re.sub(r"[\u00a0\u202f\u2009]", " ", text).replace("’", "'")
+    text = re.sub(r"\bR(?=\d)", "", text)
+    return re.sub(r"(?<=\d)[ ,](?=\d{3}(?!\d))", "", text)
 
 
 fast = None
@@ -115,7 +118,11 @@ def tap(wanted, **options):
     if not isinstance(wanted, Node):
         node = find(wanted, **options)
         # Things slide around, for example when the keyboard opens
-        while (again := find(wanted, **options)).bounds != node.bounds:
+        while True:
+            time.sleep(0.4)
+            again = find(wanted, **options)
+            if again.bounds == node.bounds:
+                break
             node = again
     shell(f"input tap {node.x} {node.y}")
     time.sleep(0.6)

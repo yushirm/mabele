@@ -26,6 +26,9 @@ adb wait-for-device
 # Booted isn't the same as ready
 timeout 120 bash -c 'until adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*[Ll]auncher"; do sleep 2; done'
 sleep 8
+# Sometimes the whole system starts a second time, right after it said it was ready
+timeout 180 bash -c 'until adb shell settings get global device_name > /dev/null 2>&1 && adb shell pm path android > /dev/null 2>&1; do sleep 3; done'
+sleep 5
 # Animations that never stop would keep the screen from being read
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global $scale 0

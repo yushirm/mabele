@@ -1,6 +1,6 @@
 """Uses Mabele on a phone like a person would, and checks the numbers on the way.
 
-    python3 phone/journey.py NEW.apk [OLD.apk]
+    python3 phone/journey.py new.apk [old.apk]
 
 With an old APK, it sets up a budget in that one first and then updates it.
 """
@@ -17,7 +17,7 @@ def step(does):
     name, started = does.__name__, time.time()
     try:
         does()
-        print(f"PHONE OK {name} ({time.time() - started:.0f} s)")
+        shot(f"end_{name}"); print(f"PHONE OK {name} ({time.time() - started:.0f} s)")
     except Exception as problem:
         failed.append(name)
         print(f"PHONE FAIL {name}: {problem}")
@@ -43,7 +43,8 @@ def today():
     """The amount in the pill at the top."""
     label = find("For today", exact=True)
     row = [n for n in nodes() if n.kind == "TextView" and n.bounds[0] >= label.bounds[2] and abs(n.y - label.y) < 40]
-    return "".join(n.text for n in sorted(row, key=lambda n: n.x)).strip()
+    # Every digit is a text of its own
+    return plain("".join(n.text for n in sorted(row, key=lambda n: n.x)).strip())
 
 
 def settled(expected, read=today, timeout=8):
@@ -100,7 +101,8 @@ def set_up(amount="3000", days=10):
     tap("Set up a budget", last=True)
     tap("", where=lambda n: n.kind == "EditText")
     shell(f"input text {amount}")
-    time.sleep(1)
+    # The form moves up for the keyboard
+    time.sleep(3)
     tap("finish date")
     last = now() + timedelta(days=days - 1)
     # The calendar goes on downwards, so the last match is the one ahead
@@ -237,9 +239,9 @@ def rename_a_tag():
     wallet()
     scroll_and_tap("Find a spend")
     tap("Lunch", exact=True)
-    tap("Rename this tag")
+    tap("Change this tag")
     shot("rename")
-    tap("", where=lambda n: n.kind == "EditText" and "Lunch" in n.text, last=True)
+    tap("Name", exact=True)
     shell("input text Box")
     tap("Save", exact=True)
     find("LunchBox")
@@ -248,6 +250,28 @@ def rename_a_tag():
     open_app()
     history()
     find("Lunch", exact=True)
+
+@step
+def limit_a_tag():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    tap("Lunch", exact=True)
+    tap("Change this tag")
+    tap("Limit for each budget")
+    shell("input text 60")
+    shot("limit")
+    tap("Save", exact=True)
+    open_app()
+    keys("20")
+    tap("Lunch", exact=True)
+    # 20 and 25 so far, and 20 more
+    find("5 over for Lunch")
+    shot("over_the_limit")
+    tap("Delete", exact=True)
+    # Only a warning
+    open_app()
+    settled("185")
 
 @step
 def see_wallet():
@@ -267,6 +291,18 @@ def find_a_spend():
     shell("input text lun")
     find("2 spends")
     shot("found")
+
+@step
+def log_it_again():
+    # Still in the search, with two spends of Lunch
+    tap("Lunch", exact=True, last=True)
+    time.sleep(1)
+    shot("again")
+    find("For today")
+    find("Lunch")
+    tap("Delete", exact=True)
+    open_app()
+    settled("185")
 
 @step
 def day_by_day():
@@ -453,6 +489,8 @@ def reminder_comes():
 
 @step
 def next_budget():
+    # Closed, or it starts the next budget in the background and nobody sees the message
+    shell(f"am force-stop {APP}")
     set_clock((now() + timedelta(days=9)).replace(hour=9, minute=0))
     open_app()
     time.sleep(1.5)
@@ -468,8 +506,8 @@ def past_budgets():
     scroll_and_tap("Past budgets")
     time.sleep(1)
     shot("past_budgets")
-    find("Spent 125 of 3,100")
-    tap("Spent 125 of 3,100")
+    find("Spent 125 of 3100")
+    tap("Spent 125 of 3100")
     scroll_and_tap("Delete this budget")
     find("Its 4 spends go too")
     tap("Delete", exact=True)
@@ -478,7 +516,7 @@ def past_budgets():
     open_app()
     wallet()
     scroll_and_tap("Past budgets")
-    find("Spent 125 of 3,100")
+    find("Spent 125 of 3100")
 
 @step
 def habits():
@@ -506,12 +544,15 @@ def start_over_and_restore():
     tap("Restore a backup")
     time.sleep(3)
     shot("restore")
-    tap("mabele-backup")
+    # The picker opens where the automatic backups go
+    tap("mabele-auto-", where=lambda n: "Preview" not in n.description)
     time.sleep(2)
     shot("restored")
     print("SCREEN restored", texts())
+    find("Replace everything?")
+    tap("Replace", exact=True)
     # It's from the first day, so the next budget starts again
-    find("For today")
+    settled("300")
 
 print("PHONE DONE", "all good" if not failed else f"failed: {failed}")
 sys.exit(1 if failed else 0)
