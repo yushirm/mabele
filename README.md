@@ -8,7 +8,7 @@ It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by
 
 ## Where it's at
 
-Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening and have it back itself up. The daily amount still works like Buckwheat 4.8.0. There's no release to download yet.
+Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening, lock the app with your fingerprint and have it back itself up. The daily amount still works like Buckwheat 4.8.0. There's no release to download yet.
 
 If you'd like a budgeting app today, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
 
@@ -24,6 +24,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] See the whole budget day by day
 - [x] Start a new budget by itself every payday
 - [x] Count calories on the same keypad, for anyone who wants to
+- [x] Log a spend by sharing a message from your bank
 - [ ] Import bank statements from CSV
 
 ## Building it
@@ -35,7 +36,7 @@ You'll need JDK 17 and the Android SDK (API 36).
 ./gradlew :app:assembleDebug       # build the app
 ```
 
-GitHub Actions runs the tests on every pull request, builds the app and attaches the APK to the run. The plan is in [the roadmap](docs/ROADMAP.md), and notes for coding agents are in [AGENTS.md](AGENTS.md).
+GitHub Actions runs the tests on every pull request, builds the app and uses it on a virtual phone before it attaches the APK to the run. The plan is in [the roadmap](docs/ROADMAP.md), and notes for coding agents are in [AGENTS.md](AGENTS.md).
 
 The app is written in Kotlin with Jetpack Compose. Transactions are stored with Room, and budget settings with DataStore. It runs on Android 10 and up.
 

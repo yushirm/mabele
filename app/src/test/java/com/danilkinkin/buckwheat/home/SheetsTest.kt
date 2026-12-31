@@ -217,6 +217,23 @@ class SheetsTest {
     }
 
     @Test
+    fun loggingASpendAgain() {
+        show(FIND_SPENDS_SHEET)
+        compose.onNode(hasSetTextAction()).performTextReplacement("lun")
+        settle()
+
+        compose.onAllNodesWithText("R90", substring = true).onFirst().performClick()
+        settle()
+
+        // On the keypad, but not saved
+        val editor = ViewModelProvider(owner)[EditorViewModel::class.java]
+        assertEquals("90", editor.rawSpentValue.value)
+        assertEquals("Lunch", editor.currentComment.value)
+        assertEquals(3, spendsViewModel.spends.value!!.size)
+        assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+    }
+
+    @Test
     fun paceInTheSummary() {
         show(ANALYTICS_SHEET)
 

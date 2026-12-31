@@ -280,6 +280,18 @@ def find_a_spend():
     shot("found")
 
 @step
+def log_it_again():
+    # Still in the search, with two spends of Lunch
+    tap("Lunch", exact=True, last=True)
+    time.sleep(1)
+    shot("again")
+    find("For today")
+    find("Lunch")
+    tap("Delete", exact=True)
+    open_app()
+    settled("185")
+
+@step
 def day_by_day():
     open_app()
     wallet()

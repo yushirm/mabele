@@ -246,6 +246,7 @@
     <item quantity="other">Its %1$d spends go too, and no longer count in your tags. Backups you already made keep them.</item>
   </plurals>
   <string name="budget_deleted">Budget deleted</string>
+  <string name="log_again_hint">Tap one to log it again</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>
