@@ -30,6 +30,8 @@ sleep 8
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global $scale 0
 done
+# A slow machine makes the home screen "not respond", and that window would be in the way
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent 82
 adb shell getprop ro.build.version.release
