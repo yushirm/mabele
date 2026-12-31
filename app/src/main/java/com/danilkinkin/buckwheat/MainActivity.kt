@@ -4,6 +4,7 @@ import OverrideLocalize
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -17,6 +18,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -31,6 +33,8 @@ import com.danilkinkin.buckwheat.di.migrateToDataStore
 import com.danilkinkin.buckwheat.home.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
 import com.danilkinkin.buckwheat.home.shortcut
+import com.danilkinkin.buckwheat.lock.AppLock
+import com.danilkinkin.buckwheat.lock.LockScreen
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.share.sharedText
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -69,6 +73,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var autoBackup: AutoBackup
 
+    @Inject
+    lateinit var lock: AppLock
+
     private val appViewModel: AppViewModel by viewModels()
 
     override fun onNewIntent(intent: Intent) {
@@ -81,8 +88,14 @@ class MainActivity : ComponentActivity() {
         intent.shortcut()?.let { appViewModel.shortcut.value = it }
     }
 
+    override fun onStart() {
+        super.onStart()
+        lock.cameBack()
+    }
+
     override fun onStop() {
         super.onStop()
+        lock.left()
         autoBackup.runInBackground()
     }
 
@@ -112,6 +125,7 @@ class MainActivity : ComponentActivity() {
                 syncTheme(localContext)
                 syncOverrideLocale(localContext)
                 migrateToDataStore(context, storageDao)
+                lock.load()
 
                 // App ready for work
                 isReady.value = true
@@ -129,6 +143,13 @@ class MainActivity : ComponentActivity() {
 
             CatchAndSendCrashReport()
 
+            // No amounts in the list of recent apps
+            LaunchedEffect(lock.isOn) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!lock.isOn)
+            }
+
+            val whatWasOpen = rememberSaveableStateHolder()
+
             if (isReady.value) {
                 BuckwheatTheme {
                     OverrideLocalize {
@@ -137,7 +158,14 @@ class MainActivity : ComponentActivity() {
                                 LocalWindowSize provides widthSizeClass,
                                 LocalWindowInsets provides windowInsets,
                             ) {
-                                MainScreen(activityResultRegistryOwner)
+                                // Instead of the app and not over it, because dialogs would be on top
+                                if (lock.isLocked) {
+                                    LockScreen(onUnlock = lock::unlock)
+                                } else {
+                                    whatWasOpen.SaveableStateProvider("app") {
+                                        MainScreen(activityResultRegistryOwner)
+                                    }
+                                }
 
                                 LaunchedEffect(Unit) {
                                     // App rendered and splash screen can be hidden

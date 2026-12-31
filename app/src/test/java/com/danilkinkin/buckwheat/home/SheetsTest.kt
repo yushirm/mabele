@@ -59,6 +59,8 @@ import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
+import com.danilkinkin.buckwheat.lock.AppLock
+import com.danilkinkin.buckwheat.lock.LockViewModel
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.reminder.ReminderViewModel
 import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
@@ -93,6 +95,7 @@ class SheetsTest {
     private val repository = SpendsRepository(context, dao, GetCurrentDateUseCase())
     private val settings = SettingsRepository(context)
     private val calories = CaloriesRepository(context, dao, GetCurrentDateUseCase())
+    private val lock = AppLock(context, settings)
     private lateinit var spendsViewModel: SpendsViewModel
     private lateinit var appViewModel: AppViewModel
 
@@ -152,6 +155,7 @@ class SheetsTest {
             initializer { EditorViewModel(SavedStateHandle()) }
             initializer { BackupViewModel(BackupRepository(context, dao)) }
             initializer { CaloriesViewModel(calories) }
+            initializer { LockViewModel(lock) }
             initializer { ReminderViewModel(settings, Reminder(context, settings, repository)) }
             initializer {
                 AutoBackupViewModel(context, settings, AutoBackup(context, BackupRepository(context, dao), settings))
@@ -161,6 +165,7 @@ class SheetsTest {
         appViewModel = provider[AppViewModel::class.java]
         provider[EditorViewModel::class.java]
         provider[BackupViewModel::class.java]
+        provider[LockViewModel::class.java]
         provider[ReminderViewModel::class.java]
         provider[CaloriesViewModel::class.java]
         provider[AutoBackupViewModel::class.java]
@@ -225,6 +230,16 @@ class SheetsTest {
 
         scrollTo("Evening reminder").assertIsDisplayed()
         scrollTo("Automatic backups").assertIsDisplayed()
+    }
+
+    @Test
+    fun aPhoneWithoutAPinCannotLockTheApp() {
+        show(SETTINGS_SHEET)
+
+        scrollTo("Lock the app").performClick()
+        settle()
+
+        assertEquals(false, lock.isOn)
     }
 
     @Test

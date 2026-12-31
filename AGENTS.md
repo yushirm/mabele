@@ -53,6 +53,8 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `widget/` | Home screen widgets (Glance) |
 | `tile/` | Quick Settings tile |
 | `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
+| `lock/` | Asking for the phone's fingerprint or PIN before showing the app |
+| `share/` | Reading the amount from text shared with the app |
 | `reminder/` | Evening reminder: the alarm, the notification and its row in settings |
 | `base/`, `ui/`, `util/`, `effects/` | Shared UI, theme, helpers |
 
