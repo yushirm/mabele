@@ -12,6 +12,8 @@ For checking against the bank after the fact. Importing the same file twice must
 
 ## Done
 
+- **No more crash on a new day** (0.26.1). The first time you opened the app on a new day, it could crash before asking what to do with the money left over. It lost the race with its own data.
+- **Undo looks right** (0.26.1). A spend you removed and brought back stayed red. The message with Undo no longer hides behind the keyboard.
 - **Delete a past budget** (0.26.0), for test ones and mistakes. At the bottom of a past budget. Asks first, and can be undone.
 - **Plainer words** (0.25.1). Many texts came from a machine translation. They're shorter now, and say what happens.
 - **App lock** (0.25.0). Off by default. Asks for your fingerprint or the phone's PIN when you open the app, and again after a minute away. The app has no password of its own to forget.

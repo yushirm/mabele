@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 
 @RunWith(RobolectricTestRunner::class)
 class EditorViewModelTest {
@@ -35,5 +36,18 @@ class EditorViewModelTest {
             listOf(true to 500, false to 0, true to 0),
             seenDuring { editor.clearAmount() },
         )
+    }
+
+    @Test
+    fun filledInAmountsLookTyped() {
+        fun filledIn(amount: String): String {
+            editor.fillIn(UsualSpend(amount.toBigDecimal(), ""))
+            return editor.rawSpentValue.value!!
+        }
+
+        assertEquals("25", filledIn("25.00"))
+        assertEquals("100", filledIn("100"))
+        assertEquals("45.5", filledIn("45.50"))
+        assertEquals("45.05", filledIn("45.05"))
     }
 }
