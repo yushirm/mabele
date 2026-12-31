@@ -1,0 +1,52 @@
+name: Versions
+on:
+  push:
+    branches: [versions]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import re, urllib.request as u
+          G="https://dl.google.com/dl/android/maven2/"; C="https://repo1.maven.org/maven2/"; P="https://plugins.gradle.org/m2/"
+          deps="""G com.android.application:com.android.application.gradle.plugin
+          C org.jetbrains.kotlin:kotlin-stdlib-jdk8
+          C com.google.dagger:hilt-android
+          G androidx.room:room-runtime
+          G androidx.room3:room3-runtime
+          C com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin
+          C org.jetbrains.kotlinx:kotlinx-coroutines-android
+          G androidx.appcompat:appcompat
+          G androidx.activity:activity-compose
+          G androidx.compose.runtime:runtime
+          G androidx.compose.foundation:foundation
+          G androidx.compose.material3:material3
+          G androidx.compose.material:material
+          G androidx.datastore:datastore-preferences
+          G androidx.recyclerview:recyclerview
+          G androidx.hilt:hilt-navigation-compose
+          G androidx.lifecycle:lifecycle-viewmodel-compose
+          G androidx.glance:glance-appwidget
+          G androidx.core:core-splashscreen
+          G androidx.core:core
+          C com.google.accompanist:accompanist-systemuicontroller
+          C org.apache.commons:commons-csv
+          C io.coil-kt:coil-compose
+          C io.coil-kt.coil3:coil-compose
+          G com.android.tools:desugar_jdk_libs
+          G androidx.test:core
+          C org.robolectric:robolectric
+          C junit:junit"""
+          for l in deps.split("\n"):
+              r,d=l.split(); g,a=d.split(":")
+              try:
+                  x=u.urlopen({"G":G,"C":C}[r]+g.replace(".","/")+"/"+a+"/maven-metadata.xml").read().decode()
+                  v=re.findall(r"<version>([^<]+)",x); s=[i for i in v if not re.search("alpha|beta|rc|dev|M\\d|RC|Beta|b\\d",i)]
+                  print("VER",d,s[-4:],"newest",v[-1])
+              except Exception as e: print("VER",d,e)
+          print("VER gradle",u.urlopen("https://services.gradle.org/versions/current").read().decode()[:300])
+          PY
+          ls $ANDROID_HOME/platforms | tail -5; echo; sed -n 1,3p /dev/null
