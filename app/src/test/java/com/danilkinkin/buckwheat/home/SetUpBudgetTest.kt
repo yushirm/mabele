@@ -121,7 +121,7 @@ class SetUpBudgetTest {
     }
 
     private fun pickTheDate() {
-        compose.onNodeWithText("No finish date selected").performScrollTo().performClick()
+        compose.onNodeWithText("Pick a finish date").performScrollTo().performClick()
         settle()
         // Instead of tapping through the calendar
         appViewModel.sheetStates.value!![FINISH_DATE_SELECTOR_SHEET]!!.callback(
