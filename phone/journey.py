@@ -98,7 +98,7 @@ def history():
 
 
 def set_up(amount="3000", days=10):
-    tap("Set up a budget", last=True)
+    scroll_to("Set up a budget"); tap("Set up a budget", last=True)
     tap("", where=lambda n: n.kind == "EditText")
     shell(f"input text {amount}")
     # The form moves up for the keyboard
