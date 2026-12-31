@@ -32,7 +32,17 @@ gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -E ' e: file|PASSED|FA
 
 Say a change works only once that run is green, and check that your new tests are listed as `PASSED`. You can't download the APK or reports from a cloud session, so read the log. Say plainly when nobody has tried it on a phone.
 
-The `sign` job makes the APK to install (`mabele-apk`). It runs by itself after `apk`, with the key from the `signing` environment. Don't move the key's secrets into `apk` or any step that runs code from the repo.
+After `apk`, the `phone` job installs the build on a virtual Android phone and goes through `phone/journey.py`: updating from master with a budget in it, logging, undoing, sharing, backing up with the real file picker, the lock, a new day, payday and restoring. **Merge only when it's green.** Read its log like this:
+
+```
+gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -v SHOT: | grep -E 'PHONE|CRASH' -A5
+```
+
+- `PHONE FAIL <step>` says what was on screen instead. `SHOT:<name>:<part>:` lines are screenshots in base64. Join the parts and look at them, also when everything passed.
+- A new feature gets a step in the journey. Steps follow each other, so a new spend changes the amounts after it.
+- Messages with Undo are gone after ten seconds. Use `tap(find("Undo"))`, which looks once.
+
+The `sign` job makes the APK to install (`mabele-apk`). It runs by itself after `phone`, with the key from the `signing` environment. Don't move the key's secrets into `apk` or any step that runs code from the repo.
 
 ## Where things are
 
@@ -95,6 +105,7 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 
 - They live in `app/src/test` and run with Robolectric.
 - `PastBudgetsTest` uses a real in-memory database. Copy that for new storage tests; the fake DAO is only for the older sums.
+- Test how the app starts with `ColdStartTest`, which loads nothing beforehand. Other tests load everything first, and that hides crashes.
 - To see a screen without a phone, call `printScreenshot` in a test and set `showStandardStreams = true` in `app/build.gradle.kts`. The image is in the CI log as base64 `SHOT:` lines. Take both out before merging.
 - Don't use `runBlocking` in a UI test after the screen is up. Saving needs the main thread, so it deadlocks. Wait on LiveData instead.
 - To store something in a test while a view model is running, use `waitFor` from `testUtils.kt`, not `runBlocking`.

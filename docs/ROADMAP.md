@@ -60,7 +60,7 @@ Sync, accounts, a server, and recurring commitments like subscriptions. Revisit 
 | 2026-12-29 | Fork Buckwheat instead of continuing Budget Calendar | The Android app, keypad and widgets already work well |
 | 2026-12-29 | Keep the original package names | Upstream fixes stay easy to merge |
 | 2026-12-29 | Icon stays rust red, not wallpaper colours | It has to look different from Buckwheat |
-| 2026-12-29 | Tests run on the JVM, not an emulator | Faster, and they run on every PR |
+| 2026-12-29 | Tests run on the JVM, not an emulator | Faster, and they run on every PR. Since 2026-12-31 the finished app is also used on a virtual phone |
 | 2026-12-29 | Only closed budgets get their own record | The current budget keeps working as before, and existing data needs no conversion |
 | 2026-12-29 | A missing database migration crashes the app instead of wiping data | Losing history silently is worse |
 | 2026-12-29 | Lowering a budget is recorded too, as money taken out | Any change to the budget should leave a trace |
@@ -70,5 +70,6 @@ Sync, accounts, a server, and recurring commitments like subscriptions. Revisit 
 | 2026-12-30 | Calories have their own table and daily number, and nothing rolls over | Money rolls over. Food shouldn't, or one big day would shrink the next |
 | 2026-12-30 | The app doesn't work out a calorie number, and won't take 800 or less | That's a doctor's job |
 | 2026-12-30 | A repeated budget starts on its own day, even if the app is opened later | Payday doesn't move because you were busy |
+| 2026-12-31 | Every PR is tried on a virtual phone, and only signed if that works | Two crashes on opening got past 155 tests, because none of them opened the real app |
 | 2026-12-31 | The app lock uses the phone's own fingerprint or PIN, and does nothing on a phone without one | A password of its own could be forgotten, and there'd be no way back to the data |
 | 2026-12-30 | Backups are plain JSON, not a copy of the database | It can be checked before it replaces anything, and read without the app |
