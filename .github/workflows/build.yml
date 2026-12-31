@@ -58,11 +58,60 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+  # Uses the app on a real Android, the way a person would. The tests in "apk" run without a phone,
+  # and missed two crashes on opening because of that.
+  phone:
+    needs: apk
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: mabele-unsigned-do-not-install
+          path: new
+
+      # The journey starts in this one, so every PR also proves that updating keeps the data
+      - name: Get the last build of master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list --branch master --event push --workflow build.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$run" --name mabele-unsigned-do-not-install --dir old
+
+      # Every build has another throwaway key, and Android only updates an app with the same one
+      - name: Give both the same key
+        run: |
+          keytool -genkeypair -keystore phone.jks -storepass android -keypass android -alias phone \
+            -keyalg RSA -dname CN=phone -validity 1000
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for build in old new; do
+            "$tools/apksigner" sign --ks phone.jks --ks-pass pass:android --out $build.apk $build/*.apk
+          done
+
+      - name: Start the phone
+        run: phone/start.sh
+
+      - name: Use the app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          pip install --break-system-packages --quiet pillow uiautomator2==3.17.0
+          python3 -u phone/journey.py new.apk old.apk
+
+      - if: failure()
+        run: tail -50 emulator.log
+
   # The key lives in the "signing" environment.
   # Kept apart from "apk" so it never holds up a merge, and so no code from the
   # repo runs while the key is around. Skipped on master: the PR build was the same code.
   sign:
-    needs: apk
+    # Nothing gets signed before it has opened on a phone
+    needs: [apk, phone]
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
