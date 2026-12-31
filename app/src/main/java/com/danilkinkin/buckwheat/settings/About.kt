@@ -1,12 +1,11 @@
 package com.danilkinkin.buckwheat.settings
 
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import com.danilkinkin.buckwheat.base.ClickableText
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -35,8 +34,6 @@ fun About(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge
     ) {
-        val contentColor = LocalContentColor.current
-
         Column(Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.about),
@@ -49,61 +46,25 @@ fun About(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            val annotatedString = buildAnnotatedString {
-                withStyle(style = SpanStyle(color = contentColor)) {
-                    append("${stringResource(R.string.based_on)} ")
-                }
-
-                pushStringAnnotation(
-                    tag = "developer",
-                    annotation = "https://danilkinkin.com",
-                )
-                withStyle(
-                    style = SpanStyle(color = MaterialTheme.colorScheme.primary)
-                ) {
-                    append("@danilkinkin ")
-                }
-
-                appendInlineContent("openInBrowser")
-
-                pop()
-            }
-
-            ClickableText(
-                text = annotatedString,
-                inlineContent = mapOf(
-                    "openInBrowser" to InlineTextContent(
-                        Placeholder(
-                            MaterialTheme.typography.bodyLarge.fontSize,
-                            MaterialTheme.typography.bodyLarge.fontSize,
-                            PlaceholderVerticalAlign.TextCenter,
-                        )
-                    ) {
-                        Icon(
-                            tint = MaterialTheme.colorScheme.primary,
-                            painter = painterResource(R.drawable.ic_open_in_browser_small),
-                            contentDescription = null,
-                        )
-                    }
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                onClick = { offset ->
-                    annotatedString.getStringAnnotations(
-                        tag = "developer",
-                        start = offset,
-                        end = offset,
-                    ).firstOrNull()?.let {
-                        openInBrowser(
-                            context,
-                            "https://danilkinkin.com",
-                        )
-                    }
-
-                },
-            )
+            Credit(stringResource(R.string.made_by), "@yushirm", "https://github.com/yushirm")
+            Spacer(modifier = Modifier.height(4.dp))
+            Credit(stringResource(R.string.based_on), "@danilkinkin", "https://danilkinkin.com")
             Spacer(modifier = Modifier.height(24.dp))
             DescriptionButton(
-                title = { Text(stringResource(R.string.contribute)) },
+                title = { Text(stringResource(R.string.help_mabele)) },
+                icon = painterResource(R.drawable.ic_github),
+                colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primary),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    top = 12.dp,
+                    bottom = 12.dp,
+                    end = 12.dp,
+                ),
+                onClick = { openInBrowser(context, "https://github.com/yushirm/mabele") },
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            DescriptionButton(
+                title = { Text(stringResource(R.string.support_buckwheat)) },
                 icon = painterResource(R.drawable.ic_contribute),
                 colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primary),
                 contentPadding = PaddingValues(
@@ -141,6 +102,33 @@ fun About(
                 },
             )
         }
+    }
+}
+
+/** Someone's name, that opens their page. */
+@Composable
+private fun Credit(text: String, name: String, link: String) {
+    val context = LocalContext.current
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clickable { openInBrowser(context, link) },
+    ) {
+        Text(
+            text = buildAnnotatedString {
+                append("$text ")
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append(name) }
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Icon(
+            tint = MaterialTheme.colorScheme.primary,
+            painter = painterResource(R.drawable.ic_open_in_browser_small),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 

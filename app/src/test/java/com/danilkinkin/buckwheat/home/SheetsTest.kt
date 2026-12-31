@@ -259,6 +259,16 @@ class SheetsTest {
     }
 
     @Test
+    fun aboutNamesBothMakers() {
+        show(SETTINGS_SHEET)
+
+        scrollTo("Mabele on GitHub").assertIsDisplayed()
+        compose.onNodeWithText("Made by @yushirm").assertIsDisplayed()
+        compose.onNodeWithText("A fork of Buckwheat by @danilkinkin").assertIsDisplayed()
+        scrollTo("Support Buckwheat").assertIsDisplayed()
+    }
+
+    @Test
     fun aPhoneWithoutAPinCannotLockTheApp() {
         show(SETTINGS_SHEET)
 
