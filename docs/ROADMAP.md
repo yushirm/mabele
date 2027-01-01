@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Can't go online** (0.29.3). Mabele never did, and now Android won't let it: the app doesn't have the permission. An unused library is gone too.
 - **Works with a screen reader** (0.29.2). Every button has a name now, and today's amount is read as one number instead of digit by digit.
 - **Steadier** (0.29.1). The waves behind the amounts stand still when your phone has animations turned off, instead of starting over without a pause. Percentages are whole numbers now.
 - **Work with an AI** (0.29.0), in Settings and in the budget. Share or copy your whole budget as a text any AI can read. For bank statements, copy the instructions, give them to your AI with the statement and paste its answer. It shows what's new, leaves out what you logged already, and saves nothing until you say so. It can be undone. Sharing a list with Mabele works too, and so does opening a CSV file.

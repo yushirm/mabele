@@ -143,6 +143,13 @@ else:
     step(set_up)
 
 @step
+def cannot_go_online():
+    wanted = re.findall(r"android\.permission\.\w+", shell(f"dumpsys package {APP}").split("requested permissions:")[1].split("install permissions:")[0])
+    print("PERMISSIONS", wanted)
+    assert "android.permission.USE_BIOMETRIC" in wanted
+    assert "android.permission.INTERNET" not in wanted
+
+@step
 def a_spend():
     spend("45")
     settled("255")
