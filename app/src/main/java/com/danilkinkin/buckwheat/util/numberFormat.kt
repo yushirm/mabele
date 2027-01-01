@@ -4,6 +4,7 @@ import android.content.Context
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.*
 
@@ -26,7 +27,7 @@ fun numberFormat(
     trimDecimalPlaces: Boolean = false,
     forceShowAfterDot: Boolean = false,
     maximumFractionDigits: Int = if (forceShowAfterDot) 5 else 2,
-    minimumFractionDigits: Int = if (forceShowAfterDot) 1 else 0,
+    minimumFractionDigits: Int? = if (forceShowAfterDot) 1 else null,
 ): String {
     var valueFinal = value
     var decimalPlace = ""
@@ -37,7 +38,6 @@ fun numberFormat(
     }
 
     formatter.maximumFractionDigits = maximumFractionDigits
-    formatter.minimumFractionDigits = minimumFractionDigits
 
     if (currency.type === ExtendCurrency.Type.FROM_LIST) formatter.currency =
         Currency.getInstance(currency.value)
@@ -66,6 +66,12 @@ fun numberFormat(
         }
     }
 
+
+    // 15.50 and not 15.5, but 15 and not 15.00
+    val hasCents = valueFinal.setScale(2, RoundingMode.HALF_EVEN).remainder(BigDecimal.ONE).signum() != 0
+
+    formatter.minimumFractionDigits = minimumFractionDigits
+        ?: if (hasCents && decimalPlace.isEmpty() && maximumFractionDigits >= 2) 2 else 0
 
     var formattedValue = formatter.format(valueFinal)
 
