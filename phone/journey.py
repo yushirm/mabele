@@ -294,8 +294,10 @@ def rename_a_tag():
     tap("Change this tag")
     shot("rename")
     tap("Name", exact=True)
-    # The tap puts the cursor in the middle of the word
+    # The tap puts the cursor in the middle of the word, and it takes a moment
+    time.sleep(1.5)
     shell("input keyevent MOVE_END")
+    time.sleep(0.5)
     shell("input text Box")
     tap("Save", exact=True)
     find("LunchBox")
