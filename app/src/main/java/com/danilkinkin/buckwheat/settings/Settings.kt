@@ -29,6 +29,7 @@ import com.danilkinkin.buckwheat.calories.CaloriesRow
 import com.danilkinkin.buckwheat.lock.LockRow
 import com.danilkinkin.buckwheat.reminder.ReminderRow
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.wallet.ExportEverythingRow
 
 const val SETTINGS_SHEET = "settings"
 
@@ -71,6 +72,7 @@ fun Settings(
                 LockRow()
                 CaloriesRow()
                 AiRow()
+                ExportEverythingRow(activityResultRegistryOwner)
                 BackupRows(activityResultRegistryOwner)
                 AutoBackupRow(activityResultRegistryOwner)
                 TextRow(

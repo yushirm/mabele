@@ -13,10 +13,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.danilkinkin.buckwheat.appTheme
 import com.danilkinkin.buckwheat.settingsDataStore
 import com.danilkinkin.buckwheat.ui.harmonize.palettes.CorePalette
+import com.danilkinkin.buckwheat.util.combineColors
 import kotlinx.coroutines.flow.first
 
 
-enum class ThemeMode { LIGHT, NIGHT, SYSTEM }
+enum class ThemeMode { LIGHT, NIGHT, SYSTEM, BLACK }
 
 fun darkColorScheme(): ColorScheme {
     val palette = CorePalette.contentOf(colorSeed.toArgb())
@@ -94,10 +95,28 @@ fun lightColorScheme(): ColorScheme {
 @Composable
 fun isNightMode(): Boolean = when (LocalContext.current.appTheme) {
     ThemeMode.LIGHT -> false
-    ThemeMode.NIGHT -> true
+    ThemeMode.NIGHT, ThemeMode.BLACK -> true
     else -> isSystemInDarkTheme()
 }
 
+
+/** Real black, which an OLED screen doesn't have to light up. Everything on top gets darker along with it. */
+private fun ColorScheme.onBlack(): ColorScheme {
+    fun Color.darker() = combineColors(Color.Black, this, 0.5f)
+
+    return copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceBright = surfaceBright.darker(),
+        surfaceVariant = surfaceVariant.darker(),
+        surfaceContainerLowest = Color.Black,
+        surfaceContainerLow = surfaceContainerLow.darker(),
+        surfaceContainer = surfaceContainer.darker(),
+        surfaceContainerHigh = surfaceContainerHigh.darker(),
+        surfaceContainerHighest = surfaceContainerHighest.darker(),
+    )
+}
 
 @Composable
 fun BuckwheatTheme(
@@ -116,7 +135,7 @@ fun BuckwheatTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (LocalContext.current.appTheme == ThemeMode.BLACK && darkTheme) colorScheme.onBlack() else colorScheme,
         shapes = shapes,
         typography = typography(LocalContext.current),
         content = content

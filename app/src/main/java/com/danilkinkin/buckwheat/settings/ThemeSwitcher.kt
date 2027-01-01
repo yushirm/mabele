@@ -45,6 +45,7 @@ fun ThemeSwitcher(appViewModel: AppViewModel = hiltViewModel()) {
         endCaption = when (context.appTheme) {
             ThemeMode.LIGHT -> stringResource(R.string.theme_light)
             ThemeMode.NIGHT -> stringResource(R.string.theme_dark)
+            ThemeMode.BLACK -> stringResource(R.string.theme_black)
             ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
         },
     )
@@ -90,6 +91,11 @@ fun ThemeSwitcherDialog(onClose: () -> Unit) {
                 checked = context.appTheme == ThemeMode.NIGHT,
                 onValueChange = { handleSwitchTheme(ThemeMode.NIGHT) },
                 text = stringResource(R.string.theme_dark),
+            )
+            CheckedRow(
+                checked = context.appTheme == ThemeMode.BLACK,
+                onValueChange = { handleSwitchTheme(ThemeMode.BLACK) },
+                text = stringResource(R.string.theme_black),
             )
             CheckedRow(
                 checked = context.appTheme == ThemeMode.SYSTEM,
