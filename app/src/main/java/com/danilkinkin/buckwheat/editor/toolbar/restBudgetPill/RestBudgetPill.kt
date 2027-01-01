@@ -87,23 +87,7 @@ fun RowScope.RestBudgetPill(
         onDispose { }
     }
 
-    val shift = remember { Animatable(0f) }
     val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        fun anim() {
-            coroutineScope.launch {
-                shift.animateTo(
-                    1f,
-                    animationSpec = FloatTweenSpec(4000, 0, LinearEasing)
-                )
-                shift.snapTo(0f)
-                anim()
-            }
-        }
-
-        anim()
-    }
     val percentWithNewSpentAnimated = animateFloatAsState(
         label = "percentWithNewSpentAnimated",
         targetValue = percentWithNewSpent,

@@ -1,9 +1,6 @@
 package com.danilkinkin.buckwheat.analytics
 
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FloatTweenSpec
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -15,9 +12,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.WavyShape
+import com.danilkinkin.buckwheat.base.rememberWave
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.colorBad
@@ -34,7 +31,6 @@ import com.danilkinkin.buckwheat.util.combineColors
 import com.danilkinkin.buckwheat.util.harmonize
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toPalette
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -49,33 +45,17 @@ fun SpendsBudgetCard(
 ) {
     val context = LocalContext.current
     
-    val percent = remember { BigDecimal(1).minus(spend.divide(budget, 4, RoundingMode.HALF_EVEN)) }
+    val percent = remember(spend, budget) { BigDecimal(1).minus(spend.divide(budget, 4, RoundingMode.HALF_EVEN)) }
 
-    val percentFormatted = remember {
+    val percentFormatted = remember(percent) {
         val formatter = NumberFormat.getNumberInstance(Locale.getDefault())
-        formatter.maximumFractionDigits = 2
+        formatter.maximumFractionDigits = 0
         formatter.minimumFractionDigits = 0
 
         formatter.format(BigDecimal(1).minus(percent).multiply(BigDecimal(100)))
     }
 
-    val shift = remember { Animatable(0f) }
-    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        fun anim() {
-            coroutineScope.launch {
-                shift.animateTo(
-                    1f,
-                    animationSpec = FloatTweenSpec(4000, 0, LinearEasing)
-                )
-                shift.snapTo(0f)
-                anim()
-            }
-        }
-
-        anim()
-    }
+    val shift by rememberWave()
 
     val harmonizedColor = toPalette(harmonize(
         combineColors(
@@ -115,7 +95,7 @@ fun SpendsBudgetCard(
                         shape = WavyShape(
                             period = 30.dp,
                             amplitude = 2.dp,
-                            shift = shift.value,
+                            shift = shift,
                         ),
                     )
                     .fillMaxHeight()

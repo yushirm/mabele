@@ -1,9 +1,6 @@
 package com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FloatTweenSpec
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -14,11 +11,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
@@ -28,9 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.base.WavyShape
+import com.danilkinkin.buckwheat.base.rememberWave
 import com.danilkinkin.buckwheat.util.HarmonizedColorPalette
 import com.danilkinkin.buckwheat.util.clamp
-import kotlinx.coroutines.launch
 import kotlin.math.ceil
 
 
@@ -53,23 +48,7 @@ fun BackgroundProgress(
         animationSpec = TweenSpec(300),
     ).value
 
-    val shift = remember { Animatable(0f) }
-    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        fun anim() {
-            coroutineScope.launch {
-                shift.animateTo(
-                    1f,
-                    animationSpec = FloatTweenSpec(4000, 0, LinearEasing)
-                )
-                shift.snapTo(0f)
-                anim()
-            }
-        }
-
-        anim()
-    }
+    val shift by rememberWave()
 
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
@@ -87,7 +66,7 @@ fun BackgroundProgress(
 
                                 moveTo(
                                     size.width - amplitude,
-                                    -halfPeriod * 2.5f + halfPeriod * 2 * shift.value
+                                    -halfPeriod * 2.5f + halfPeriod * 2 * shift
                                 )
                                 repeat(ceil(size.height / halfPeriod + 3).toInt()) { i ->
                                     relativeQuadraticBezierTo(
@@ -123,7 +102,7 @@ fun BackgroundProgress(
                     shape = WavyShape(
                         period = 30.dp,
                         amplitude = percentWithNewSpentAnimated.clamp(0.96f, 1f) * 2.dp,
-                        shift = shift.value,
+                        shift = shift,
                     ),
                 )
                 .fillMaxHeight()
