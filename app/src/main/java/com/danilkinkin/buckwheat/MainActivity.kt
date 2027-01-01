@@ -37,6 +37,7 @@ import com.danilkinkin.buckwheat.lock.AppLock
 import com.danilkinkin.buckwheat.lock.LockScreen
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.share.sharedText
+import com.danilkinkin.buckwheat.share.spendLink
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.ThemeMode
 import com.danilkinkin.buckwheat.ui.syncTheme
@@ -85,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openedWith(intent: Intent) {
         intent.sharedText()?.let { appViewModel.sharedText.value = it }
+        intent.spendLink()?.let { appViewModel.spendLink.value = it }
         intent.shortcut()?.let { appViewModel.shortcut.value = it }
     }
 

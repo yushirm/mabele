@@ -10,6 +10,13 @@
     <!-- Nothing in Mabele goes online. This keeps a library from asking for it. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     
+    <!-- To know whether there's an app that can listen -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:name=".Application"
         android:allowBackup="true"
@@ -89,6 +96,13 @@
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- mabele://spend?amount=45.50&amp;tag=Lunch -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mabele" />
             </intent-filter>
         </activity>
     </application>

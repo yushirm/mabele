@@ -24,6 +24,9 @@ val autoBackupFailedStoreKey = booleanPreferencesKey("autoBackupFailed")
 /** Minutes after midnight. Missing when the reminder is off. */
 val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 
+/** What one unit of another currency costs, as it was typed last. */
+val exchangeRateStoreKey = stringPreferencesKey("exchangeRate")
+
 val appLockStoreKey = booleanPreferencesKey("appLock")
 
 enum class TUTORIAL_STAGE {
@@ -78,6 +81,12 @@ class SettingsRepository @Inject constructor(
         context.settingsDataStore.edit {
             it[name.key] = TUTORIAL_STAGE.PASSED.name
         }
+    }
+
+    fun getExchangeRate() = context.settingsDataStore.data.map { it[exchangeRateStoreKey] ?: "" }
+
+    suspend fun setExchangeRate(rate: String) {
+        context.settingsDataStore.edit { it[exchangeRateStoreKey] = rate }
     }
 
     fun isAppLockOn() = context.settingsDataStore.data.map { it[appLockStoreKey] ?: false }

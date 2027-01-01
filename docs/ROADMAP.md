@@ -10,6 +10,9 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Split a bill** (0.32.0). Type an amount and tap Split to share it between people, add a tip or change it from another currency. It remembers your last exchange rate, because Mabele can't look one up.
+- **Say it** (0.32.0). Tap Speak and say 45 rand for lunch. Your phone's own speech app does the listening.
+- **Links** (0.32.0). mabele://spend?amount=45.50&tag=Lunch fills in the keypad, for an NFC sticker, a shortcut app or an AI. Nothing is saved until you press the tick.
 - **Can I buy it?** (0.31.0). In the budget, and when you press long on the icon. Type a price and it says yes, no, or what it does to the days after. Keep things for later in a list, and see for each one whether it fits today or from which day. Nothing changes until you log it.
 - **Newer libraries** (0.30.0). Everything Mabele is built with is up to date, apart from Kotlin, which waits for Hilt.
 - **No waiting on itself** (0.29.5). While opening, the app stopped everything to read its settings, and that reading could need the same thread. It never went wrong in a version you had, but it did with newer libraries.

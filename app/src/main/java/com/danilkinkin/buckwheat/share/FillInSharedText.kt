@@ -28,6 +28,17 @@ fun FillInSharedText(
     val listActions = rememberListActions(appViewModel)
     val nothingFound = stringResource(R.string.no_amount_in_text)
 
+    val link by appViewModel.spendLink.observeAsState()
+
+    LaunchedEffect(link) {
+        val spend = link ?: return@LaunchedEffect
+
+        editorViewModel.resetEditingSpent()
+        editorViewModel.isMoneyIn.value = spend.isMoneyIn
+        editorViewModel.fillIn(UsualSpend(spend.amount, spend.tag))
+        appViewModel.spendLink.value = null
+    }
+
     LaunchedEffect(text) {
         val shared = text ?: return@LaunchedEffect
         val amount = readAmount(shared)

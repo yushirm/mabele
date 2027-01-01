@@ -49,6 +49,10 @@ date,amount,tag,type
 
 Mabele shows you what it found and leaves out what you logged already. Nothing is saved until you say so.
 
+## Links
+
+`mabele://spend?amount=45.50&tag=Lunch` opens the app with that on the keypad, and `mabele://moneyin?amount=500` does it for money in. Put one on an NFC sticker by the coffee machine, or use it in an app like Tasker. You still press the tick yourself.
+
 ## Building it
 
 You'll need JDK 17 and the Android SDK (API 36).
