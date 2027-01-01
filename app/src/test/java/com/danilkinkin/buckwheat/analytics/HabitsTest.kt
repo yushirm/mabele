@@ -90,4 +90,48 @@ class HabitsTest {
 
         assertEquals(null, habits(spends, 21).expensiveDay)
     }
+
+    private fun tagged(amount: Int, day: LocalDate, tag: String) = spend(amount, day).copy(comment = tag)
+
+    @Test
+    fun theTagThatChangedMost() {
+        val before = start.minusDays(10)
+        val last = past(before, 10, tagged(100, before, "Groceries"), tagged(50, before, "Lunch"))
+        val now = listOf(tagged(20, start, "groceries"), tagged(60, start, "Lunch"))
+
+        // 20 - 100, and lunch only changed by 10
+        assertEquals(TagChange("groceries", (-80).toBigDecimal().setScale(2)), habits(now, 3, last).tagChange)
+        // 10 of the 150 from last time is too little to mention
+        val same = listOf(tagged(100, start, "Groceries"), tagged(60, start, "Lunch"))
+        assertEquals(null, habits(same, 3, last).tagChange)
+    }
+
+    private fun amount(amount: Int, day: LocalDate) =
+        Transaction(TransactionType.SET_DAILY_BUDGET, amount.toBigDecimal(), day.toDate())
+
+    @Test
+    fun daysInARow() {
+        val spends = listOf(spend(150, start), spend(100, start.plusDays(1)), spend(30, start.plusDays(3)))
+        val transactions = (listOf(amount(100, start)) + spends).sortedBy { it.date }
+        fun after(days: Long) = habitsOf(spends, rand, start, start.plusDays(days), emptyList(), transactions).daysInARow
+
+        // The first day was 50 over. Exactly 100 is still within it.
+        assertEquals(3, after(4))
+        assertEquals(null, after(3))
+        assertEquals(null, habits(spends, 4).daysInARow)
+    }
+
+    @Test
+    fun weekendsNextToWeekdays() {
+        // 10 on every weekday, and 30 on every weekend day
+        val spends = (0L until 14).map { start.plusDays(it) }
+            .map { spend(if (it.dayOfWeek >= DayOfWeek.SATURDAY) 30 else 10, it) }
+
+        assertEquals(
+            Weekends(30.toBigDecimal().setScale(2), 10.toBigDecimal().setScale(2)),
+            habits(spends, 14).weekends,
+        )
+        // 13 days are too few
+        assertEquals(null, habits(spends, 13).weekends)
+    }
 }

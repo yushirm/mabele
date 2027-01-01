@@ -40,6 +40,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
@@ -68,6 +69,7 @@ fun Analytics(
     val spends = allSpends.withoutFullRefunds()
     val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
 
@@ -149,10 +151,16 @@ fun Analytics(
                                 start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
                                 until = if (periodFinished) lastDay.plusDays(1) else LocalDate.now(),
                                 pastBudgets = pastBudgets,
+                                transactions = transactions,
                             )
                             if (!habits.isEmpty) {
                                 Spacer(modifier = Modifier.height(16.dp))
                                 HabitsCard(habits, spendsViewModel.currency.value!!)
+                            }
+                            val usedLimits = remember(limits, allSpends) { usedLimits(limits, allSpends) }
+                            if (usedLimits.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                LimitsCard(usedLimits, spendsViewModel.currency.value!!)
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(

@@ -116,6 +116,25 @@ class PastBudgetsScreenTest {
     }
 
     @Test
+    fun putsBudgetsSideBySide() {
+        dao.insert(Transaction(TransactionType.SPENT, BigDecimal(500), day(2)))
+        dao.closeCurrent(BudgetPeriod(BigDecimal(1000), "ZAR", day(1), day(10), null))
+        dao.insert(Transaction(TransactionType.SPENT, BigDecimal(300), day(12)))
+        dao.closeCurrent(BudgetPeriod(BigDecimal(1000), "ZAR", day(11), day(30), day(20)))
+
+        compose.setContent {
+            BuckwheatTheme { PastBudgets(spendsViewModel, appViewModel) }
+        }
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText("What you spent a day").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // 500 / 10 days, and 300 / 10 because it ended early
+        compose.onNodeWithText("R50").assertIsDisplayed()
+        compose.onNodeWithText("R30").assertIsDisplayed()
+    }
+
+    @Test
     fun showsTopUps() {
         show(
             1 to 50,
