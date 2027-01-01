@@ -273,6 +273,39 @@ def work_with_an_ai():
     equal("185", today())
 
 @step
+def split_it():
+    open_app()
+    keys("90")
+    tap("Split", exact=True)
+    time.sleep(1)
+    tap("One person more")
+    tap("One person more")
+    find("30 for you")
+    tap("In another currency")
+    tap("What one costs")
+    time.sleep(1)
+    shell("input text 2.5")
+    # 90 * 2.5 / 3
+    find("75 for you")
+    shot("split")
+    tap("Use this")
+    time.sleep(1)
+    shot("split_done")
+    # Today has 185, and it's not saved yet
+    settled("110")
+    open_app()
+    settled("185")
+
+@step
+def open_a_link():
+    shell(f"am start -W -a android.intent.action.VIEW -d 'mabele://spend?amount=12.50\\&tag=Lunch'")
+    find("12.5", where=lambda n: n.kind == "EditText")
+    find("Lunch")
+    shot("link")
+    open_app()
+    settled("185")
+
+@step
 def can_i_buy_it():
     home()
     shell(f"am start -W -n {ACTIVITY} -a {APP}.BUY")

@@ -569,6 +569,32 @@ class MoneyInScreenTest {
     }
 
     @Test
+    fun splitsWhatIsTyped() {
+        showKeypad()
+        compose.onNodeWithText("Split").assertDoesNotExist()
+        type("100+20")
+        compose.onNodeWithText("Split").performClick()
+        settle()
+        repeat(3) {
+            compose.onNodeWithContentDescription("One person more").performClick()
+            settle()
+        }
+        compose.onNodeWithText("10%").performClick()
+        settle()
+        // 120 and a tip of 12, for four
+        compose.onNodeWithText("R33 for you").assertIsDisplayed()
+        compose.onNodeWithText("Use this").performClick()
+        settle()
+        // Nothing is saved by itself
+        assertEquals(1, spendsViewModel.spends.value!!.size)
+        save()
+
+        eventually {
+            assertEquals(BigDecimal("33.00"), spendsViewModel.spends.value!!.last().value.setScale(2))
+        }
+    }
+
+    @Test
     fun aScreenReaderCanRemoveASpend() {
         show { History() }
         settle()

@@ -326,6 +326,22 @@
   <string name="wish_from">Fits on %1$s if you spend nothing until then</string>
   <string name="wish_later">Comes off the days after today</string>
   <string name="wish_no">More than you have left</string>
+  <string name="work_out">Split, tip or other currency</string>
+  <string name="work_out_button">Split</string>
+  <string name="work_out_share">%1$s for you</string>
+  <plurals name="work_out_people">
+    <item quantity="one">Only me</item>
+    <item quantity="other">%1$d people</item>
+  </plurals>
+  <string name="work_out_fewer">One person less</string>
+  <string name="work_out_more">One person more</string>
+  <string name="work_out_tip">Tip</string>
+  <string name="work_out_foreign">In another currency</string>
+  <string name="work_out_rate">What one costs</string>
+  <string name="work_out_rate_hint">If a dollar costs 18.50, type 18.50</string>
+  <string name="work_out_use">Use this</string>
+  <string name="speak">Speak</string>
+  <string name="speak_prompt">Say it, like 45 rand for lunch</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

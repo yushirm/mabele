@@ -34,6 +34,7 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
+import com.danilkinkin.buckwheat.editor.workOut.EntryHelper
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -61,6 +62,9 @@ fun NewEntrySwitches(
     val firstDay = startPeriodDate?.toLocalDate() ?: LocalDate.now()
 
     SwitchesRow {
+        if (!isMoneyIn && !isCalories && finishPeriodDate != null && EntryHelper(spendsViewModel, editorViewModel)) {
+            Spacer(Modifier.width(8.dp))
+        }
         // On the first day there's no other day to pick
         if (!isMoneyIn && !isCalories && firstDay.isBefore(LocalDate.now())) {
             EditorSwitch(
@@ -141,7 +145,7 @@ private fun SwitchesRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // All three don't fit on a small screen
+            // All of them don't fit on a small screen
             .horizontalScroll(rememberScrollState(), reverseScrolling = true)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.End,
@@ -151,7 +155,7 @@ private fun SwitchesRow(content: @Composable RowScope.() -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditorSwitch(
+fun EditorSwitch(
     isOn: Boolean,
     label: String,
     icon: Int = if (isOn) R.drawable.ic_apply else R.drawable.ic_add,

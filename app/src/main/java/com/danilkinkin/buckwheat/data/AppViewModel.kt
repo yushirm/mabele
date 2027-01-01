@@ -16,6 +16,7 @@ import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.effects.ConfettiController
 import com.danilkinkin.buckwheat.home.Shortcut
+import com.danilkinkin.buckwheat.share.SpendLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -100,6 +101,15 @@ class AppViewModel @Inject constructor(
 
     /** Text shared from another app, until the keypad has taken the amount from it. */
     val sharedText = MutableLiveData<String?>(null)
+
+    /** From a mabele:// link, until it's on the keypad. */
+    val spendLink = MutableLiveData<SpendLink?>(null)
+
+    val exchangeRate = settingsRepository.getExchangeRate().asLiveData()
+
+    fun setExchangeRate(rate: String) {
+        viewModelScope.launch { settingsRepository.setExchangeRate(rate) }
+    }
 
     /** Picked by pressing long on the app's icon. */
     val shortcut = MutableLiveData<Shortcut?>(null)
