@@ -28,4 +28,13 @@
             android:targetPackage="io.github.yushirm.mabele"
             android:targetClass="com.danilkinkin.buckwheat.MainActivity" />
     </shortcut>
+    <shortcut
+        android:shortcutId="buy"
+        android:icon="@drawable/ic_shortcut_buy"
+        android:shortcutShortLabel="@string/can_i_buy">
+        <intent
+            android:action="io.github.yushirm.mabele.BUY"
+            android:targetPackage="io.github.yushirm.mabele"
+            android:targetClass="com.danilkinkin.buckwheat.MainActivity" />
+    </shortcut>
 </shortcuts>

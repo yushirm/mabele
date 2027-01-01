@@ -43,6 +43,8 @@ import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
+import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
 import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -248,6 +250,37 @@ class SheetsTest {
         assertEquals("90", editor.rawSpentValue.value)
         assertEquals("Lunch", editor.currentComment.value)
         assertEquals(3, spendsViewModel.spends.value!!.size)
+        assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+    }
+
+    @Test
+    fun canIBuyIt() {
+        show(CAN_I_BUY_SHEET)
+        val (price, name) = compose.onAllNodes(hasSetTextAction()).let { it[0] to it[1] }
+
+        // 1000 - 270 = 730 left for 7 days. Today's amount is still the 100 it was set to.
+        price.performTextReplacement("60")
+        settle()
+        compose.onNodeWithText("Yes").assertIsDisplayed()
+        compose.onNodeWithText("R40 left for the rest", substring = true).assertIsDisplayed()
+
+        price.performTextReplacement("800")
+        settle()
+        // 800 - 730
+        compose.onNodeWithText("that's R70 short", substring = true).assertIsDisplayed()
+
+        name.performTextReplacement("Headphones")
+        settle()
+        compose.onNodeWithText("Keep for later").performClick()
+        settleUntil { spendsViewModel.wishes.value == listOf(Wish("Headphones", BigDecimal("800.00"))) }
+        compose.onNodeWithText("More than you have left").assertIsDisplayed()
+
+        compose.onNodeWithText("Headphones").performClick()
+        settle()
+        compose.onNodeWithText("Log it").performClick()
+        settle()
+        val editor = ViewModelProvider(owner)[EditorViewModel::class.java]
+        assertEquals("800" to "Headphones", editor.rawSpentValue.value to editor.currentComment.value)
         assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
     }
 

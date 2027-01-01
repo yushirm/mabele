@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.util.countDaysToToday
@@ -51,6 +52,7 @@ class SpendsViewModel @Inject constructor(
     val repeat = spendsRepository.getRepeat().asLiveData()
     val isRepeatWithRest = spendsRepository.isRepeatWithRest().asLiveData()
 
+    val wishes = spendsRepository.getWishes().asLiveData()
     val tagLimits = spendsRepository.getTagLimits().asLiveData()
 
     var requireDistributionRestedBudget = MutableLiveData(false)
@@ -138,6 +140,14 @@ class SpendsViewModel @Inject constructor(
                 spendsRepository.addSpent(it)
             }
         }
+    }
+
+    fun addWish(wish: Wish) {
+        viewModelScope.launch { spendsRepository.addWish(wish) }
+    }
+
+    fun removeWish(wish: Wish) {
+        viewModelScope.launch { spendsRepository.removeWish(wish) }
     }
 
     fun setTagLimit(tag: String, limit: BigDecimal?) {

@@ -20,7 +20,7 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 import java.math.BigDecimal
 
 /** At most two decimals, with a dot or a comma. */
-private val AMOUNT = Regex("""\d{0,9}([.,]\d{0,2})?""")
+val AMOUNT = Regex("""\d{0,9}([.,]\d{0,2})?""")
 
 /** Null when it's empty or nothing. */
 fun readLimit(text: String): BigDecimal? =

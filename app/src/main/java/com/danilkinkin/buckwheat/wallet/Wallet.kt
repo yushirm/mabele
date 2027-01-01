@@ -26,6 +26,7 @@ import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.Divider
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
@@ -299,6 +300,11 @@ fun Wallet(
                     ),
                 ) {
                     Column {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_buy),
+                            text = stringResource(R.string.can_i_buy),
+                            onClick = { appViewModel.openSheet(PathState(CAN_I_BUY_SHEET)) },
+                        )
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_calendar),
                             text = stringResource(R.string.whole_period),

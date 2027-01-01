@@ -273,6 +273,27 @@ def work_with_an_ai():
     equal("185", today())
 
 @step
+def can_i_buy_it():
+    home()
+    shell(f"am start -W -n {ACTIVITY} -a {APP}.BUY")
+    tap("What does it cost?")
+    time.sleep(1)
+    shell("input text 1000")
+    # 2975 left, and 185 of it is for today: 2790 over 9 days is 310, and 1975 over 9 is 219.44
+    find("from 310 to 219.44")
+    tap("What is it?")
+    time.sleep(1)
+    shell("input text Headphones")
+    shell("input keyevent ESCAPE")
+    shot("can_i_buy")
+    scroll_and_tap("Keep for later")
+    # 185 + 3 times 310 is the first time it's enough
+    find("if you spend nothing until then")
+    shot("wishes")
+    open_app()
+    equal("185", today())
+
+@step
 def shortcuts():
     home()
     shell(f"am start -W -n {ACTIVITY} -a {APP}.DAYS")

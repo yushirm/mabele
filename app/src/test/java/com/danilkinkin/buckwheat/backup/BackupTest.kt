@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
@@ -140,13 +141,14 @@ class BackupTest {
         repository.setRepeat(Repeat.Monthly(25))
         repository.setRepeatWithRest(true)
         repository.setTagLimit("Lunch", 500.toBigDecimal())
+        repository.addWish(Wish("Headphones", 900.toBigDecimal()))
         repository.finishBudget(clock.value)
 
         val stored = context.budgetDataStore.data.first().asMap().mapKeys { it.key.name }
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(15, stored.size)
+        assertEquals(16, stored.size)
         assertEquals(stored, restored)
     }
 

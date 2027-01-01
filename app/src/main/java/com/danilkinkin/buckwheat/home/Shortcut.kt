@@ -8,6 +8,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.asFlow
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
+import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -20,6 +21,7 @@ enum class Shortcut(val action: String) {
     MONEY_IN("io.github.yushirm.mabele.MONEY_IN"),
     FIND("io.github.yushirm.mabele.FIND"),
     DAYS("io.github.yushirm.mabele.DAYS"),
+    BUY("io.github.yushirm.mabele.BUY"),
 }
 
 fun Intent.shortcut(): Shortcut? = Shortcut.entries.find { it.action == action }
@@ -43,6 +45,7 @@ fun OpenShortcut(
             }
             Shortcut.FIND -> appViewModel.openSheet(PathState(FIND_SPENDS_SHEET))
             Shortcut.DAYS -> appViewModel.openSheet(PathState(WHOLE_PERIOD_SHEET))
+            Shortcut.BUY -> appViewModel.openSheet(PathState(CAN_I_BUY_SHEET))
         }
         appViewModel.shortcut.value = null
     }
