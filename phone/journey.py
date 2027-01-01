@@ -629,7 +629,21 @@ def reminder_comes():
     time.sleep(2)
     shot("notification")
     find("Did you spend anything today?")
+    # Straight from the notification, without opening the app
+    tap("Log it", exact=True)
+    time.sleep(1)
+    shell("input text 35%staxi")
+    shot("reply")
+    tap("Send")
+    find("for Taxi")
+    # The tile in the same panel: 331 - 35
+    find("296 left today")
+    shot("replied")
     shell("cmd statusbar collapse")
+    home()
+    time.sleep(3)
+    # The widget was told too, without the app being opened
+    shot("widget_after_reply")
 
 @step
 def next_budget():
@@ -650,17 +664,17 @@ def past_budgets():
     scroll_and_tap("Past budgets")
     time.sleep(1)
     shot("past_budgets")
-    find("Spent 125 of 3100")
-    tap("Spent 125 of 3100")
+    find("Spent 160 of 3100")
+    tap("Spent 160 of 3100")
     scroll_and_tap("Delete this budget")
-    find("Its 4 spends go too")
+    find("Its 5 spends go too")
     tap("Delete", exact=True)
     shot("deleted")
     tap(find("Undo"))
     open_app()
     wallet()
     scroll_and_tap("Past budgets")
-    find("Spent 125 of 3100")
+    find("Spent 160 of 3100")
 
 @step
 def habits():
@@ -676,8 +690,8 @@ def habits():
     scroll_and_tap("View analytics")
     time.sleep(1)
     shot("habits")
-    # Three days in: 50 now, and 125 last time
-    find("75 less than at this point last time")
+    # Three days in: 50 now, and 125 + 35 last time
+    find("110 less than at this point last time")
     find("2 days without spending")
 
 @step

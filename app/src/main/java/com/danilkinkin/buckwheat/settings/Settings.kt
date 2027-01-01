@@ -27,6 +27,7 @@ import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.calories.CaloriesRow
 import com.danilkinkin.buckwheat.lock.LockRow
+import com.danilkinkin.buckwheat.reminder.RecapRow
 import com.danilkinkin.buckwheat.reminder.ReminderRow
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.wallet.ExportEverythingRow
@@ -69,6 +70,7 @@ fun Settings(
                     onTriedWidget()
                 })
                 ReminderRow(activityResultRegistryOwner)
+                RecapRow(activityResultRegistryOwner)
                 LockRow()
                 CaloriesRow()
                 AiRow()

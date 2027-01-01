@@ -10,6 +10,8 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Answer the reminder** (0.35.0). Tap Log it on the evening reminder and type 45 lunch. It's logged without opening the app, and the notification says what it did.
+- **Your week** (0.35.0). Off by default. On Monday morning, what last week cost, how that compares and where most of it went.
 - **Black theme** (0.34.0). Real black, for OLED screens and dark bedrooms.
 - **Export everything** (0.34.0). One CSV with every budget, in Settings. The other export is still there for one budget.
 - **More in the summary** (0.33.0). How many days in a row you stayed within your amount, the tag that changed most since last time, and what a weekend day costs next to a weekday.

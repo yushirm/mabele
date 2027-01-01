@@ -27,6 +27,8 @@ val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 /** What one unit of another currency costs, as it was typed last. */
 val exchangeRateStoreKey = stringPreferencesKey("exchangeRate")
 
+val weekRecapStoreKey = booleanPreferencesKey("weekRecap")
+
 val appLockStoreKey = booleanPreferencesKey("appLock")
 
 enum class TUTORIAL_STAGE {
@@ -87,6 +89,12 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setExchangeRate(rate: String) {
         context.settingsDataStore.edit { it[exchangeRateStoreKey] = rate }
+    }
+
+    fun isWeekRecapOn() = context.settingsDataStore.data.map { it[weekRecapStoreKey] ?: false }
+
+    suspend fun setWeekRecap(on: Boolean) {
+        context.settingsDataStore.edit { it[weekRecapStoreKey] = on }
     }
 
     fun isAppLockOn() = context.settingsDataStore.data.map { it[appLockStoreKey] ?: false }

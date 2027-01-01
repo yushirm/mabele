@@ -21,6 +21,7 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.editor.EditorSwitch
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.share.readSaid
 
 /** Something typed can be split. With nothing typed, it can be said instead. Returns whether it shows anything. */
 @Composable
@@ -38,7 +39,7 @@ fun EntryHelper(
         WorkOutButton(spendsViewModel, editorViewModel, appViewModel)
         true
     } else {
-        SpeakButton(appViewModel)
+        SpeakButton(appViewModel, spendsViewModel)
     }
 }
 
@@ -72,9 +73,10 @@ private fun WorkOutButton(
     )
 }
 
-/** The phone's own app listens and turns it into text. Mabele only gets the words, like from a shared message. */
+/** The phone's own app listens and turns it into text. Mabele only gets the words. */
 @Composable
-private fun SpeakButton(appViewModel: AppViewModel): Boolean {
+private fun SpeakButton(appViewModel: AppViewModel, spendsViewModel: SpendsViewModel): Boolean {
+    val tags by spendsViewModel.tags.observeAsState(emptyList())
     val context = LocalContext.current
     val listen = remember {
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -84,8 +86,11 @@ private fun SpeakButton(appViewModel: AppViewModel): Boolean {
     val canListen = remember { listen.resolveActivity(context.packageManager) != null }
     val listener = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) {
-            appViewModel.sharedText.value =
-                it.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            val said = it.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+            val spend = readSaid(said, tags)
+
+            if (spend == null) appViewModel.showSnackbar(context.getString(R.string.speak_no_amount, said))
+            else appViewModel.spendLink.value = spend
         }
     }
 
