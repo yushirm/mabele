@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **No waiting on itself** (0.29.5). While opening, the app stopped everything to read its settings, and that reading could need the same thread. It never went wrong in a version you had, but it did with newer libraries.
 - **R15.50, not R15.5** (0.29.4). Amounts with cents always have two digits after the dot.
 - **Can't go online** (0.29.3). Mabele never did, and now Android won't let it: the app doesn't have the permission. An unused library is gone too.
 - **Works with a screen reader** (0.29.2). Every button has a name now, and today's amount is read as one number instead of digit by digit.
