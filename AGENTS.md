@@ -97,6 +97,7 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 - Money is `BigDecimal` at scale 2, rounded `HALF_EVEN`. Never `Double` or `Float`. `equals` cares about scale, so `100` and `100.00` are different in tests.
 - `Transaction.copy()` drops `uid`. Set it again before an update, or nothing is saved.
 - No `runBlocking` in the app around anything that reads storage. It blocks the main thread, which the reading may need, and then the app hangs on its splash screen.
+- Anything that changes the budget without the app on screen has to update the widgets itself. They only refresh when the app closes.
 - In the repository, get the time from `GetCurrentDateUseCase`, never `Date()`. Tests depend on it.
 - `INCOME` does not mean salary yet. It's only the starting budget.
 

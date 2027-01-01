@@ -636,9 +636,14 @@ def reminder_comes():
     shot("reply")
     tap("Send")
     find("for Taxi")
+    # The tile in the same panel: 331 - 35
+    find("296 left today")
     shot("replied")
     shell("cmd statusbar collapse")
-    shell("input keyevent BACK")
+    home()
+    time.sleep(3)
+    # The widget was told too, without the app being opened
+    shot("widget_after_reply")
 
 @step
 def next_budget():

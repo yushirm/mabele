@@ -8,12 +8,14 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.danilkinkin.buckwheat.MainActivity
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.util.numberFormat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -40,6 +42,7 @@ class TodayTile : TileService() {
     lateinit var spendsRepository: SpendsRepository
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var showing: Job? = null
 
     override fun onStartListening() {
         super.onStartListening()
@@ -50,14 +53,23 @@ class TodayTile : TileService() {
             return
         }
 
-        scope.launch {
-            val left = spendsRepository.leftToday()
+        showing?.cancel()
+        showing = scope.launch {
+            // Again after every change, because a spend can be logged from a notification in the same panel
+            budgetDataStore.data.collect {
+                val left = spendsRepository.leftToday()
 
-            show(
-                tileText(this@TodayTile, left, spendsRepository.getCurrency().first()),
-                hasMoney = left != null && left.signum() > 0,
-            )
+                show(
+                    tileText(this@TodayTile, left, spendsRepository.getCurrency().first()),
+                    hasMoney = left != null && left.signum() > 0,
+                )
+            }
         }
+    }
+
+    override fun onStopListening() {
+        showing?.cancel()
+        super.onStopListening()
     }
 
     private fun show(text: String, hasMoney: Boolean) {
