@@ -257,6 +257,47 @@
   <string name="help_mabele">Mabele on GitHub</string>
   <string name="support_buckwheat">Support Buckwheat</string>
   <string name="support_mabele">Support Mabele</string>
+  <string name="ai">Work with an AI</string>
+  <string name="ai_description">Ask one about your budget, or let it write down your bank statement</string>
+  <string name="ai_ask">Ask about your budget</string>
+  <string name="ai_ask_description">Gives you your budget and spends as a text that Claude, ChatGPT and others can read. Paste it in a chat and ask away.</string>
+  <string name="ai_with_earlier">Earlier budgets too</string>
+  <string name="ai_share">Share</string>
+  <string name="ai_copy">Copy</string>
+  <string name="ai_statement">Log your bank statement</string>
+  <string name="ai_statement_description">Send your AI the statement with these instructions, and copy its answer. You check it here before anything is saved.</string>
+  <string name="ai_instructions">Copy the instructions</string>
+  <string name="ai_paste">Paste the answer</string>
+  <string name="ai_open_file">Open a CSV file</string>
+  <string name="ai_privacy">Mabele never goes online. Anything you give an AI goes to the company behind it, so take out account numbers first.</string>
+  <string name="ai_copied">Copied</string>
+  <string name="ai_too_long">That didn\'t work. It may be too long, so try without the earlier budgets.</string>
+  <string name="ai_no_list">There\'s no list of spends in that. Copy the whole answer, with the line that starts with date.</string>
+  <string name="ai_no_budget">Sort out today\'s budget first, and then try again</string>
+  <string name="ai_failed">That didn\'t work. Please try again.</string>
+  <string name="list_check">Check before adding</string>
+  <string name="list_gone">Nothing to check here. Paste the answer again.</string>
+  <string name="list_there">You logged this already</string>
+  <string name="list_maybe_there">Could be %1$s on %2$s</string>
+  <string name="list_maybe_there_no_tag">Could be the one on %1$s</string>
+  <string name="list_money_in">Money in. Leave it off if it\'s in your budget already, like a salary.</string>
+  <string name="list_no_tag">No tag</string>
+  <plurals name="list_outside">
+    <item quantity="one">%1$d is from before this budget or after today, so it\'s left out.</item>
+    <item quantity="other">%1$d are from before this budget or after today, so they\'re left out.</item>
+  </plurals>
+  <plurals name="list_not_understood">
+    <item quantity="one">%1$d line couldn\'t be read:</item>
+    <item quantity="other">%1$d lines couldn\'t be read:</item>
+  </plurals>
+  <string name="list_add_nothing">Nothing picked</string>
+  <string name="list_add">Add %1$d</string>
+  <string name="list_spent_total">%1$s spent</string>
+  <string name="list_money_in_total">%1$s in</string>
+  <plurals name="list_added">
+    <item quantity="one">%1$d added</item>
+    <item quantity="other">%1$d added</item>
+  </plurals>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

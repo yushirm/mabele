@@ -228,6 +228,43 @@ def share_something_else():
     equal("185", today())
 
 @step
+def share_a_list():
+    """What an AI makes of a bank statement."""
+    rows = [f"{now():%Y-%m-%d},45,Snacks,spend", f"{now():%Y-%m-%d},15.50,Coffee,spend", f"{now():%Y-%m-%d},900,Salary,money in"]
+    text = "\\n".join(["Here you go:", "", "date,amount,tag,type"] + rows)
+    shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT $'{text}'")
+    find("Check before adding")
+    time.sleep(1)
+    shot("check_list")
+    print("SCREEN check_list", texts())
+    # 45 was logged by hand, and a salary starts off
+    find("You logged this already")
+    find("15.5")
+    tap("Add 1", exact=True)
+    tap(find("Undo"))
+    settled("185")
+
+@step
+def work_with_an_ai():
+    open_app()
+    settings()
+    scroll_and_tap("Work with an AI")
+    find("Ask about your budget")
+    shot("ai")
+    tap("Copy the instructions")
+    find("Copied")
+    tap("Copy", exact=True)
+    time.sleep(1)
+    # The text about the budget is a list too, and everything in it is logged
+    tap("Paste the answer")
+    find("Check before adding")
+    find("Nothing picked")
+    shot("check_own_list")
+    back()
+    open_app()
+    equal("185", today())
+
+@step
 def shortcuts():
     home()
     shell(f"am start -W -n {ACTIVITY} -a {APP}.DAYS")

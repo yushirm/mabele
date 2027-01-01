@@ -8,6 +8,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.asFlow
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.ai.readSpendList
+import com.danilkinkin.buckwheat.ai.rememberListActions
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
@@ -15,7 +17,7 @@ import com.danilkinkin.buckwheat.editor.EditorViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Puts the amount from a shared text on the keypad. It isn't saved until the tick is pressed. */
+/** Puts the amount from a shared text on the keypad, or opens a shared list. Nothing is saved without a tap. */
 @Composable
 fun FillInSharedText(
     appViewModel: AppViewModel = hiltViewModel(),
@@ -23,13 +25,16 @@ fun FillInSharedText(
     editorViewModel: EditorViewModel = hiltViewModel(),
 ) {
     val text by appViewModel.sharedText.observeAsState()
+    val listActions = rememberListActions(appViewModel)
     val nothingFound = stringResource(R.string.no_amount_in_text)
 
     LaunchedEffect(text) {
         val shared = text ?: return@LaunchedEffect
         val amount = readAmount(shared)
 
-        if (amount == null) {
+        if (readSpendList(shared) != null) {
+            listActions.check(shared)
+        } else if (amount == null) {
             appViewModel.showSnackbar(nothingFound)
         } else {
             // Right after opening, the tags may still be on their way

@@ -25,7 +25,7 @@ import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.util.Locale
 import androidx.lifecycle.asFlow
 
 /** The first three columns are the ones Buckwheat had, so older sheets keep working. */
@@ -36,7 +36,8 @@ fun writeCSV(out: Appendable, history: List<Transaction>) {
             .setHeader("amount", "comment", "commit_time", "type", "refunded")
             .build(),
     )
-    val dateFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+    // The same everywhere. 05/01/27 is a day in January or in May, depending on the phone.
+    val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
 
     history.forEach {
         printer.printRecord(
