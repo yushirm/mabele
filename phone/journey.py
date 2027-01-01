@@ -456,6 +456,39 @@ def see_settings():
     print("SCREEN settings", texts())
 
 @step
+def black_theme():
+    open_app()
+    settings()
+    tap("Theme", exact=True)
+    tap("Black", exact=True)
+    time.sleep(1)
+    shot("black_settings")
+    open_app()
+    keys("20")
+    time.sleep(0.5)
+    shot("black")
+    open_app()
+    wallet()
+    time.sleep(1)
+    shot("black_wallet")
+    open_app()
+    settings()
+    tap("Theme", exact=True)
+    tap("System", exact=True, last=True)
+
+@step
+def export_everything():
+    open_app()
+    settings()
+    scroll_and_tap("Export everything to CSV")
+    time.sleep(3)
+    tap("SAVE", last=True)
+    find("Spends exported")
+    rows = shell("cat /sdcard/Download/mabele-*.csv /sdcard/Documents/mabele-*.csv", check=False)
+    print("EXPORTED", rows[:600])
+    assert "budget_start,date,amount" in rows and ",45," in rows
+
+@step
 def calories():
     open_app()
     settings()

@@ -348,6 +348,9 @@
   <string name="weekends">A weekend day costs you about %1$s, and a weekday %2$s</string>
   <string name="your_limits">Your limits</string>
   <string name="spent_a_day">What you spent a day</string>
+  <string name="theme_black">Black</string>
+  <string name="export_everything">Export everything to CSV</string>
+  <string name="export_everything_description">Every budget in one sheet, for Excel, Google Sheets or an AI</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

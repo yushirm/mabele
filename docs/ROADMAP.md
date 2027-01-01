@@ -10,6 +10,8 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Black theme** (0.34.0). Real black, for OLED screens and dark bedrooms.
+- **Export everything** (0.34.0). One CSV with every budget, in Settings. The other export is still there for one budget.
 - **More in the summary** (0.33.0). How many days in a row you stayed within your amount, the tag that changed most since last time, and what a weekend day costs next to a weekday.
 - **Your limits in one place** (0.33.0). The summary shows how full each limit is, the fullest first.
 - **Budgets side by side** (0.33.0). Past budgets start with what each one cost a day, so a long one can be compared with a short one.
