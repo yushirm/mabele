@@ -130,5 +130,6 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 
 ## Before opening a PR
 
+- The store texts and screenshots are in `fastlane/metadata/android/en-US`. A version people will install gets a `changelogs/<versionCode>.txt`, 500 characters at most.
 - Update `README.md` and `docs/ROADMAP.md` if the change makes them out of date. Update this file if you learn something the next agent would trip over.
 - The README is written in Yushir's voice: plain, warm, no dashes in sentences.

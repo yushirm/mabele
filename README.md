@@ -4,6 +4,14 @@ A budgeting app for Android that answers one question: can I spend this money to
 
 You put in what you have and the date it needs to last until. Mabele works out a daily amount, and you log each spend as it happens.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="19%" alt="Typing in an amount">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="19%" alt="What was spent today">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="19%" alt="Every day of the budget">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="19%" alt="The summary">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="19%" alt="Checking a list before adding it">
+</p>
+
 It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by [Danil Zakhvatkin](https://github.com/danilkinkin). I used Buckwheat for a while and the core idea is right, but I need it to handle a few more things. Mabele is sorghum, so I've swapped one grain for another.
 
 ## Where it's at
@@ -27,6 +35,20 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Log a spend by sharing a message from your bank
 - [x] Ask an AI about the budget, and let it turn a bank statement into spends
 
+## With an AI
+
+Open Settings and pick Work with an AI.
+
+You can share your whole budget as a text and ask Claude, ChatGPT or any other AI about it. It also works the other way. Give your AI a bank statement with the instructions from the app, and paste what comes back. Any text with a list like this works, so you can make one in a spreadsheet too:
+
+```
+date,amount,tag,type
+2027-01-05,45.50,Lunch,spend
+2027-01-06,500.00,Gift,money in
+```
+
+Mabele shows you what it found and leaves out what you logged already. Nothing is saved until you say so.
+
 ## Building it
 
 You'll need JDK 17 and the Android SDK (API 36).
@@ -42,7 +64,7 @@ The app is written in Kotlin with Jetpack Compose. Transactions are stored with 
 
 ## Privacy
 
-There's no account, no ads and no tracking, and the app never goes online. If you share your budget with an AI, you pick which one, and it goes to the company behind it. Backups are files in a place you pick. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
+There's no account, no ads and no tracking, and the app can't go online. It doesn't have the permission. If you share your budget with an AI, you pick which one, and it goes to the company behind it. Backups are files in a place you pick. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
 
 If the app crashes, it offers to write an email with the error details. Nothing is sent unless you send it.
 

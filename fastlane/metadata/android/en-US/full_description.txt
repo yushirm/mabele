@@ -1,0 +1,22 @@
+Mabele answers one question: can I spend this money today?
+
+Put in what you have and the day it has to last until. Mabele works out an amount for every day, and you log what you spend on a big keypad. If you spend less, you choose what happens with the rest. If you spend more, the days after get a little smaller.
+
+What it does:
+
+* Money that comes in, top-ups and refunds, without mixing them up with spending
+* Budgets that start again by themselves every payday
+* Every day of the budget on one screen, and whether you'll make it at this pace
+* Tags, a limit for a tag, and a search through every budget you've had
+* Log a spend by sharing the message from your bank
+* Ask an AI you pick about your budget, or let it turn a bank statement into spends you check first
+* Widgets, a quick settings tile and an evening reminder
+* A lock with your fingerprint or PIN
+* Backups to a folder you choose
+* Calories on the same keypad, if you want them
+
+There's no account, no ads and no tracking. The app can't go online at all, so your money stays your business.
+
+Mabele started as Buckwheat by Danil Zakhvatkin, and the idea of a daily amount is his. Mabele adds past budgets, top-ups, refunds, money in, repeating budgets, backups, the lock, sharing and a lot more. Both are free and open source, under the GPLv3.
+
+Much of Mabele's code is written with AI, and it's tested on every change, also on a virtual phone.

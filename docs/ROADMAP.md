@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Newer libraries** (0.30.0). Everything Mabele is built with is up to date, apart from Kotlin, which waits for Hilt.
 - **No waiting on itself** (0.29.5). While opening, the app stopped everything to read its settings, and that reading could need the same thread. It never went wrong in a version you had, but it did with newer libraries.
 - **R15.50, not R15.5** (0.29.4). Amounts with cents always have two digits after the dot.
 - **Can't go online** (0.29.3). Mabele never did, and now Android won't let it: the app doesn't have the permission. An unused library is gone too.
@@ -57,7 +58,6 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Housekeeping
 
-- Bring dependencies up to date, in a PR of its own.
 - Work out figures from the transactions instead of keeping running totals. Best looked at with top-ups and refunds.
 
 ## Not doing for now
