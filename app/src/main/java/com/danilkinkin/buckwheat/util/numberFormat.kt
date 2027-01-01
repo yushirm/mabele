@@ -51,16 +51,16 @@ fun numberFormat(
             100.toBigDecimal()
         } else if (value >= thousand.pow(4)) {
             decimalPlace = context.getString(R.string.trillion_numerical_shorthand)
-            value / (thousand.pow(4))
+            value.divide(thousand.pow(4), 2, RoundingMode.HALF_EVEN)
         } else if (value >= thousand.pow(3)) {
             decimalPlace = context.getString(R.string.billion_numerical_shorthand)
-            value / (thousand.pow(3))
+            value.divide(thousand.pow(3), 2, RoundingMode.HALF_EVEN)
         } else if (value >= thousand.pow(2)) {
             decimalPlace = context.getString(R.string.million_numerical_shorthand)
-            value / (thousand.pow(2))
+            value.divide(thousand.pow(2), 2, RoundingMode.HALF_EVEN)
         } else if (value >= thousand * BigDecimal(100)) {
             decimalPlace = context.getString(R.string.thousand_numerical_shorthand)
-            value / thousand
+            value.divide(thousand, 2, RoundingMode.HALF_EVEN)
         } else {
             value
         }
