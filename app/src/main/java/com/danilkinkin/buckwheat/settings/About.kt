@@ -64,6 +64,19 @@ fun About(
             )
             Spacer(modifier = Modifier.height(8.dp))
             DescriptionButton(
+                title = { Text(stringResource(R.string.support_mabele)) },
+                icon = painterResource(R.drawable.ic_contribute),
+                colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primary),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    top = 12.dp,
+                    bottom = 12.dp,
+                    end = 12.dp,
+                ),
+                onClick = { openInBrowser(context, "https://ko-fi.com/fernwire") },
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            DescriptionButton(
                 title = { Text(stringResource(R.string.support_buckwheat)) },
                 icon = painterResource(R.drawable.ic_contribute),
                 colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primary),

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.BuildConfig
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.ai.AiRow
 import com.danilkinkin.buckwheat.backup.AutoBackupRow
 import com.danilkinkin.buckwheat.backup.BackupRows
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
@@ -69,6 +70,7 @@ fun Settings(
                 ReminderRow(activityResultRegistryOwner)
                 LockRow()
                 CaloriesRow()
+                AiRow()
                 BackupRows(activityResultRegistryOwner)
                 AutoBackupRow(activityResultRegistryOwner)
                 TextRow(

@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.ai.AiRow
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.Divider
@@ -326,6 +327,7 @@ fun Wallet(
                             text = stringResource(R.string.export_to_csv),
                             onClick = { exportCSVLaunch() }
                         )
+                        AiRow(appViewModel)
 
                         CompositionLocalProvider(
                             LocalContentColor provides MaterialTheme.colorScheme.error

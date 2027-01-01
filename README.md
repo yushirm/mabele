@@ -25,7 +25,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Start a new budget by itself every payday
 - [x] Count calories on the same keypad, for anyone who wants to
 - [x] Log a spend by sharing a message from your bank
-- [ ] Import bank statements from CSV
+- [x] Ask an AI about the budget, and let it turn a bank statement into spends
 
 ## Building it
 
@@ -42,7 +42,7 @@ The app is written in Kotlin with Jetpack Compose. Transactions are stored with 
 
 ## Privacy
 
-There's no account, no ads and no tracking. Backups are files in a place you pick. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
+There's no account, no ads and no tracking, and the app never goes online. If you share your budget with an AI, you pick which one, and it goes to the company behind it. Backups are files in a place you pick. They aren't locked, so keep them somewhere private. Your transactions are stored on your phone. Android's own backup is switched on, so if you use it, a copy may be saved to your Google account.
 
 If the app crashes, it offers to write an email with the error details. Nothing is sent unless you send it.
 

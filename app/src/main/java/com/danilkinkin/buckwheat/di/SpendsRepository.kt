@@ -2,6 +2,7 @@ package com.danilkinkin.buckwheat.di
 
 import android.content.Context
 import android.util.Log
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -737,6 +738,51 @@ class SpendsRepository @Inject constructor(
             } catch (e: Exception) {
                 context.errorForReport = e.stackTraceToString()
             }
+        }
+    }
+
+    /**
+     * Logs a whole list. What was spent on earlier days is spread in one go, because rounding every
+     * spend by itself adds up. Returns what [removeAll] needs to undo it.
+     */
+    suspend fun addAll(list: List<Transaction>): List<Int> {
+        val uids = transactionDao.insertAll(list).map { it.toInt() }
+
+        countIn(list, BigDecimal.ONE)
+
+        return uids
+    }
+
+    suspend fun removeAll(uids: List<Int>) {
+        // Read again, because one may have been refunded or removed since
+        val list = uids.mapNotNull { transactionDao.getById(it) }.filter { it.periodId == null }
+
+        // SQLite takes only so many at a time
+        list.map { it.uid }.chunked(500).forEach { transactionDao.deleteAll(it) }
+        countIn(list, BigDecimal.ONE.negate())
+    }
+
+    private suspend fun countIn(list: List<Transaction>, sign: BigDecimal) {
+        fun List<Transaction>.total() = fold(BigDecimal.ZERO) { sum, it -> sum + it.value } * sign
+
+        val (moneyIn, spends) = list.partition { it.type == TransactionType.MONEY_IN }
+        val (today, earlier) = spends.partition { isSameDay(it.date, getCurrentDateUseCase()) }
+        val share = shareForToday(earlier.total())
+
+        if (moneyIn.isNotEmpty()) addToBudget(moneyIn.total())
+
+        context.budgetDataStore.edit {
+            fun add(key: Preferences.Key<String>, amount: BigDecimal) {
+                it[key] = ((it[key]?.toBigDecimal() ?: BigDecimal.ZERO) + amount).toString()
+            }
+
+            add(spentFromDailyBudgetStoreKey, today.total())
+            add(spentStoreKey, earlier.total())
+            add(dailyBudgetStoreKey, share.negate())
+        }
+
+        if (share.signum() != 0) {
+            updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
         }
     }
 

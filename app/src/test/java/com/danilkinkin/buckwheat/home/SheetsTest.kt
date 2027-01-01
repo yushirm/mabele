@@ -5,6 +5,7 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -30,6 +31,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.ai.AI_SHEET
+import com.danilkinkin.buckwheat.ai.AiViewModel
+import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
+import com.danilkinkin.buckwheat.ai.ListProblem
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.await
@@ -70,6 +75,7 @@ import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -98,6 +104,7 @@ class SheetsTest {
     private val lock = AppLock(context, settings)
     private lateinit var spendsViewModel: SpendsViewModel
     private lateinit var appViewModel: AppViewModel
+    private lateinit var aiViewModel: AiViewModel
 
     private val owner = object : ViewModelStoreOwner {
         override val viewModelStore = ViewModelStore()
@@ -164,6 +171,7 @@ class SheetsTest {
             initializer { EditorViewModel(SavedStateHandle()) }
             initializer { BackupViewModel(BackupRepository(context, dao)) }
             initializer { CaloriesViewModel(calories) }
+            initializer { AiViewModel(context, repository) }
             initializer { LockViewModel(lock) }
             initializer { ReminderViewModel(settings, Reminder(context, settings, repository)) }
             initializer {
@@ -177,6 +185,7 @@ class SheetsTest {
         provider[LockViewModel::class.java]
         provider[ReminderViewModel::class.java]
         provider[CaloriesViewModel::class.java]
+        aiViewModel = provider[AiViewModel::class.java]
         provider[AutoBackupViewModel::class.java]
         // The main screen behind the sheets has loaded these. It never needs the top-ups.
         spendsViewModel.currency.await()
@@ -243,6 +252,69 @@ class SheetsTest {
     }
 
     @Test
+    fun checkingAList() {
+        show(SETTINGS_SHEET)
+        val today = LocalDate.now()
+        var problem: ListProblem? = null
+
+        // Yesterday's 90 is there already, and one line is from before the budget
+        aiViewModel.readText(
+            """
+            date,amount,tag,type
+            ${today.minusDays(9)},15,Old,spend
+            ${today.minusDays(1)},90,lunch,spend
+            ${today.minusDays(1)},70,Groceries,spend
+            $today,25,Coffee,spend
+            $today,500,Salary,money in
+            yesterday,1,Oops,spend
+            """.trimIndent(),
+            onRead = { appViewModel.openSheet(PathState(CHECK_LIST_SHEET)) },
+            onProblem = { problem = it },
+        )
+        settleUntil { aiViewModel.toCheck.value != null }
+        settle()
+
+        assertEquals(null, problem)
+        compose.onNodeWithText("1 is from before", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("yesterday,1,Oops,spend").assertIsDisplayed()
+        compose.onNodeWithText("You logged this already").assertIsDisplayed()
+        compose.onNodeWithText("Groceries").assertIsDisplayed()
+        // 70 + 25
+        compose.onNodeWithText("R95 spent").assertIsDisplayed()
+
+        compose.onNodeWithText("Add 2").performClick()
+        fun spends() = dao.getAllFromAllBudgets().filter { it.type == TransactionType.SPENT }
+        settleUntil { spends().size == 5 }
+
+        assertEquals(listOf("Coffee", "Groceries", "Lunch", "Lunch", "Lunch"), spends().map { it.comment }.sorted())
+        settleUntil { appViewModel.sheetStates.value!!.isEmpty() }
+        assertEquals(null, aiViewModel.toCheck.value)
+    }
+
+    @Test
+    fun workingWithAnAI() {
+        show(AI_SHEET)
+
+        compose.onNodeWithText("Ask about your budget").assertIsDisplayed()
+        // Nothing earlier to add
+        compose.onAllNodesWithText("Earlier budgets too").assertCountEquals(0)
+
+        var text: String? = null
+        aiViewModel.describe(withEarlier = true, onDone = { text = it }, onProblem = { error(it) })
+        settleUntil { text != null }
+        // 3 * 90
+        assertTrue(text, text!!.contains("- Budget: 1000.00\n- Spent: 270.00\n- Left: 730.00"))
+    }
+
+    @Test
+    fun listThatIsGone() {
+        // Android can forget the list, but not that the sheet was open
+        show(CHECK_LIST_SHEET)
+
+        compose.onNodeWithText("Nothing to check here", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun paceInTheSummary() {
         show(ANALYTICS_SHEET)
 
@@ -265,6 +337,7 @@ class SheetsTest {
         scrollTo("Mabele on GitHub").assertIsDisplayed()
         compose.onNodeWithText("Made by @yushirm").assertIsDisplayed()
         compose.onNodeWithText("A fork of Buckwheat by @danilkinkin").assertIsDisplayed()
+        scrollTo("Support Mabele").assertIsDisplayed()
         scrollTo("Support Buckwheat").assertIsDisplayed()
     }
 
