@@ -284,7 +284,8 @@ def can_i_buy_it():
     tap("What is it?")
     time.sleep(1)
     shell("input text Headphones")
-    shell("input keyevent ESCAPE")
+    # Only the keyboard goes away
+    back()
     shot("can_i_buy")
     scroll_and_tap("Keep for later")
     # 185 + 3 times 310 is the first time it's enough

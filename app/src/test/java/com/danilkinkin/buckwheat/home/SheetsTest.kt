@@ -258,11 +258,11 @@ class SheetsTest {
         show(CAN_I_BUY_SHEET)
         val (price, name) = compose.onAllNodes(hasSetTextAction()).let { it[0] to it[1] }
 
-        // 1000 - 270 = 730 left for 7 days. Today's amount is still the 100 it was set to.
+        // 730 left. Today got 1000 / 7 = 142.86, and lost 3 * 90 / 7 = 38.58 for the days before.
         price.performTextReplacement("60")
         settle()
         compose.onNodeWithText("Yes").assertIsDisplayed()
-        compose.onNodeWithText("R40 left for the rest", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("R44.28 left for the rest", substring = true).assertIsDisplayed()
 
         price.performTextReplacement("800")
         settle()

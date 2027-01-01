@@ -63,9 +63,9 @@ const val CAN_I_BUY_SHEET = "canIBuy"
 /** Null until everything is loaded, and when today isn't worked out or the budget is over. */
 @Composable
 fun SpendsViewModel.moneyNow(): MoneyNow? {
-    val budget by budget.observeAsState()
-    val spent by spent.observeAsState()
-    val dailyBudget by dailyBudget.observeAsState()
+    val budget by this.budget.observeAsState()
+    val spent by this.spent.observeAsState()
+    val dailyBudget by this.dailyBudget.observeAsState()
     val spentToday by spentFromDailyBudget.observeAsState()
     val workedOut by lastChangeDailyBudgetDate.observeAsState()
     val finish by finishPeriodDate.observeAsState()
