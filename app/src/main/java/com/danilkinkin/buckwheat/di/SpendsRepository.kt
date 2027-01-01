@@ -88,6 +88,19 @@ class SpendsRepository @Inject constructor(
     /** Everything that changed the budget after it started: top-ups, money taken out and money in. */
     fun getTopUps(): LiveData<List<Transaction>> = transactionDao.getAll(TOP_UP_TYPES)
 
+    /** From the current and past budgets, as long as they have the currency of the current one. */
+    suspend fun spendsInThisCurrency(): List<Transaction> = withContext(Dispatchers.IO) {
+        val currency = getCurrency().first()
+        val others = transactionDao.getAllPeriods()
+            .filter { ExtendCurrency.getInstance(it.currency) != currency }
+            .map { it.uid }
+            .toSet()
+
+        transactionDao.getAllFromAllBudgets()
+            .filter { it.type == TransactionType.SPENT && it.periodId !in others }
+            .sortedBy { it.date }
+    }
+
     fun getPastBudgets(): LiveData<List<PastBudget>> = transactionDao.getPastBudgets()
 
     /** Returns everything that was in it, for [putBackPastBudget]. Null when it's gone already. */

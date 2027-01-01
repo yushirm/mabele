@@ -20,12 +20,14 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.settingsDataStore
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
@@ -42,9 +44,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.TemporalAdjusters
 import java.util.Date
 
 @RunWith(RobolectricTestRunner::class)
@@ -187,5 +191,67 @@ class ReminderTest {
         compose.waitForIdle()
 
         assertNull(runBlocking { settings.getReminderTime().first() })
+    }
+
+    private fun title() = shadowOf(notifications.allNotifications.single()).contentTitle.toString()
+
+    @Test
+    fun logsTheReply() = runBlocking {
+        spends.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
+        reminder.log("45.50 rand for lunch")
+
+        // 1000 / 10 days - 45.50
+        assertEquals(BigDecimal("54.50"), spends.leftToday())
+        assertEquals("Lunch", spends.spendsInThisCurrency().single().comment)
+        assertEquals("Logged R45.50 for Lunch", title())
+
+        reminder.log("nothing")
+        assertEquals(1, spends.spendsInThisCurrency().size)
+        assertEquals("There's no clear amount in that. Nothing is logged.", title())
+    }
+
+    @Test
+    fun noReplyBeforeTodayIsWorkedOut() = runBlocking {
+        context.budgetDataStore.edit { it[lastChangeDailyBudgetDateStoreKey] = LocalDate.now().minusDays(1).toDate().time }
+        reminder.log("45 lunch")
+
+        assertEquals(0, spends.spendsInThisCurrency().size)
+        assertEquals("Open Mabele first, to sort out today's budget. Nothing is logged.", title())
+    }
+
+    @Test
+    fun theRecapHasItsOwnAlarm() = runBlocking {
+        settings.setReminderTime(null)
+        settings.setWeekRecap(true)
+        reminder.schedule()
+        reminder.schedule()
+
+        val alarm = Date(alarms.scheduledAlarms.single().triggerAtMs).toLocalDateTime()
+        assertEquals(DayOfWeek.MONDAY to LocalTime.of(9, 0), alarm.dayOfWeek to alarm.toLocalTime())
+
+        settings.setWeekRecap(false)
+        reminder.schedule()
+        assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    fun looksBackAtTheWeek() = runBlocking {
+        spends.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        spend(monday.minusDays(3).toDate())
+        spend(monday.minusDays(7).toDate())
+        spend(monday.minusDays(8).toDate())
+        reminder.recap()
+        // Off until it's turned on
+        assertEquals(0, notifications.size())
+
+        settings.setWeekRecap(true)
+        reminder.recap()
+        // 40 + 40, and 40 the week before
+        assertEquals("You spent R80 last week", title())
+        assertEquals(
+            "That's R40 more than the week before.",
+            shadowOf(notifications.allNotifications.single()).contentText.toString(),
+        )
     }
 }

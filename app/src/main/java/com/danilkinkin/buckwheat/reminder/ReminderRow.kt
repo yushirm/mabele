@@ -1,11 +1,7 @@
 package com.danilkinkin.buckwheat.reminder
 
-import android.Manifest
-import android.os.Build
 import android.text.format.DateFormat
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultRegistryOwner
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,14 +14,12 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
-import com.danilkinkin.buckwheat.base.WithResultsFrom
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.TimePickerDialog
@@ -44,6 +38,15 @@ class ReminderViewModel @Inject constructor(
     private val reminder: Reminder,
 ) : ViewModel() {
     val time = settingsRepository.getReminderTime().asLiveData()
+
+    val isRecapOn = settingsRepository.isWeekRecapOn().asLiveData()
+
+    fun setRecap(on: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setWeekRecap(on)
+            reminder.schedule()
+        }
+    }
 
     fun set(time: LocalTime?) {
         viewModelScope.launch {
@@ -65,25 +68,11 @@ fun ReminderRow(
     val time by reminderViewModel.time.observeAsState()
     var isPicking by remember { mutableStateOf(false) }
 
-    fun turnOn() {
-        if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-            reminderViewModel.set(EVENING)
-        } else {
-            appViewModel.showSnackbar(context.getString(R.string.reminder_not_allowed))
-        }
+    val turnOn = rememberAskForNotifications(activityResultRegistryOwner, appViewModel) {
+        reminderViewModel.set(EVENING)
     }
 
-    val permission = WithResultsFrom(activityResultRegistryOwner) {
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { turnOn() }
-    }
-
-    fun switch(isOn: Boolean) = when {
-        !isOn -> reminderViewModel.set(null)
-        // Older phones allow notifications from the start
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else -> turnOn()
-    }
+    fun switch(isOn: Boolean) = if (isOn) turnOn() else reminderViewModel.set(null)
 
     ButtonRow(
         icon = painterResource(R.drawable.ic_clock),
@@ -112,4 +101,35 @@ fun ReminderRow(
             onClose = { isPicking = false },
         )
     }
+}
+
+/** A look back at the week, on Monday morning. */
+@Composable
+fun RecapRow(
+    activityResultRegistryOwner: ActivityResultRegistryOwner?,
+    reminderViewModel: ReminderViewModel = hiltViewModel(),
+    appViewModel: AppViewModel = hiltViewModel(),
+) {
+    if (activityResultRegistryOwner === null) return
+
+    val isOn by reminderViewModel.isRecapOn.observeAsState(false)
+    val turnOn = rememberAskForNotifications(activityResultRegistryOwner, appViewModel) {
+        reminderViewModel.setRecap(true)
+    }
+
+    fun switch(on: Boolean) = if (on) turnOn() else reminderViewModel.setRecap(false)
+
+    ButtonRow(
+        icon = painterResource(R.drawable.ic_calendar),
+        text = stringResource(R.string.recap),
+        description = stringResource(R.string.recap_description),
+        endContent = {
+            Switch(
+                modifier = Modifier.scale(0.75f),
+                checked = isOn,
+                onCheckedChange = ::switch,
+            )
+        },
+        onClick = { switch(!isOn) },
+    )
 }
