@@ -283,9 +283,10 @@ class SheetsTest {
         compose.onNodeWithText("R95 spent").assertIsDisplayed()
 
         compose.onNodeWithText("Add 2").performClick()
-        settleUntil { spendsViewModel.spends.value!!.size == 5 }
+        fun spends() = dao.getAllFromAllBudgets().filter { it.type == TransactionType.SPENT }
+        settleUntil { spends().size == 5 }
 
-        assertEquals(listOf("Coffee", "Groceries", "Lunch"), spendsViewModel.spends.value!!.map { it.comment }.distinct().sorted())
+        assertEquals(listOf("Coffee", "Groceries", "Lunch", "Lunch", "Lunch"), spends().map { it.comment }.sorted())
         settleUntil { appViewModel.sheetStates.value!!.isEmpty() }
         assertEquals(null, aiViewModel.toCheck.value)
     }
