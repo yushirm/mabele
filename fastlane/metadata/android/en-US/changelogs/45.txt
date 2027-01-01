@@ -1,0 +1,5 @@
+* Work with an AI: share your budget with one, or let it turn your bank statement into spends. You check them before anything is saved.
+* Mabele can't go online at all any more.
+* Every button has a name for screen readers.
+* Amounts with cents have two digits: R15.50.
+* Dates in the CSV export are the same on every phone.
