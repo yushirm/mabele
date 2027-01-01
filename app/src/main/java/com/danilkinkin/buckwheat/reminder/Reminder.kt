@@ -191,9 +191,6 @@ class Reminder @Inject constructor(
             spendsRepository.leftToday() == null -> context.getString(R.string.reply_open_first)
             else -> {
                 spendsRepository.addSpent(Transaction(TransactionType.SPENT, said.amount, Date(), said.tag))
-                // They only update by themselves when the app closes, and it isn't open
-                ExtendWidgetReceiver.requestUpdateData(context)
-                MinimalWidgetReceiver.requestUpdateData(context)
                 val amount = numberFormat(context, said.amount, spendsRepository.getCurrency().first()).trim()
 
                 if (said.tag.isEmpty()) context.getString(R.string.reply_logged, amount)
@@ -251,6 +248,9 @@ class ReminderReceiver : BroadcastReceiver() {
                     RECAP_ACTION -> reminder.recap()
                     LOG_ACTION -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY)?.let {
                         reminder.log(it.toString())
+                        // They only update by themselves when the app closes, and it isn't open
+                        ExtendWidgetReceiver.requestUpdateData(context)
+                        MinimalWidgetReceiver.requestUpdateData(context)
                     }
                 }
             } finally {
