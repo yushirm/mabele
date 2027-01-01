@@ -112,7 +112,8 @@ fun CanvasText(
             modifier = modifier.width(width),
             provider = ImageProvider(drawText(context, text, style)),
             contentScale = ContentScale.Fit,
-            contentDescription = null,
+            // It's a picture, so a screen reader needs the words
+            contentDescription = text,
         )
     } else {
         Image(
@@ -126,7 +127,7 @@ fun CanvasText(
             ),
             colorFilter = ColorFilter.tint(style.color),
             contentScale = ContentScale.Fit,
-            contentDescription = null,
+            contentDescription = text,
         )
     }
 }

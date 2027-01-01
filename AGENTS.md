@@ -39,6 +39,8 @@ gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -v SHOT: | grep -E 'PH
 ```
 
 - `PHONE FAIL <step>` says what was on screen instead. `SHOT:<name>:<part>:` lines are screenshots in base64. Join the parts and look at them, also when everything passed.
+- A screenshot isn't a check. The widgets were broken for a whole day while the journey took pictures of them. Look for an amount with `find`.
+- A green unit test says nothing about the minified build. Classes a library makes by name can be gone: look for `Could not create` in the log, and add a keep rule.
 - A new feature gets a step in the journey. Steps follow each other, so a new spend changes the amounts after it.
 - Messages with Undo are gone after ten seconds. Use `tap(find("Undo"))`, which looks once.
 

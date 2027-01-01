@@ -568,8 +568,11 @@ def widget():
     print("SCREEN widget_ask", texts())
     tap("Add to home screen")
     home()
-    time.sleep(20)
-    shot("widget")
+    try:
+        # Android draws it in the background, and a slow phone takes its time
+        find("185", timeout=60)
+    finally:
+        shot("widget")
     print("NODES widget", nodes())
     print("WM", [l[-200:] for l in adb("logcat", "-d", "-t", "4000").split("\n") if "WM-" in l or "Glance" in l][-8:])
 
@@ -641,9 +644,11 @@ def reminder_comes():
     shot("replied")
     shell("cmd statusbar collapse")
     home()
-    time.sleep(3)
-    # The widget was told too, without the app being opened
-    shot("widget_after_reply")
+    try:
+        # The widget was told too, without the app being opened
+        find("296", timeout=60)
+    finally:
+        shot("widget_after_reply")
 
 @step
 def next_budget():

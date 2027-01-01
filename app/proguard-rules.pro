@@ -25,3 +25,10 @@
 
 # An annotation in commons-csv that only its authors need
 -dontwarn edu.umd.cs.findbugs.annotations.SuppressFBWarnings
+
+# WorkManager draws the widgets, and makes these by name. Its own rules are from before R8 wanted the
+# constructors spelled out, and without them every widget stays on its loading picture.
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * extends androidx.work.ListenableWorker {
+    <init>(android.content.Context, androidx.work.WorkerParameters);
+}
