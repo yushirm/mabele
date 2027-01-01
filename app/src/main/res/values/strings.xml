@@ -311,7 +311,7 @@
   <string name="can_i_buy_price">What does it cost?</string>
   <string name="can_i_buy_name">What is it?</string>
   <string name="can_i_buy_yes">Yes</string>
-  <string name="can_i_buy_yes_but">Yes, but not for free</string>
+  <string name="can_i_buy_yes_but">Yes, but it costs you later</string>
   <string name="can_i_buy_no">No</string>
   <string name="can_i_buy_today">It fits in today. You\'d have %1$s left for the rest of the day.</string>
   <string name="can_i_buy_no_change">The days after today stay the same.</string>
