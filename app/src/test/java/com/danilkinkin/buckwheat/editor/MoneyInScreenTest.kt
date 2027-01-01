@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -535,7 +536,7 @@ class MoneyInScreenTest {
         val seen = (1..200).map {
             shadowOf(Looper.getMainLooper()).idle()
             compose.mainClock.advanceTimeBy(50)
-            compose.onNodeWithText("Groceries").getUnclippedBoundsInRoot().left.value
+            compose.onNodeWithText("Groceries", useUnmergedTree = true).getUnclippedBoundsInRoot().left.value
         }
 
         return listOf(seen.min(), seen.max(), seen.last())
@@ -565,6 +566,18 @@ class MoneyInScreenTest {
         settle()
 
         assertEquals(listOf(32f, 32f, 32f), watchTheSpend())
+    }
+
+    @Test
+    fun aScreenReaderCanRemoveASpend() {
+        show { History() }
+        settle()
+
+        val actions = compose.onNodeWithText("Groceries").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Edit", "Delete"), actions.map { it.label })
+
+        compose.runOnUiThread { actions.last().action() }
+        eventually { assertTrue(spendsViewModel.spends.value!!.isEmpty()) }
     }
 
     @Test

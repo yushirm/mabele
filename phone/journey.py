@@ -43,7 +43,7 @@ def today():
     """The amount in the pill at the top."""
     label = find("For today", exact=True)
     row = [n for n in nodes() if n.kind == "TextView" and n.bounds[0] >= label.bounds[2] and abs(n.y - label.y) < 40]
-    # Every digit is a text of its own
+    # Before 0.29.2 every digit was a text of its own
     return plain("".join(n.text for n in sorted(row, key=lambda n: n.x)).strip())
 
 
@@ -141,6 +141,13 @@ else:
     install(new)
     open_app()
     step(set_up)
+
+@step
+def cannot_go_online():
+    wanted = re.findall(r"android\.permission\.\w+", shell(f"dumpsys package {APP}").split("requested permissions:")[1].split("install permissions:")[0])
+    print("PERMISSIONS", wanted)
+    assert "android.permission.USE_BIOMETRIC" in wanted
+    assert "android.permission.INTERNET" not in wanted
 
 @step
 def a_spend():
