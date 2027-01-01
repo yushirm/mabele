@@ -6,12 +6,12 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 ## Plan
 
-### 1. Import bank statements from CSV
-
-For checking against the bank after the fact. Importing the same file twice must not create duplicates.
+Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Work with an AI** (0.29.0), in Settings and in the budget. Share or copy your whole budget as a text any AI can read. For bank statements, copy the instructions, give them to your AI with the statement and paste its answer. It shows what's new, leaves out what you logged already, and saves nothing until you say so. It can be undone. Sharing a list with Mabele works too, and so does opening a CSV file.
+- **Dates in the CSV export** (0.29.0) are always like 2027-01-05 14:30, whatever the phone's language.
 - **Spends show that they slide** (0.28.3). Open the list and the newest one peeks to both sides, with the pencil and the bin behind it. It stops doing that once you've swiped one yourself.
 - **Support Mabele** (0.28.2). About has a button to Yushir's Ko-fi page, next to the one for Buckwheat.
 - **Who made what** (0.28.1). About names both makers, with a button to Mabele's own page and one to support Buckwheat.
@@ -70,6 +70,8 @@ Sync, accounts, a server, and recurring commitments like subscriptions. Revisit 
 | 2026-12-29 | Only closed budgets get their own record | The current budget keeps working as before, and existing data needs no conversion |
 | 2026-12-29 | A missing database migration crashes the app instead of wiping data | Losing history silently is worse |
 | 2026-12-29 | Lowering a budget is recorded too, as money taken out | Any change to the budget should leave a trace |
+| 2027-01-01 | Mabele reads one simple list, and an AI turns the statement into it | Every bank has its own format, and an AI reads them all, PDFs included. The app stays offline |
+| 2027-01-01 | Money in from a list starts off | A salary is often what the budget was made from, and would count twice |
 | 2026-12-30 | Money in is spread over the days left, not added to today | A windfall shouldn't make today a spending day |
 | 2026-12-30 | Signing is its own job. It first needed approval, and now runs by itself | No code from the repo runs while the key is there |
 | 2026-12-30 | A refund belongs to a spend, and can't be more than it cost | The app knows when it was bought, so a same day refund cancels out and spending never goes below zero |

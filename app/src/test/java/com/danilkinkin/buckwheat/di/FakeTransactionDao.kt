@@ -36,6 +36,15 @@ class FakeTransactionDao: TransactionDao {
         spends.addAll(transaction)
     }
 
+    override fun insertAll(transactions: List<Transaction>): List<Long> {
+        spends.addAll(transactions)
+        return transactions.map { 0L }
+    }
+
+    override fun deleteAll(uids: List<Int>) {
+        spends.removeIf { it.uid in uids }
+    }
+
     override fun update(vararg transaction: Transaction) {
 
     }

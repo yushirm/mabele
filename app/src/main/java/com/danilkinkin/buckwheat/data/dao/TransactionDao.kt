@@ -34,6 +34,12 @@ interface TransactionDao {
     @Insert
     fun insert(vararg transaction: Transaction)
 
+    @Insert
+    fun insertAll(transactions: List<Transaction>): List<Long>
+
+    @Query("DELETE FROM transactions WHERE uid IN (:uids)")
+    fun deleteAll(uids: List<Int>)
+
     @Update(entity = Transaction::class, onConflict = OnConflictStrategy.REPLACE)
     fun update(vararg transaction: Transaction)
 

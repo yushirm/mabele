@@ -112,8 +112,9 @@ def set_up(amount="3000", days=10):
         shell("input keyevent " + "DEL " * 9)
     tap("finish date")
     last = now() + timedelta(days=days - 1)
-    # The calendar goes on downwards, so the last match is the one ahead
-    tap(str(last.day), exact=True, last=True)
+    # The same day can be on screen twice, so take the one under its own month
+    month = find(f"{last:%B}", exact=True)
+    tap(str(last.day), exact=True, where=lambda n: n.y > month.y)
     find(f"{days} day")
     tap("Apply", last=True)
     find("per day")
@@ -225,6 +226,43 @@ def share_a_message():
 def share_something_else():
     shell(f"am start -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'See you at 12:30'")
     find("no clear amount")
+    equal("185", today())
+
+@step
+def share_a_list():
+    """What an AI makes of a bank statement."""
+    rows = [f"{now():%Y-%m-%d},45,Snacks,spend", f"{now():%Y-%m-%d},15.50,Coffee,spend", f"{now():%Y-%m-%d},900,Salary,money in"]
+    text = "\\n".join(["Here you go:", "", "date,amount,tag,type"] + rows)
+    shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT $'{text}'")
+    find("Check before adding")
+    time.sleep(1)
+    shot("check_list")
+    print("SCREEN check_list", texts())
+    # 45 was logged by hand, and a salary starts off
+    find("You logged this already")
+    find("15.5")
+    tap("Add 1", exact=True)
+    tap(find("Undo"))
+    settled("185")
+
+@step
+def work_with_an_ai():
+    open_app()
+    settings()
+    scroll_and_tap("Work with an AI")
+    find("Ask about your budget")
+    shot("ai")
+    tap("Copy the instructions")
+    find("Copied")
+    tap("Copy", exact=True)
+    time.sleep(1)
+    # The text about the budget is a list too, and everything in it is logged
+    tap("Paste the answer")
+    find("Check before adding")
+    find("Nothing picked")
+    shot("check_own_list")
+    back()
+    open_app()
     equal("185", today())
 
 @step

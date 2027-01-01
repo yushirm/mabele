@@ -8,6 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.ai.AI_SHEET
+import com.danilkinkin.buckwheat.ai.AiSheet
+import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
+import com.danilkinkin.buckwheat.ai.CheckListSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
 import com.danilkinkin.buckwheat.base.BottomSheetWrapper
@@ -165,6 +169,15 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = CALORIES_SHEET) {
         CaloriesSheet(appViewModel = appViewModel)
+    }
+
+    BottomSheetWrapper(name = AI_SHEET) {
+        AiSheet(activityResultRegistryOwner = activityResultRegistryOwner)
+    }
+
+    // Opens over the sheet above, or by itself when a list is shared with the app
+    BottomSheetWrapper(name = CHECK_LIST_SHEET) {
+        CheckListSheet()
     }
 
     BottomSheetWrapper(name = PAST_BUDGETS_SHEET) { state ->

@@ -18,6 +18,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.ai.AiViewModel
 import com.danilkinkin.buckwheat.backup.AutoBackup
 import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
@@ -110,6 +111,7 @@ class ColdStartTest {
             initializer { EditorViewModel(SavedStateHandle()) }
             initializer { KeyboardViewModel(SavedStateHandle()) }
             initializer { CaloriesViewModel(calories) }
+            initializer { AiViewModel(context, repository) }
             initializer { RestBudgetPillViewModel(SavedStateHandle(), repository) }
             initializer { RecalcBudgetViewModel(SavedStateHandle(), repository) }
             initializer { BackupViewModel(backup) }
@@ -121,6 +123,7 @@ class ColdStartTest {
         provider[EditorViewModel::class.java]
         provider[KeyboardViewModel::class.java]
         provider[CaloriesViewModel::class.java]
+        provider[AiViewModel::class.java]
         provider[RestBudgetPillViewModel::class.java]
         provider[RecalcBudgetViewModel::class.java]
         provider[BackupViewModel::class.java]
