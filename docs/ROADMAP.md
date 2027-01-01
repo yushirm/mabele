@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **R15.50, not R15.5** (0.29.4). Amounts with cents always have two digits after the dot.
 - **Can't go online** (0.29.3). Mabele never did, and now Android won't let it: the app doesn't have the permission. An unused library is gone too.
 - **Works with a screen reader** (0.29.2). Every button has a name now, and today's amount is read as one number instead of digit by digit.
 - **Steadier** (0.29.1). The waves behind the amounts stand still when your phone has animations turned off, instead of starting over without a pause. Percentages are whole numbers now.
