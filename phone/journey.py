@@ -298,7 +298,7 @@ def split_it():
 
 @step
 def open_a_link():
-    shell(f"am start -W -a android.intent.action.VIEW -d 'mabele://spend?amount=12.50\\&tag=Lunch'")
+    shell(f"am start -W -a android.intent.action.VIEW -d 'mabele://spend?amount=12.50&tag=Lunch'")
     find("12.5", where=lambda n: n.kind == "EditText")
     find("Lunch")
     shot("link")
