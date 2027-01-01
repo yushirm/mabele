@@ -7,6 +7,9 @@ import java.math.BigDecimal
 
 /** How much each tag may cost in one budget. Lunch and lunch are the same tag. */
 data class TagLimits(private val limits: Map<String, BigDecimal> = emptyMap()) {
+    /** By tag in small letters. */
+    val all: Map<String, BigDecimal> get() = limits
+
     operator fun get(tag: String): BigDecimal? = limits[keyOf(tag)]
 
     /** Null takes the limit off. */

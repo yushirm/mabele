@@ -342,6 +342,12 @@
   <string name="work_out_use">Use this</string>
   <string name="speak">Speak</string>
   <string name="speak_prompt">Say it, like 45 rand for lunch</string>
+  <string name="tag_more">%1$s more on %2$s than last time</string>
+  <string name="tag_less">%1$s less on %2$s than last time</string>
+  <string name="days_in_a_row">%1$d days in a row within your amount</string>
+  <string name="weekends">A weekend day costs you about %1$s, and a weekday %2$s</string>
+  <string name="your_limits">Your limits</string>
+  <string name="spent_a_day">What you spent a day</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

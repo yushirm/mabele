@@ -71,6 +71,9 @@ fun PastBudgets(
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
 
     PastBudgetsLayout(title = stringResource(R.string.past_budgets), onClose = onClose) {
+        val spentADay = remember(pastBudgets) { spentADay(pastBudgets) }
+        if (spentADay.isNotEmpty()) SpentADayCard(spentADay, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
         pastBudgets.forEach { budget ->
             ButtonRow(
                 icon = painterResource(R.drawable.ic_calendar),
@@ -236,7 +239,7 @@ fun PastBudgetDetails(
 }
 
 @Composable
-private fun datesOf(budget: PastBudget): String {
+fun datesOf(budget: PastBudget): String {
     val startDate = budget.period.startDate
     val finishDate = budget.endDate
     val finish = prettyDate(finishDate, pattern = "d MMM yyyy", simplifyIfToday = false)

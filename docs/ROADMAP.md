@@ -10,6 +10,9 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **More in the summary** (0.33.0). How many days in a row you stayed within your amount, the tag that changed most since last time, and what a weekend day costs next to a weekday.
+- **Your limits in one place** (0.33.0). The summary shows how full each limit is, the fullest first.
+- **Budgets side by side** (0.33.0). Past budgets start with what each one cost a day, so a long one can be compared with a short one.
 - **Split a bill** (0.32.0). Type an amount and tap Split to share it between people, add a tip or change it from another currency. It remembers your last exchange rate, because Mabele can't look one up.
 - **Say it** (0.32.0). Tap Speak and say 45 rand for lunch. Your phone's own speech app does the listening.
 - **Links** (0.32.0). mabele://spend?amount=45.50&tag=Lunch fills in the keypad, for an NFC sticker, a shortcut app or an AI. Nothing is saved until you press the tick.
