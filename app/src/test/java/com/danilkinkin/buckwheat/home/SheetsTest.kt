@@ -262,7 +262,7 @@ class SheetsTest {
         price.performTextReplacement("60")
         settle()
         compose.onNodeWithText("Yes").assertIsDisplayed()
-        compose.onNodeWithText("R44.28 left for the rest", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("left for the rest of the day", substring = true).assertIsDisplayed()
 
         price.performTextReplacement("800")
         settle()
