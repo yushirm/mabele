@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Steadier** (0.29.1). The waves behind the amounts stand still when your phone has animations turned off, instead of starting over without a pause. Percentages are whole numbers now.
 - **Work with an AI** (0.29.0), in Settings and in the budget. Share or copy your whole budget as a text any AI can read. For bank statements, copy the instructions, give them to your AI with the statement and paste its answer. It shows what's new, leaves out what you logged already, and saves nothing until you say so. It can be undone. Sharing a list with Mabele works too, and so does opening a CSV file.
 - **Dates in the CSV export** (0.29.0) are always like 2027-01-05 14:30, whatever the phone's language.
 - **Spends show that they slide** (0.28.3). Open the list and the newest one peeks to both sides, with the pencil and the bin behind it. It stops doing that once you've swiped one yourself.

@@ -1,8 +1,5 @@
 package com.danilkinkin.buckwheat.analytics
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FloatTweenSpec
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +18,7 @@ import androidx.compose.ui.unit.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.WavyShape
+import com.danilkinkin.buckwheat.base.rememberWave
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -29,7 +27,6 @@ import com.danilkinkin.buckwheat.ui.colorBad
 import com.danilkinkin.buckwheat.ui.colorGood
 import com.danilkinkin.buckwheat.ui.colorNotGood
 import com.danilkinkin.buckwheat.util.*
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -64,7 +61,7 @@ fun RestAndSpentBudgetCard(
 
     val percentFormatted = remember(showSpentCard, percent) {
         val formatter = NumberFormat.getNumberInstance(Locale.getDefault())
-        formatter.maximumFractionDigits = 2
+        formatter.maximumFractionDigits = 0
         formatter.minimumFractionDigits = 0
 
         val percentCalculated = if (showSpentCard) {
@@ -80,23 +77,7 @@ fun RestAndSpentBudgetCard(
         }
     }
 
-    val shift = remember { Animatable(0f) }
-    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        fun anim() {
-            coroutineScope.launch {
-                shift.animateTo(
-                    1f,
-                    animationSpec = FloatTweenSpec(if (bigVariant) 6000 else 5000, 0, LinearEasing)
-                )
-                shift.snapTo(0f)
-                anim()
-            }
-        }
-
-        anim()
-    }
+    val shift by rememberWave(if (bigVariant) 6000 else 5000)
 
     val harmonizedColor = toPalette(
         harmonize(
@@ -145,7 +126,7 @@ fun RestAndSpentBudgetCard(
                                     amplitude = percent
                                         .toFloat()
                                         .clamp(0.96f, 1f) * (if (bigVariant) 3.5.dp else 2.dp),
-                                    shift = shift.value,
+                                    shift = shift,
                                 ),
                             )
                             .fillMaxHeight()

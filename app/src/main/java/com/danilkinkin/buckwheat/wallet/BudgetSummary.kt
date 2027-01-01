@@ -45,6 +45,7 @@ fun BudgetSummary(
                 finishDate = spendsViewModel.finishPeriodDate.value!!,
                 topUps = topUps,
             )
+            Spacer(modifier = Modifier.width(16.dp))
             DaysLeftCard(
                 startDate = spendsViewModel.startPeriodDate.value!!,
                 finishDate = spendsViewModel.finishPeriodDate.value!!,
