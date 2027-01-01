@@ -22,12 +22,14 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import com.danilkinkin.buckwheat.LocalWindowInsets
+import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.util.PreUpPostDownNestedScrollConnection
 import com.danilkinkin.buckwheat.util.SwipeableState
 import com.danilkinkin.buckwheat.util.swipeable
@@ -308,11 +310,12 @@ private fun Scrim(
             animationSpec = TweenSpec()
         )
 
+        val close = stringResource(R.string.close)
         val dismissModifier = if (visible) {
             Modifier
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = null.toString()
+                    contentDescription = close
                     onClick { onDismiss(); true }
                 }
         } else {

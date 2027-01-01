@@ -95,7 +95,7 @@ private fun FinishDateSelectorTopAppBar(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_close),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.close),
                     )
                 }
                 Spacer(Modifier.weight(1F))

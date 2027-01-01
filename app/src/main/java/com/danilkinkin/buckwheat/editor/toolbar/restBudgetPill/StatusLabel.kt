@@ -109,7 +109,7 @@ fun StatusLabel(
                     Spacer(modifier = Modifier.width(14.dp))
                     Icon(
                         painter = painterResource(R.drawable.ic_info),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.what_this_means),
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.width(14.dp))

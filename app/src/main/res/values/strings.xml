@@ -298,6 +298,15 @@
     <item quantity="one">%1$d added</item>
     <item quantity="other">%1$d added</item>
   </plurals>
+  <string name="open_settings">Open settings</string>
+  <string name="open_budget">Open the budget</string>
+  <string name="change_the_budget">Change the budget</string>
+  <string name="what_this_means">What this means</string>
+  <string name="use_this_tag">Use this tag</string>
+  <string name="go_to_newest">Go to the newest</string>
+  <string name="close">Close</string>
+  <string name="back">Back</string>
+  <string name="edit">Edit</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

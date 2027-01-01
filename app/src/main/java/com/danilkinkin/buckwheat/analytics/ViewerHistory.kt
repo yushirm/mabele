@@ -52,7 +52,7 @@ fun ViewerHistory(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_close),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.close),
                         modifier = Modifier.size(24.dp)
                     )
                 }

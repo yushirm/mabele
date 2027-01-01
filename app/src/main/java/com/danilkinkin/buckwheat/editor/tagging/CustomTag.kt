@@ -454,7 +454,7 @@ fun CommentEditor(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_apply),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.use_this_tag),
                 )
             }
         },
