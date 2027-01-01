@@ -22,3 +22,6 @@
 
 # Repackage classes into the top-level.
 -repackageclasses
+
+# An annotation in commons-csv that only its authors need
+-dontwarn edu.umd.cs.findbugs.annotations.SuppressFBWarnings
