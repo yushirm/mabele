@@ -43,8 +43,7 @@ def today():
     """The amount in the pill at the top."""
     label = find("For today", exact=True)
     row = [n for n in nodes() if n.kind == "TextView" and n.bounds[0] >= label.bounds[2] and abs(n.y - label.y) < 40]
-    # Every digit is a text of its own
-    return plain("".join(n.text for n in sorted(row, key=lambda n: n.x)).strip())
+    return plain(" ".join(n.text for n in row).strip())
 
 
 def settled(expected, read=today, timeout=8):

@@ -18,6 +18,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -203,99 +207,110 @@ fun History(
                             spentPerDay = row.dayTotal!!,
                             currency = currency,
                         )
-                        RowEntityType.Spent -> if (!readOnly) SwipeActions(
-                            startActionsConfig = SwipeActionsConfig(
-                                threshold = 0.4f,
-                                background = MaterialTheme.colorScheme.tertiaryContainer,
-                                backgroundActive = MaterialTheme.colorScheme.tertiary,
-                                iconTint = MaterialTheme.colorScheme.onTertiary,
-                                icon = painterResource(R.drawable.ic_edit),
-                                stayDismissed = false,
-                                onDismiss = {
-                                    // The keypad can't type a negative amount, so this one can only be removed
-                                    if (row.transaction!!.value.signum() >= 0) {
-                                        editorViewModel.startEditingSpent(row.transaction)
-                                        onClose()
+                        RowEntityType.Spent -> if (!readOnly) {
+                            // The keypad can't type a negative amount, so this one can only be removed
+                            val canEdit = row.transaction!!.value.signum() >= 0
+                            val edit = {
+                                editorViewModel.startEditingSpent(row.transaction)
+                                onClose()
+                            }
+                            val remove = { spendsViewModel.removeSpent(row.transaction) }
+                            val editLabel = stringResource(R.string.edit)
+                            val removeLabel = stringResource(R.string.delete)
+
+                            SwipeActions(
+                                startActionsConfig = SwipeActionsConfig(
+                                    threshold = 0.4f,
+                                    background = MaterialTheme.colorScheme.tertiaryContainer,
+                                    backgroundActive = MaterialTheme.colorScheme.tertiary,
+                                    iconTint = MaterialTheme.colorScheme.onTertiary,
+                                    icon = painterResource(R.drawable.ic_edit),
+                                    stayDismissed = false,
+                                    onDismiss = { if (canEdit) edit() },
+                                ),
+                                endActionsConfig = SwipeActionsConfig(
+                                    threshold = 0.4f,
+                                    background = MaterialTheme.colorScheme.errorContainer,
+                                    backgroundActive = MaterialTheme.colorScheme.error,
+                                    iconTint = MaterialTheme.colorScheme.onError,
+                                    icon = painterResource(R.drawable.ic_delete_forever),
+                                    stayDismissed = true,
+                                    onDismiss = remove,
+                                ),
+                                onTried = {
+                                    // Straight away, because the app may be closed from here
+                                    if (!isUserTrySwipe) appViewModel.passTutorial(TUTORS.SWIPE_EDIT_SPENT)
+                                    isUserTrySwipe = true
+                                },
+                                showDemo = row.key == newestSpend && !isUserTrySwipe &&
+                                        tutorial != null && tutorial != TUTORIAL_STAGE.PASSED,
+                            ) { state ->
+                                val size = with(LocalDensity.current) {
+                                    java.lang.Float.max(
+                                        java.lang.Float.min(
+                                            16.dp.toPx(),
+                                            abs(state.offset.value)
+                                        ), 0f
+                                    ).toDp()
+                                }
+
+                                val animateCorners by remember {
+                                    derivedStateOf {
+                                        state.offset.value.absoluteValue > 30
                                     }
                                 }
-                            ),
-                            endActionsConfig = SwipeActionsConfig(
-                                threshold = 0.4f,
-                                background = MaterialTheme.colorScheme.errorContainer,
-                                backgroundActive = MaterialTheme.colorScheme.error,
-                                iconTint = MaterialTheme.colorScheme.onError,
-                                icon = painterResource(R.drawable.ic_delete_forever),
-                                stayDismissed = true,
-                                onDismiss = {
-                                    spendsViewModel.removeSpent(row.transaction!!)
-                                }
-                            ),
-                            onTried = {
-                                // Straight away, because the app may be closed from here
-                                if (!isUserTrySwipe) appViewModel.passTutorial(TUTORS.SWIPE_EDIT_SPENT)
-                                isUserTrySwipe = true
-                            },
-                            showDemo = row.key == newestSpend && !isUserTrySwipe &&
-                                    tutorial != null && tutorial != TUTORIAL_STAGE.PASSED,
-                        ) { state ->
-                            val size = with(LocalDensity.current) {
-                                java.lang.Float.max(
-                                    java.lang.Float.min(
-                                        16.dp.toPx(),
-                                        abs(state.offset.value)
-                                    ), 0f
-                                ).toDp()
-                            }
+                                val startCorners by animateDpAsState(
+                                    targetValue = when {
+                                        state.dismissDirection == DismissDirection.StartToEnd &&
+                                                animateCorners -> 8.dp
+                                        else -> 0.dp
+                                    }
+                                )
+                                val endCorners by animateDpAsState(
+                                    targetValue = when {
+                                        state.dismissDirection == DismissDirection.EndToStart &&
+                                                animateCorners -> 8.dp
+                                        else -> 0.dp
+                                    }
+                                )
 
-                            val animateCorners by remember {
-                                derivedStateOf {
-                                    state.offset.value.absoluteValue > 30
-                                }
-                            }
-                            val startCorners by animateDpAsState(
-                                targetValue = when {
-                                    state.dismissDirection == DismissDirection.StartToEnd &&
-                                            animateCorners -> 8.dp
-                                    else -> 0.dp
-                                }
-                            )
-                            val endCorners by animateDpAsState(
-                                targetValue = when {
-                                    state.dismissDirection == DismissDirection.EndToStart &&
-                                            animateCorners -> 8.dp
-                                    else -> 0.dp
-                                }
-                            )
-
-                            Box(
-                                modifier = Modifier.height(IntrinsicSize.Min)
-                            ) {
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(
-                                            vertical = min(
-                                                size / 4f,
-                                                4.dp
-                                            )
-                                        )
-                                        .clip(RoundedCornerShape(size)),
-                                    color = colorEditor,
-                                    shape = RoundedCornerShape(
-                                        topStart = startCorners,
-                                        bottomStart = startCorners,
-                                        topEnd = endCorners,
-                                        bottomEnd = endCorners,
-                                    ),
-                                ) {
-                                }
                                 Box(
-                                    modifier = Modifier.padding(vertical = 4.dp)
+                                    modifier = Modifier.height(IntrinsicSize.Min)
                                 ) {
-                                    SpentItem(
-                                        transaction = row.transaction!!,
-                                        currency = currency
-                                    )
+                                    Surface(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(
+                                                vertical = min(
+                                                    size / 4f,
+                                                    4.dp
+                                                )
+                                            )
+                                            .clip(RoundedCornerShape(size)),
+                                        color = colorEditor,
+                                        shape = RoundedCornerShape(
+                                            topStart = startCorners,
+                                            bottomStart = startCorners,
+                                            topEnd = endCorners,
+                                            bottomEnd = endCorners,
+                                        ),
+                                    ) {
+                                    }
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 4.dp)
+                                    ) {
+                                        SpentItem(
+                                            transaction = row.transaction,
+                                            currency = currency,
+                                            // A screen reader uses swipes for itself
+                                            modifier = Modifier.semantics(mergeDescendants = true) {
+                                                customActions = listOfNotNull(
+                                                    if (canEdit) CustomAccessibilityAction(editLabel) { edit(); true } else null,
+                                                    CustomAccessibilityAction(removeLabel) { remove(); true },
+                                                )
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         } else {
@@ -357,7 +372,7 @@ fun History(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_arrow_down),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.go_to_newest),
                         modifier = Modifier.size(ButtonDefaults.IconSize)
                     )
 

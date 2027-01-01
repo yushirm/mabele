@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import java.text.BreakIterator
 
@@ -57,7 +61,8 @@ fun AnimatedNumber(
         onDispose {  }
     }
 
-    Row {
+    // Every digit is a text of its own, and a screen reader would read them one by one
+    Row(Modifier.clearAndSetSemantics { text = AnnotatedString(value) }) {
         blocks.forEach {
             AnimatedContent(
                 targetState = it.current,

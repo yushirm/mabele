@@ -274,7 +274,7 @@ private fun PastBudgetsLayout(
                 IconButton(onClick = onClose) {
                     Icon(
                         painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.back),
                         modifier = Modifier.size(24.dp),
                     )
                 }

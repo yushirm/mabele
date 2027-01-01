@@ -114,7 +114,7 @@ fun RowScope.RestBudgetPill(
     ) {
         BigIconButton(
             icon = painterResource(R.drawable.ic_balance_wallet),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.open_budget),
             onClick = { appViewModel.openSheet(PathState(WALLET_SHEET)) },
         )
     } else {
