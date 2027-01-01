@@ -111,8 +111,9 @@ def set_up(amount="3000", days=10):
         shell("input keyevent " + "DEL " * 9)
     tap("finish date")
     last = now() + timedelta(days=days - 1)
-    # The calendar goes on downwards, so the last match is the one ahead
-    tap(str(last.day), exact=True, last=True)
+    # The same day can be on screen twice, so take the one under its own month
+    month = find(f"{last:%B}", exact=True)
+    tap(str(last.day), exact=True, where=lambda n: n.y > month.y)
     find(f"{days} day")
     tap("Apply", last=True)
     find("per day")
