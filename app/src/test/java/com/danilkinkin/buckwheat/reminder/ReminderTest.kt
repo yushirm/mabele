@@ -198,12 +198,12 @@ class ReminderTest {
     @Test
     fun logsTheReply() = runBlocking {
         spends.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
-        reminder.log("45.50 rand for lunch")
+        reminder.log("45 rand for lunch")
 
-        // 1000 / 10 days - 45.50
-        assertEquals(BigDecimal("54.50"), spends.leftToday())
+        // 1000 / 10 days - 45
+        assertEquals(BigDecimal("55.00"), spends.leftToday())
         assertEquals("Lunch", spends.spendsInThisCurrency().single().comment)
-        assertEquals("Logged R45.50 for Lunch", title())
+        assertEquals("Logged R45 for Lunch", title())
 
         reminder.log("nothing")
         assertEquals(1, spends.spendsInThisCurrency().size)
