@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **The widgets work again** (0.35.1). Since 0.30.0 they only showed the loading picture, because building with the newer tools left out something Android needs to draw them. The phone check now reads the amount on the widget, and so can a screen reader.
 - **Answer the reminder** (0.35.0). Tap Log it on the evening reminder and type 45 lunch. It's logged without opening the app, and the notification says what it did.
 - **Your week** (0.35.0). Off by default. On Monday morning, what last week cost, how that compares and where most of it went.
 - **Black theme** (0.34.0). Real black, for OLED screens and dark bedrooms.
