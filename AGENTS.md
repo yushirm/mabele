@@ -63,6 +63,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `widget/` | Home screen widgets (Glance) |
 | `tile/` | Quick Settings tile |
 | `ai/` | The budget as a text for an AI, and reading back a list of spends: finding it, checking it for doubles, adding it |
+| `buy/` | Can I buy it: what a price does to the days left, and the list for later. Only looks, never changes the budget |
 | `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
 | `lock/` | Asking for the phone's fingerprint or PIN before showing the app |
 | `share/` | Reading the amount from text shared with the app |

@@ -10,6 +10,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.buy.Wish
+import com.danilkinkin.buckwheat.buy.readWishes
+import com.danilkinkin.buckwheat.buy.writeWishes
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.TagLimits
@@ -49,6 +52,9 @@ val repeatStoreKey = stringPreferencesKey("repeat")
 val repeatWithRestStoreKey = booleanPreferencesKey("repeatWithRest")
 /** Limits per tag, as JSON. Missing when there are none. */
 val tagLimitsStoreKey = stringPreferencesKey("tagLimits")
+
+/** What to buy later. Missing when there's nothing. */
+val wishesStoreKey = stringPreferencesKey("wishes")
 val hideOverspendingWarnStoreKey = booleanPreferencesKey("hideOverspendingWarn")
 
 val budgetStoreKey = stringPreferencesKey("budget")
@@ -118,6 +124,20 @@ class SpendsRepository @Inject constructor(
     }
 
     fun getTagLimits() = context.budgetDataStore.data.map { TagLimits.read(it[tagLimitsStoreKey]) }
+
+    fun getWishes() = context.budgetDataStore.data.map { readWishes(it[wishesStoreKey]) }
+
+    suspend fun addWish(wish: Wish) = changeWishes { it + wish }
+
+    /** Only one of them, if it's in there twice. */
+    suspend fun removeWish(wish: Wish) = changeWishes { it - wish }
+
+    private suspend fun changeWishes(change: (List<Wish>) -> List<Wish>) {
+        context.budgetDataStore.edit {
+            val text = writeWishes(change(readWishes(it[wishesStoreKey])))
+            if (text == null) it.remove(wishesStoreKey) else it[wishesStoreKey] = text
+        }
+    }
 
     /** For every budget, until it's changed. Null takes it off. */
     suspend fun setTagLimit(tag: String, limit: BigDecimal?) {

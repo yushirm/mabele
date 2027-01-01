@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Can I buy it?** (0.31.0). In the budget, and when you press long on the icon. Type a price and it says yes, no, or what it does to the days after. Keep things for later in a list, and see for each one whether it fits today or from which day. Nothing changes until you log it.
 - **Newer libraries** (0.30.0). Everything Mabele is built with is up to date, apart from Kotlin, which waits for Hilt.
 - **No waiting on itself** (0.29.5). While opening, the app stopped everything to read its settings, and that reading could need the same thread. It never went wrong in a version you had, but it did with newer libraries.
 - **R15.50, not R15.5** (0.29.4). Amounts with cents always have two digits after the dot.

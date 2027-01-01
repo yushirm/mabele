@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.buy.readWishes
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.TagLimits
@@ -28,6 +29,7 @@ import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.spentStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.tagLimitsStoreKey
+import com.danilkinkin.buckwheat.di.wishesStoreKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -47,7 +49,7 @@ private const val FORMAT = 2
 private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXT_KEYS =
-    listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey)
+    listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -244,6 +246,7 @@ class BackupRepository @Inject constructor(
         }
         Repeat.parse(budget[repeatStoreKey] as String?)
         TagLimits.read(budget[tagLimitsStoreKey] as String?)
+        readWishes(budget[wishesStoreKey] as String?)
         // Either there is a budget with everything it needs, or there isn't one
         val present = REQUIRED_KEYS.count { it in budget }
         require(present == 0 || present == REQUIRED_KEYS.size)
