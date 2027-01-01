@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.yushirm.mabele"
         minSdk = 29
         targetSdk = 36
-        versionCode = 41
-        versionName = "0.29.2"
+        versionCode = 42
+        versionName = "0.29.3"
     }
 
     ksp {
@@ -117,7 +117,6 @@ dependencies {
     implementation("com.google.dagger:dagger:2.57")
     implementation("com.google.dagger:hilt-android:2.57")
     implementation("org.apache.commons:commons-csv:1.14.0")
-    implementation("io.coil-kt:coil-compose:2.7.0")
     ksp("androidx.room:room-compiler:2.7.2")
     ksp("androidx.hilt:hilt-compiler:1.2.0")
     ksp("com.google.dagger:dagger-compiler:2.57")
