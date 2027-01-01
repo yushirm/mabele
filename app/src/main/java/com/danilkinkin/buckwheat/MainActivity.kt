@@ -103,10 +103,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val context = this.applicationContext
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        var asked = 0
-        fun say(what: String) = android.util.Log.i("MabeleStart", what)
-        say("create")
-        installSplashScreen().setKeepOnScreenCondition { if (asked++ % 20 == 0) say("asked $asked ${isDone.value}"); !isDone.value }
+        installSplashScreen().setKeepOnScreenCondition { !isDone.value }
         lifecycleScope.launch {
             context.settingsDataStore.data.first()
         }
@@ -125,15 +122,10 @@ class MainActivity : ComponentActivity() {
             val activityResultRegistryOwner = LocalActivityResultRegistryOwner.current
 
             LaunchedEffect(Unit) {
-                say("effect")
                 syncTheme(localContext)
-                say("theme")
                 syncOverrideLocale(localContext)
-                say("locale")
                 migrateToDataStore(context, storageDao)
-                say("migrated")
                 lock.load()
-                say("lock")
 
                 // App ready for work
                 isReady.value = true
@@ -178,7 +170,6 @@ class MainActivity : ComponentActivity() {
                                 LaunchedEffect(Unit) {
                                     // App rendered and splash screen can be hidden
                                     isDone.value = true
-                                    say("done")
                                 }
                             }
                         }

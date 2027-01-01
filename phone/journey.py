@@ -23,10 +23,6 @@ def step(does):
         print(f"PHONE FAIL {name}: {problem}")
         traceback.print_exc(limit=-2)
         shot(f"failed_{name}")
-        print("START", adb("logcat", "-d", "-s", "MabeleStart", check=False)[-2500:])
-        print("STACK", shell(f"su 0 debuggerd -j $(pidof {APP})", check=False)[:200])
-        dump = shell(f"su 0 debuggerd -j $(pidof {APP})", check=False)
-        print("MAIN", dump[max(0, dump.find('"main"')):][:3500])
         print("NODES", nodes())
         if name in ("old_version", "update", "set_up"):
             sys.exit("PHONE DONE Can't go on without a budget")
