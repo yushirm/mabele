@@ -14,6 +14,8 @@ import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
 import com.danilkinkin.buckwheat.ai.CheckListSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
+import com.danilkinkin.buckwheat.bank.BANK_SHEET
+import com.danilkinkin.buckwheat.bank.BankSheet
 import com.danilkinkin.buckwheat.base.BottomSheetWrapper
 import com.danilkinkin.buckwheat.bills.BILLS_SHEET
 import com.danilkinkin.buckwheat.bills.BillsSheet
@@ -189,6 +191,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = DAYS_SHEET) {
         DaysSheet(spendsViewModel, appViewModel)
+    }
+
+    BottomSheetWrapper(name = BANK_SHEET) {
+        BankSheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = QUICK_SHEET) {

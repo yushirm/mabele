@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.danilkinkin.buckwheat.bank.BankAccount
 import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.entities.Transaction
@@ -66,6 +67,7 @@ class SpendsViewModel @Inject constructor(
     val dayShares = spendsRepository.getDayShares().asLiveData()
     val buffer = spendsRepository.getBuffer().asLiveData()
     val kept = spendsRepository.getKept()
+    val bankAccount = spendsRepository.getBankAccount().asLiveData()
     val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
     val favourites = spendsRepository.getFavourites().asLiveData()
     val shopTags = spendsRepository.getShopTags().asLiveData()
@@ -180,6 +182,10 @@ class SpendsViewModel @Inject constructor(
 
             onDone { viewModelScope.launch { spendsRepository.addAll(removed) } }
         }
+    }
+
+    fun setBankAccount(account: BankAccount) {
+        viewModelScope.launch { spendsRepository.setBankAccount(account) }
     }
 
     fun setNoSpendTarget(days: Int?) {

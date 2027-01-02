@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.danilkinkin.buckwheat.bank.BankAccount
 import com.danilkinkin.buckwheat.bills.readBills
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.buy.readWishes
@@ -16,6 +17,7 @@ import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.bankAccountStoreKey
 import com.danilkinkin.buckwheat.di.billsStoreKey
 import com.danilkinkin.buckwheat.di.budgetStoreKey
 import com.danilkinkin.buckwheat.di.bufferStoreKey
@@ -64,7 +66,7 @@ private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
-        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey)
+        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey, bankAccountStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -277,6 +279,7 @@ class BackupRepository @Inject constructor(
         DayShares.read(budget[weekendShareStoreKey] as String?)
         (budget[bufferStoreKey] as String?)?.let { require(it.toBigDecimal().signum() > 0) }
         (budget[noSpendTargetStoreKey] as String?)?.let { require(it.toInt() > 0) }
+        BankAccount.read(budget[bankAccountStoreKey] as String?)
         // Either there is a budget with everything it needs, or there isn't one
         val present = REQUIRED_KEYS.count { it in budget }
         require(present == 0 || present == REQUIRED_KEYS.size)

@@ -12,8 +12,6 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 - Just track, without a budget.
 - A second budget next to this one, like for a holiday.
-- Does it match your bank? Compare with the balance the bank shows, and log the difference.
-- A widget for goals and coming bills.
 
 **Agreed, third batch**
 
@@ -53,6 +51,8 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **Does it match your bank?** (0.47.0). Type what the bank says, and Mabele compares it with what's left, the bills that still have to go off, what's kept back and, if you like, your goals. Log the difference, or tell it not to count money that isn't for this budget.
+- **A widget for what's coming up** (0.47.0). The next bills and how far your goals are, without opening the app. Hides the amounts when you hide them elsewhere.
 - **Change several at once** (0.46.0). Search for something, tap Change several and pick them. Give them another tag, or delete them. Both can be undone. Spends of past budgets can only get another tag.
 - **Nearly at a limit** (0.46.0). Says so once when a tag passes 80% of its limit, and once when it goes over. Also in the notification, if you logged it there.
 - **Bills that went up** (0.46.0). Change what a bill costs, and the list shows by how much it went up and when.

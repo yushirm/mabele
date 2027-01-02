@@ -22,8 +22,7 @@ import com.danilkinkin.buckwheat.quick.message
 import com.danilkinkin.buckwheat.share.readSaid
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toDate
-import com.danilkinkin.buckwheat.widget.extend.ExtendWidgetReceiver
-import com.danilkinkin.buckwheat.widget.minimal.MinimalWidgetReceiver
+import com.danilkinkin.buckwheat.widget.updateWidgets
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -283,8 +282,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     LOG_ACTION -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY)?.let {
                         reminder.log(it.toString())
                         // They only update by themselves when the app closes, and it isn't open
-                        ExtendWidgetReceiver.requestUpdateData(context)
-                        MinimalWidgetReceiver.requestUpdateData(context)
+                        updateWidgets(context)
                     }
                 }
             } finally {

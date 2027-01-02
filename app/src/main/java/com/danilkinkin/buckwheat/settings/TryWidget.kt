@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +37,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
+import com.danilkinkin.buckwheat.widget.comingUp.ComingUpWidgetReceiver
 import com.danilkinkin.buckwheat.widget.extend.ExtendWidgetReceiver
 import com.danilkinkin.buckwheat.widget.minimal.MinimalWidgetReceiver
 
@@ -66,7 +69,11 @@ fun TryWidgetDialog() {
     )
 
     Surface(Modifier.padding(top = localBottomSheetScrollState.topPadding)) {
-        Column(modifier = Modifier.padding(bottom = navigationBarHeight)) {
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = navigationBarHeight)
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -105,6 +112,18 @@ fun TryWidgetDialog() {
                         onClick = {
                             appWidgetManager.requestPinAppWidget(
                                 ComponentName(context, ExtendWidgetReceiver::class.java),
+                                null,
+                                null
+                            )
+                        },
+                    )
+
+                    WidgetRow(
+                        preview = painterResource(R.drawable.coming_up_widget_preview),
+                        description = stringResource(R.string.app_widget_coming_up_name),
+                        onClick = {
+                            appWidgetManager.requestPinAppWidget(
+                                ComponentName(context, ComingUpWidgetReceiver::class.java),
                                 null,
                                 null
                             )

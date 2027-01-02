@@ -24,6 +24,7 @@ import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.ai.AiRow
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
+import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.Divider
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
@@ -371,6 +372,11 @@ fun Wallet(
                             icon = painterResource(R.drawable.ic_buy),
                             text = stringResource(R.string.can_i_buy),
                             onClick = { appViewModel.openSheet(PathState(CAN_I_BUY_SHEET)) },
+                        )
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_money),
+                            text = stringResource(R.string.bank),
+                            onClick = { appViewModel.openSheet(PathState(BANK_SHEET)) },
                         )
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_goal),
