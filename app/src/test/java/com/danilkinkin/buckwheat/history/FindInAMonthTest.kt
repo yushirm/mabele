@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -84,7 +85,8 @@ class FindInAMonthTest {
         compose.onNodeWithText("Any month").performClick()
         compose.onNodeWithText("Lunch").performClick()
         waitForText("2 spends, R65")
-        compose.onNodeWithText("Spent a month").assertIsDisplayed()
+        // The list follows a moment after what's above it
+        compose.waitUntil(5000) { compose.onNodeWithText("Spent a month").isDisplayed() }
         compose.onNodeWithText("Biggest first").performClick()
         compose.onNode(hasSetTextAction()).performTextClearance()
 
