@@ -64,6 +64,7 @@ class AiViewModel @Inject constructor(
                     leftToday = spendsRepository.leftToday(),
                     history = spendsRepository.getHistory().asFlow().first(),
                     limits = spendsRepository.getTagLimits().first(),
+                    bills = spendsRepository.getSetAside().asFlow().first(),
                 ),
                 earlier = if (withEarlier) spendsRepository.getPastBudgets().asFlow().first() else emptyList(),
                 today = LocalDate.now(),
@@ -123,7 +124,11 @@ class AiViewModel @Inject constructor(
             // Coffee and coffee would be two tags
             spend.copy(tag = tags.find { it.trim().equals(spend.tag, ignoreCase = true) } ?: spend.tag)
         }
-        val checked = checkSpends(inside, spendsRepository.getHistory().asFlow().first())
+        val checked = checkSpends(
+            inside,
+            // Bills are on the statement too, and never logged as a spend
+            spendsRepository.getHistory().asFlow().first() + spendsRepository.getSetAside().asFlow().first(),
+        )
 
         picked.value = checked.indices.filter { checked[it].isPicked }.toSet()
         toCheck.value = ListToCheck(checked, list.notUnderstood, list.spends.size - inside.size)

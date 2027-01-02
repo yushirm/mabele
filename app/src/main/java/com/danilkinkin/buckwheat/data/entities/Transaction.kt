@@ -15,7 +15,13 @@ enum class TransactionType {
     TOP_UP,
 
     /** New money logged during the budget. Raises the budget, and never counts as spending. */
-    MONEY_IN
+    MONEY_IN,
+
+    /**
+     * Money set aside for a bill, dated on the day it goes off. Counts as spent from the start, also
+     * when that day is still to come. The comment is the name of the bill.
+     */
+    BILL
 }
 
 @Entity(tableName = "transactions")

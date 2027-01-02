@@ -1,0 +1,335 @@
+package com.danilkinkin.buckwheat.bills
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.danilkinkin.buckwheat.LocalWindowInsets
+import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.base.ButtonRow
+import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
+import com.danilkinkin.buckwheat.history.AMOUNT
+import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.prettyDate
+import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.util.toLocalDate
+import java.math.BigDecimal
+import java.time.LocalDate
+
+const val BILLS_SHEET = "bills"
+
+private const val DAY_AND_MONTH = "EEE d MMM"
+
+@Composable
+fun BillsSheet(
+    spendsViewModel: SpendsViewModel = hiltViewModel(),
+    appViewModel: AppViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val today = LocalDate.now()
+    val bills by spendsViewModel.bills.observeAsState(emptyList())
+    val setAside by spendsViewModel.setAside.observeAsState(emptyList())
+    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+    // One that went off once and is over has nothing left to change
+    val active = bills.mapNotNull { bill -> bill.next(today)?.let { bill to it } }.sortedBy { it.second }
+    var isAdding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Bill?>(null) }
+    val undo = stringResource(R.string.remove_spent_undo)
+    val givenBack = stringResource(R.string.bill_given_back)
+    val deleted = stringResource(R.string.bill_deleted)
+
+    fun money(amount: BigDecimal) = numberFormat(context, amount, currency).trim()
+
+    fun offerUndo(message: String, onUndo: () -> Unit) =
+        appViewModel.showSnackbar(message, undo, SnackbarDuration.Long) {
+            if (it == SnackbarResult.ActionPerformed) onUndo()
+        }
+
+    Surface(Modifier.padding(top = LocalBottomSheetScrollState.current.topPadding)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.9f)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = LocalWindowInsets.current.calculateBottomPadding() + 16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.bills),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(24.dp),
+            )
+            Text(
+                text = stringResource(R.string.bills_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+            Button(
+                onClick = { isAdding = true },
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            ) { Text(stringResource(R.string.bill_add)) }
+
+            if (setAside.isNotEmpty()) {
+                Heading(stringResource(R.string.bills_in_this_budget))
+                Text(
+                    text = billsSummary(setAside, today, ::money),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                )
+            }
+            setAside.forEach { row ->
+                val day = row.date.toLocalDate()
+
+                ButtonRow(
+                    text = row.comment,
+                    description = stringResource(
+                        if (day < today) R.string.bill_went_off else R.string.bill_goes_off,
+                        prettyDate(row.date, pattern = DAY_AND_MONTH),
+                    ),
+                    iconInset = false,
+                    endCaption = money(row.value),
+                    endContent = {
+                        IconButton(onClick = {
+                            spendsViewModel.skipBill(row)
+                            offerUndo(givenBack) { spendsViewModel.undoSkipBill(row) }
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.bill_not_this_time),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    },
+                    onClick = { editing = bills.find { it.name == row.comment } },
+                )
+            }
+
+            if (active.isNotEmpty()) Heading(stringResource(R.string.bills_all))
+            active.forEach { (bill, next) ->
+                ButtonRow(
+                    text = bill.name,
+                    description = stringResource(
+                        R.string.bill_next, howOften(bill.howOften), prettyDate(next.toDate(), pattern = DAY_AND_MONTH),
+                    ),
+                    iconInset = false,
+                    endCaption = money(bill.amount),
+                    onClick = { editing = bill },
+                )
+            }
+        }
+    }
+
+    if (isAdding) BillDialog(
+        bill = null,
+        taken = active.map { it.first.name },
+        currency = currency,
+        onSave = {
+            isAdding = false
+            spendsViewModel.addBill(it)
+        },
+        onClose = { isAdding = false },
+    )
+
+    editing?.let { bill ->
+        BillDialog(
+            bill = bill,
+            taken = active.map { it.first.name } - bill.name,
+            currency = currency,
+            onSave = {
+                editing = null
+                spendsViewModel.replaceBill(bill, it)
+            },
+            onDelete = {
+                editing = null
+                spendsViewModel.removeBill(bill) { undoRemove -> offerUndo(deleted, undoRemove) }
+            },
+            onClose = { editing = null },
+        )
+    }
+}
+
+@Composable
+private fun Heading(text: String) = Text(
+    text = text,
+    style = MaterialTheme.typography.titleMedium,
+    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
+)
+
+@Composable
+private fun howOften(howOften: HowOften) = stringResource(
+    when (howOften) {
+        HowOften.ONCE -> R.string.bill_once
+        HowOften.WEEK -> R.string.bill_every_week
+        HowOften.MONTH -> R.string.bill_every_month
+        HowOften.YEAR -> R.string.bill_every_year
+    }
+)
+
+/** What goes off today still counts as to come, because nobody knows at what time it does. */
+@Composable
+private fun billsSummary(setAside: List<Transaction>, today: LocalDate, money: (BigDecimal) -> String): String {
+    val total = money(setAside.total())
+    val (toCome, gone) = setAside.partition { it.date.toLocalDate() >= today }
+
+    return when {
+        gone.isEmpty() -> stringResource(R.string.bills_set_aside, total)
+        toCome.isEmpty() -> stringResource(R.string.bills_all_gone, total)
+        else -> stringResource(R.string.bills_to_come, total, money(toCome.total()))
+    }
+}
+
+/** For the summary of a budget. Tapping it opens the bills, unless the budget is over. */
+@Composable
+fun BillsCard(
+    setAside: List<Transaction>,
+    currency: ExtendCurrency,
+    today: LocalDate,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val text = billsSummary(setAside, today) { numberFormat(context, it, currency).trim() }
+    val content = @Composable {
+        Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+            Text(stringResource(R.string.bills), style = MaterialTheme.typography.labelMedium)
+            Text(text, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+
+    if (onClick == null) {
+        Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) { content() }
+    } else {
+        Card(onClick, modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) { content() }
+    }
+}
+
+@Composable
+private fun BillDialog(
+    bill: Bill?,
+    /** Names of the others. Two with the same name couldn't be told apart. */
+    taken: List<String>,
+    currency: ExtendCurrency,
+    onSave: (Bill) -> Unit,
+    onDelete: () -> Unit = {},
+    onClose: () -> Unit,
+) {
+    val today = LocalDate.now()
+    var name by remember { mutableStateOf(bill?.name.orEmpty()) }
+    var amountText by remember { mutableStateOf(bill?.amount?.stripTrailingZeros()?.toPlainString().orEmpty()) }
+    val nextUp = bill?.next(today) ?: today.plusDays(1)
+    var day by remember { mutableStateOf(nextUp) }
+    var howOften by remember { mutableStateOf(bill?.howOften ?: HowOften.MONTH) }
+    var isPickingDay by remember { mutableStateOf(false) }
+    val amount = readLimit(amountText)
+    val isTaken = taken.any { it.trim().equals(name.trim(), ignoreCase = true) }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(if (bill == null) R.string.bill_add else R.string.bill_change)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.bill_name)) },
+                    isError = isTaken,
+                    supportingText = if (isTaken) ({ Text(stringResource(R.string.bill_name_taken)) }) else null,
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { if (AMOUNT.matches(it)) amountText = it },
+                    label = { Text(stringResource(R.string.bill_amount)) },
+                    suffix = { currency.value?.let { Text(it) } },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                TextButton(onClick = { isPickingDay = true }) {
+                    Text(stringResource(R.string.bill_goes_off, prettyDate(day.toDate(), pattern = DAY_AND_MONTH)))
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HowOften.entries.forEach {
+                        FilterChip(
+                            selected = howOften == it,
+                            onClick = { howOften = it },
+                            label = { Text(howOften(it)) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank() && !isTaken && amount != null,
+                onClick = {
+                    // Not moved, so it keeps counting from its first day: the 31st stays the 31st
+                    val first = if (bill != null && day == nextUp && howOften == bill.howOften) bill.first else day
+
+                    onSave(Bill(name.trim(), amount!!, first, howOften))
+                },
+            ) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = {
+            Row {
+                if (bill != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
+
+    if (isPickingDay) DatePickerDialog(
+        initDate = day,
+        disableBeforeDate = today,
+        onSelect = {
+            day = it
+            isPickingDay = false
+        },
+        onClose = { isPickingDay = false },
+    )
+}

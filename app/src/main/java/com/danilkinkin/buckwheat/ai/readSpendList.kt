@@ -22,7 +22,7 @@ data class SpendList(
 private val DATE_NAMES = listOf("date", "commit_time")
 private val TAG_NAMES = listOf("tag", "comment", "category", "description", "note")
 private val MONEY_IN_NAMES = setOf("money in", "money_in", "in", "income", "credit", "deposit", "refund")
-private val SPEND_NAMES = setOf("spend", "spent", "expense", "debit", "money out", "out", "payment", "purchase")
+private val SPEND_NAMES = setOf("spend", "spent", "expense", "debit", "money out", "out", "payment", "purchase", "bill")
 private val DATE = Regex("""^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)""")
 private val LINE_IN_A_TABLE = Regex("""[|:\-\s]+""")
 

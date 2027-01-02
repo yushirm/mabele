@@ -14,6 +14,7 @@ import androidx.lifecycle.asFlow
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.WithResultsFrom
+import com.danilkinkin.buckwheat.bills.wentOff
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
@@ -28,7 +29,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** The spends and money in of one budget. */
+/** The spends, money in and bills that went off of one budget. */
 data class BudgetToExport(val start: LocalDate, val currency: String?, val history: List<Transaction>)
 
 /** Every budget in one sheet. The names of the columns are the ones Mabele can read back from a list. */
@@ -48,7 +49,7 @@ fun writeEverythingCSV(out: Appendable, budgets: List<BudgetToExport>) {
                 it.date.toLocalDateTime().format(dateFormatter),
                 it.value.toPlainString(),
                 it.comment,
-                if (it.type == TransactionType.MONEY_IN) "money in" else "spend",
+                nameInCSV(it.type),
                 it.refunded.toPlainString(),
                 budget.currency.orEmpty(),
             )
@@ -75,13 +76,14 @@ fun ExportEverythingRow(
 
     suspend fun save(uri: Uri) {
         val past = spendsViewModel.pastBudgets.asFlow().first().map {
-            BudgetToExport(it.period.startDate.toLocalDate(), it.period.currency, it.history)
+            BudgetToExport(it.period.startDate.toLocalDate(), it.period.currency, it.history + it.bills)
         }
         val current = spendsViewModel.startPeriodDate.asFlow().first()?.let {
             BudgetToExport(
                 it.toLocalDate(),
                 spendsViewModel.currency.asFlow().first().value,
-                spendsViewModel.history.asFlow().first(),
+                spendsViewModel.history.asFlow().first() +
+                        spendsViewModel.setAside.asFlow().first().wentOff(LocalDate.now()),
             )
         }
 

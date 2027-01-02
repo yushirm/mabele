@@ -23,6 +23,8 @@ fun Total(
     topUp: BigDecimal,
     days: Int,
     currency: ExtendCurrency,
+    /** Already off [budget]. */
+    forBills: BigDecimal = BigDecimal.ZERO,
 ) {
     val context = LocalContext.current
     val textColor = LocalContentColor.current
@@ -35,6 +37,17 @@ fun Total(
                     text = stringResource(
                         if (topUp.signum() > 0) R.string.adding_top_up else R.string.taking_out,
                         numberFormat(context, topUp.abs(), currency).trim(),
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 64.dp, end = 16.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            if (forBills.signum() > 0) {
+                Text(
+                    text = stringResource(
+                        R.string.set_aside_for_bills,
+                        numberFormat(context, forBills, currency).trim(),
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(start = 64.dp, end = 16.dp)
@@ -63,7 +76,11 @@ fun Total(
         } else {
             var description = ""
             if (budget <= BigDecimal.ZERO) {
-                description += "- " + stringResource(id = R.string.budget_must_greater_zero) + "\n"
+                description += "- " + if (forBills.signum() > 0) {
+                    stringResource(R.string.bills_cost_more, numberFormat(context, forBills, currency).trim())
+                } else {
+                    stringResource(id = R.string.budget_must_greater_zero)
+                } + "\n"
             }
             if (days <= 0) {
                 description += "- " + stringResource(id = R.string.days_must_greater_zero) + "\n"

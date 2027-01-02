@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Bills and subscriptions** (0.36.0). Tell it about rent, insurance and streaming once. Their money is set aside when a budget starts, so today's amount is really yours to spend, and there's nothing to log when they go off. Not this time gives the money back for once.
 - **The widgets work again** (0.35.1). Since 0.30.0 they only showed the loading picture, because building with the newer tools left out something Android needs to draw them. The phone check now reads the amount on the widget, and so can a screen reader.
 - **Answer the reminder** (0.35.0). Tap Log it on the evening reminder and type 45 lunch. It's logged without opening the app, and the notification says what it did.
 - **Your week** (0.35.0). Off by default. On Monday morning, what last week cost, how that compares and where most of it went.
@@ -74,7 +75,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Not doing for now
 
-Sync, accounts, a server, and recurring commitments like subscriptions. Revisit after using the app for a full pay cycle.
+Sync, accounts and a server.
 
 ## Decisions
 

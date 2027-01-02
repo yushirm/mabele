@@ -15,6 +15,8 @@ import com.danilkinkin.buckwheat.ai.CheckListSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
 import com.danilkinkin.buckwheat.base.BottomSheetWrapper
+import com.danilkinkin.buckwheat.bills.BILLS_SHEET
+import com.danilkinkin.buckwheat.bills.BillsSheet
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.CanIBuySheet
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
@@ -167,6 +169,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = WHOLE_PERIOD_SHEET) {
         WholePeriod(spendsViewModel = spendsViewModel)
+    }
+
+    BottomSheetWrapper(name = BILLS_SHEET) {
+        BillsSheet(spendsViewModel = spendsViewModel, appViewModel = appViewModel)
     }
 
     BottomSheetWrapper(name = CALORIES_SHEET) {

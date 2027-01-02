@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.bills.Bill
+import com.danilkinkin.buckwheat.bills.HowOften
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -75,6 +77,9 @@ class BackupTest {
         repository.changeRestedBudgetDistributionMethod(RestedBudgetDistributionMethod.REST)
         setBudget(800, days = 5)
         spend(40, "Airtime")
+        repository.addBill(
+            Bill("Rent", 30.toBigDecimal(), clock.value.toLocalDate().plusDays(1), HowOften.WEEK)
+        )
         repository.finishBudget(clock.value)
         setBudget(1000, days = 10)
         spend(190, "Shirt, \"blue\" 👕")
@@ -111,8 +116,8 @@ class BackupTest {
 
         assertEquals(before, everything())
         assertEquals(left, repository.howMuchBudgetRest())
-        // 1700 - (190 - 90) - 25
-        assertEquals(money(1575), left)
+        // 1700 - (190 - 90) - 25, and the rent twice
+        assertEquals(money(1515), left)
 
         val past = repository.getPastBudgets().await().single()
         assertEquals(40.toBigDecimal(), past.spent)
@@ -148,7 +153,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(16, stored.size)
+        assertEquals(17, stored.size)
         assertEquals(stored, restored)
     }
 
@@ -201,7 +206,7 @@ class BackupTest {
 
     @Test
     fun refusesBackupsFromANewerApp() = runTest {
-        val file = JSONObject(backups.write(backups.current())).put("format", 3).toString()
+        val file = JSONObject(backups.write(backups.current())).put("format", 4).toString()
 
         assertThrows(NewerBackupException::class.java) { backups.read(file) }
     }

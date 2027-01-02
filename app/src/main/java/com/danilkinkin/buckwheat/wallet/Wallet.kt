@@ -12,6 +12,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -26,6 +27,11 @@ import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.Divider
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.bills.BILLS_SHEET
+import com.danilkinkin.buckwheat.bills.BillChanges
+import com.danilkinkin.buckwheat.bills.billsForNewLastDay
+import com.danilkinkin.buckwheat.bills.toSetAside
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -39,6 +45,7 @@ import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.*
 
 
@@ -52,6 +59,7 @@ fun Wallet(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     onClose: () -> Unit = {},
 ) {
+    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val localBottomSheetScrollState = LocalBottomSheetScrollState.current
 
@@ -75,6 +83,9 @@ fun Wallet(
 
     val topUps by spendsViewModel.topUps.observeAsState()
 
+    val bills by spendsViewModel.bills.observeAsState(emptyList())
+    val setAside by spendsViewModel.setAside.observeAsState(emptyList())
+
     if (spends === null) return
 
     // Fixing a budget on the day it was set up, before logging anything, starts it over.
@@ -82,6 +93,10 @@ fun Wallet(
     val isNewBudget = forceChange || (
             // Not loaded yet counts as "there may be some", because starting over would delete them
             spends!!.isEmpty() && topUps?.isEmpty() == true && isToday(startPeriodDate)
+                    // Starting over would set a bill aside again that isn't to go off this time
+                    && setAside.size == bills.toSetAside(
+                startPeriodDate.toLocalDate(), (finishPeriodDate ?: startPeriodDate).toLocalDate()
+            ).size
             )
 
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding()
@@ -247,6 +262,13 @@ fun Wallet(
                     endCaption = repeatLabel(repeat),
                 )
                 ButtonRow(
+                    icon = painterResource(R.drawable.ic_bill),
+                    text = stringResource(R.string.bills),
+                    onClick = { appViewModel.openSheet(PathState(BILLS_SHEET)) },
+                    endCaption = setAside.total().takeIf { it.signum() > 0 && !isEdit }
+                        ?.let { numberFormat(context, it, currency!!).trim() },
+                )
+                ButtonRow(
                     icon = painterResource(R.drawable.ic_currency),
                     text = stringResource(R.string.in_currency_label),
                     onClick = {
@@ -365,9 +387,21 @@ fun Wallet(
                 ) {
                     Column {
                         Divider()
+                        val lastDay = dateToValue.value?.toLocalDate() ?: LocalDate.now()
+                        val billChanges = if (isNewBudget) {
+                            BillChanges(add = bills.toSetAside(LocalDate.now(), lastDay), drop = emptyList())
+                        } else {
+                            billsForNewLastDay(
+                                bills, setAside, (finishPeriodDate ?: Date()).toLocalDate(), lastDay,
+                            )
+                        }
+                        val billsChange = billChanges.add.total() - billChanges.drop.total()
+                        val forBills = if (isNewBudget) billsChange else setAside.total() + billsChange
+
                         Total(
                             // Today's amount is worked out before today's spending
-                            budget = if (isNewBudget) budgetCache else budgetCache - spent,
+                            budget = (if (isNewBudget) budgetCache else budgetCache - spent) - billsChange,
+                            forBills = forBills,
                             topUp = if (isNewBudget) BigDecimal.ZERO else budgetCache - budget,
                             days = days,
                             currency = currency!!,
@@ -392,7 +426,7 @@ fun Wallet(
                                 .padding(horizontal = 16.dp),
                             enabled = dateToValue.value !== null && countDaysToToday(dateToValue.value!!) > 0 && budgetCache > BigDecimal(
                                 0
-                            )
+                            ) && (!isNewBudget || budgetCache > forBills)
                         ) {
                             Text(
                                 text = if (!isNewBudget) {

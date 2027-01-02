@@ -37,6 +37,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
+import com.danilkinkin.buckwheat.bills.BILLS_SHEET
+import com.danilkinkin.buckwheat.bills.BillsCard
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -69,6 +72,7 @@ fun Analytics(
     val spends = allSpends.withoutFullRefunds()
     val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
@@ -114,6 +118,15 @@ fun Analytics(
                             topUps = topUps,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
+                        if (setAside.isNotEmpty()) {
+                            BillsCard(
+                                setAside = setAside,
+                                currency = spendsViewModel.currency.value!!,
+                                today = LocalDate.now(),
+                                onClick = if (periodFinished) null else ({ appViewModel.openSheet(PathState(BILLS_SHEET)) }),
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                         if (spends.isNotEmpty()) {
                             Row(
                                 modifier = Modifier
@@ -133,7 +146,8 @@ fun Analytics(
                             }
                             val (today, before) = spends.partition { it.date.toLocalDate() >= LocalDate.now() }
                             val pace = if (periodFinished) null else paceOf(
-                                budget = wholeBudget,
+                                // The bills have their own money, whatever the other days cost
+                                budget = wholeBudget - setAside.total(),
                                 spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),

@@ -1,10 +1,12 @@
 package com.danilkinkin.buckwheat.ai
 
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.util.toLocalDate
+import com.danilkinkin.buckwheat.wallet.nameInCSV
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import java.math.BigDecimal
@@ -25,6 +27,8 @@ data class BudgetForAI(
     val leftToday: BigDecimal?,
     val history: List<Transaction>,
     val limits: TagLimits = TagLimits(),
+    /** One for every time a bill goes off in this budget, also later on. */
+    val bills: List<Transaction> = emptyList(),
 )
 
 private fun BigDecimal.plain() = setScale(2, RoundingMode.HALF_EVEN).toPlainString()
@@ -45,7 +49,7 @@ private fun spendsAsCSV(history: List<Transaction>) = csv(
             it.date.toLocalDate(),
             it.value.plain(),
             it.comment,
-            if (it.type == TransactionType.MONEY_IN) "money in" else "spend",
+            nameInCSV(it.type),
         )
     },
 )
@@ -61,6 +65,11 @@ private fun tagsAsCSV(history: List<Transaction>, limits: TagLimits) = csv(
 
             listOf(tag, spends.size, spends.map { it.value }.total().plain(), limits[tag]?.plain() ?: "")
         },
+)
+
+private fun billsAsCSV(bills: List<Transaction>, today: LocalDate) = csv(
+    listOf("date", "amount", "bill", "went off"),
+    bills.map { listOf(it.date.toLocalDate(), it.value.plain(), it.comment, if (it.date.toLocalDate() < today) "yes" else "not yet") },
 )
 
 private fun block(text: String) = "```csv\n$text\n```"
@@ -90,12 +99,14 @@ fun describeBudget(budget: BudgetForAI, earlier: List<PastBudget>, today: LocalD
             - Budget: ${budget.total.plain()}
             - Spent: ${spent.plain()}
             - Left: ${budget.left.plain()}
-            """.trimIndent() + (budget.leftToday?.let { "\n- Left for today: ${it.plain()}" } ?: "")
+            """.trimIndent() + (if (budget.bills.isEmpty()) "" else
+                "\n- Set aside for bills: ${budget.bills.total().plain()}. That's not in what I spent, and not in what's left.") + (budget.leftToday?.let { "\n- Left for today: ${it.plain()}" } ?: "")
         )
         if (budget.history.any { it.type == TransactionType.SPENT }) {
             add("### Per tag\n\n" + block(tagsAsCSV(budget.history, budget.limits)))
         }
         if (budget.history.isNotEmpty()) add("### Every spend\n\n" + block(spendsAsCSV(budget.history)))
+        if (budget.bills.isNotEmpty()) add("### Bills\n\n" + block(billsAsCSV(budget.bills, today)))
         if (earlier.isNotEmpty()) add("## Earlier budgets")
         earlier.forEach {
             add(
@@ -105,7 +116,7 @@ fun describeBudget(budget: BudgetForAI, earlier: List<PastBudget>, today: LocalD
                 - Currency: ${it.currency.value ?: "none set"}
                 - Budget: ${it.period.amount.plain()}
                 - Spent: ${it.spent.plain()}
-                """.trimIndent() + if (it.history.isEmpty()) "" else "\n\n" + block(spendsAsCSV(it.history))
+                """.trimIndent() + if ((it.history + it.bills).isEmpty()) "" else "\n\n" + block(spendsAsCSV(it.history + it.bills))
             )
         }
     }.joinToString("\n\n")

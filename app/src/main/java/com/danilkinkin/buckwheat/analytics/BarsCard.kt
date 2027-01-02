@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.PastBudget
@@ -52,7 +53,7 @@ fun usedLimits(limits: TagLimits, spends: List<Transaction>): List<UsedLimit> = 
 data class SpentADay(val budget: PastBudget, val perDay: BigDecimal)
 
 /**
- * What the last budgets cost a day, the newest first, so a long one can be compared with a short one.
+ * What the last budgets cost a day without the bills, the newest first, so a long one can be compared with a short one.
  * Only the currency of the newest. Empty with less than two, because there's nothing to compare.
  */
 fun spentADay(pastBudgets: List<PastBudget>): List<SpentADay> {
@@ -60,12 +61,12 @@ fun spentADay(pastBudgets: List<PastBudget>): List<SpentADay> {
     val currency = newestFirst.firstOrNull()?.currency
 
     return newestFirst
-        .filter { it.currency == currency && it.spent.signum() > 0 }
+        .filter { it.currency == currency && it.spends.total().signum() > 0 }
         .take(MOST_BUDGETS)
         .map {
             val days = ChronoUnit.DAYS.between(it.period.startDate.toLocalDate(), it.endDate.toLocalDate()) + 1
 
-            SpentADay(it, it.spent.divide(days.coerceAtLeast(1).toBigDecimal(), 2, RoundingMode.HALF_EVEN))
+            SpentADay(it, it.spends.total().divide(days.coerceAtLeast(1).toBigDecimal(), 2, RoundingMode.HALF_EVEN))
         }
         .takeIf { it.size > 1 }
         .orEmpty()
