@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,6 +42,7 @@ import com.danilkinkin.buckwheat.bills.BILLS_SHEET
 import com.danilkinkin.buckwheat.bills.BillsCard
 import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.bills.wentOff
+import com.danilkinkin.buckwheat.budgets.nameOf
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -76,6 +78,7 @@ fun Analytics(
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val kept by spendsViewModel.kept.observeAsState(emptyList())
+    val parked by spendsViewModel.parked.observeAsState(emptyList())
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     val noSpendTarget by spendsViewModel.noSpendTarget.observeAsState()
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
@@ -295,7 +298,7 @@ fun Analytics(
                 if (periodFinished) {
                     Spacer(
                         Modifier
-                            .height(60.dp + navigationBarHeight)
+                            .height(60.dp + navigationBarHeight + 56.dp * parked.size)
                             .fillMaxWidth()
                     )
                 }
@@ -309,7 +312,18 @@ fun Analytics(
                 .padding(bottom = navigationBarHeight),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            if (periodFinished) {
+            if (periodFinished) Column {
+                parked.forEach {
+                    FilledTonalButton(
+                        onClick = {
+                            spendsViewModel.closeAndGoTo(it.id) { onClose() }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .heightIn(48.dp),
+                    ) { Text(stringResource(R.string.budgets_go_to, nameOf(it.name))) }
+                }
                 Button(modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(60.dp)

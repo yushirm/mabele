@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -45,6 +46,7 @@ import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
@@ -85,6 +87,7 @@ import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.DAYS_SHEET
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
+import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -99,6 +102,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Date
 
 /** Opens the real sheets, because a screen that works by itself can still crash inside one. */
 @RunWith(RobolectricTestRunner::class)
@@ -228,6 +232,23 @@ class SheetsTest {
         compose.onNodeWithText("Day by day").assertIsDisplayed()
         compose.onAllNodesWithText("R90 of R100").onFirst().assertIsDisplayed()
         compose.onNodeWithText("Today").assertIsDisplayed()
+    }
+
+    @Test
+    fun closesWhenItGoesToTheOtherBudget() {
+        runBlocking {
+            repository.addBudget("Trip", BigDecimal(500), LocalDate.now().plusDays(3).toDate())
+            repository.finishBudget(Date())
+        }
+        show(ANALYTICS_SHEET)
+        settleUntil { spendsViewModel.periodFinished.value == true }
+
+        // It's the first one again, and its summary is a lot longer
+        compose.onNodeWithText("Close it and go to Everyday").performClick()
+        settleUntil { spendsViewModel.budget.value?.compareTo(BigDecimal(1000)) == 0 }
+
+        settleUntil { appViewModel.sheetStates.value!!.isEmpty() }
+        compose.onNodeWithText("Analytics").assertDoesNotExist()
     }
 
     @Test
@@ -718,5 +739,34 @@ class SheetsTest {
         assertEquals("45", editor.rawSpentValue.value)
         assertEquals(false, editor.isMoneyIn.value)
         assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+    }
+
+    @Test
+    fun aSecondBudget() {
+        // Opened from there, and it's still open behind it
+        show(WALLET_SHEET)
+        appViewModel.openSheet(PathState(BUDGETS_SHEET))
+        settle()
+        // The screen behind it does, in the app
+        spendsViewModel.budgetName.observeForever { }
+        spendsViewModel.parked.observeForever { }
+        // 1000 - 3 * 90
+        compose.onNodeWithText("R730 left until", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Add a budget").performClick()
+        settle()
+        compose.onNode(hasSetTextAction() and hasText("Name")).performTextReplacement("Holiday")
+        compose.onNode(hasSetTextAction() and hasText("How much?")).performTextReplacement("700")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.budgetName.value == "Holiday" && spendsViewModel.budget.value == BigDecimal("700.00") }
+        // 7 days
+        settleUntil { spendsViewModel.dailyBudget.value == BigDecimal("100.00") }
+        assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+
+        appViewModel.openSheet(PathState(BUDGETS_SHEET))
+        settle()
+        compose.onNodeWithText("Everyday").performClick()
+        settleUntil { spendsViewModel.budget.value == BigDecimal("1000.00") }
+        settleUntil { spendsViewModel.parked.value?.singleOrNull()?.name == "Holiday" }
     }
 }

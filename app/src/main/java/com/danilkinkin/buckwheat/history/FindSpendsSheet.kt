@@ -78,7 +78,9 @@ fun FindSpends(
     val context = LocalContext.current
     val current by spendsViewModel.history.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
-    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val parked by spendsViewModel.parkedBudgets.observeAsState(emptyList())
+    val pastBudgets = closed + parked
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }

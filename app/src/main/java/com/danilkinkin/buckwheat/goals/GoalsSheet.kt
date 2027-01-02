@@ -76,7 +76,9 @@ fun GoalsSheet(
     val today = LocalDate.now()
     val goals by spendsViewModel.goals.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
-    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val parked by spendsViewModel.parkedBudgets.observeAsState(emptyList())
+    val pastBudgets = closed + parked
     val bills by spendsViewModel.bills.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val now = spendsViewModel.moneyNow()

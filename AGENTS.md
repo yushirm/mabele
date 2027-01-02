@@ -78,6 +78,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `owed/` | Who owes whom. Only a list, until it's paid back |
 | `shop/` | The shopping basket, and which of two packs is cheaper. Only adds up, never saves a spend |
 | `bills/` | Bills and subscriptions: the list, and what a budget sets aside for them |
+| `budgets/` | More than one budget at a time, and going from one to another |
 | `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
 | `lock/` | Asking for the phone's fingerprint or PIN before showing the app |
 | `share/` | Reading the amount from text shared with the app, and `mabele://` links |
@@ -111,6 +112,8 @@ Money that's kept back is one `KEPT` row, and its amount is in `spent` like a bi
 A whole list goes through `addAll`, not `addSpent` in a loop. It spreads the total once, so rounding doesn't add up.
 
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
+
+There can be more than one budget, but only one is used. The others wait in `parked` in the DataStore, and their rows have a negative `periodId` (`ParkedBudget.rowsId`). So no `periodId` still means the current budget, and nothing has to ask which one. A new key that's about one budget goes in the lists in `ParkedBudget.kt` too, or it stays behind when someone goes to another one.
 
 Without a budget (`isJustTracking`) there still is one, of nothing. Every day gets 0, and money that isn't from today never touches the daily amount. `leftToday()` is null then, so ask `isTodayWorkedOut()` whether something can be logged, and `trackedToday()` for what to show.
 

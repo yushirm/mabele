@@ -98,4 +98,10 @@ class FakeTransactionDao: TransactionDao {
     override fun deleteTransactionsOf(periodId: Int) {}
 
     override fun deletePeriod(uid: Int) {}
+
+    override fun getParked(): LiveData<List<Transaction>> = MutableLiveData(emptyList())
+
+    override fun countOf(periodId: Int): Int = 0
+
+    override fun makeCurrent(periodId: Int) {}
 }

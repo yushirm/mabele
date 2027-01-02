@@ -67,6 +67,9 @@ class SpendsViewModel @Inject constructor(
     val dayShares = spendsRepository.getDayShares().asLiveData()
     val buffer = spendsRepository.getBuffer().asLiveData()
     val kept = spendsRepository.getKept()
+    val parked = spendsRepository.getParked().asLiveData()
+    val parkedBudgets = spendsRepository.getParkedBudgets().asLiveData()
+    val budgetName = spendsRepository.getBudgetName().asLiveData()
     val isJustTracking = spendsRepository.isJustTracking().asLiveData()
     val bankAccount = spendsRepository.getBankAccount().asLiveData()
     val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
@@ -101,6 +104,26 @@ class SpendsViewModel @Inject constructor(
 
             requireSetBudget.value = false
             periodFinished.value = false
+        }
+    }
+
+    fun addBudget(name: String, amount: BigDecimal, lastDay: Date, onDone: () -> Unit) =
+        switchBudget(onDone) { spendsRepository.addBudget(name, amount, lastDay) }
+
+    fun goToBudget(id: Int, onDone: () -> Unit) = switchBudget(onDone) { spendsRepository.goToBudget(id) }
+
+    fun closeAndGoTo(id: Int, onDone: () -> Unit) = switchBudget(onDone) { spendsRepository.closeAndGoTo(id) }
+
+    fun setBudgetName(name: String) {
+        viewModelScope.launch { spendsRepository.setBudgetName(name) }
+    }
+
+    private fun switchBudget(onDone: () -> Unit, switch: suspend () -> Unit) {
+        viewModelScope.launch {
+            // Or a new day could be worked out for one budget and saved in the other
+            changingDay.withLock { switch() }
+            onEverythingReplaced()
+            onDone()
         }
     }
 
@@ -426,6 +449,7 @@ class SpendsViewModel @Inject constructor(
         viewModelScope.launch {
             // One at a time, or the next budget could start twice
             changingDay.withLock {
+                spendsRepository.finishSwitch()
                 if (spendsRepository.startNextBudget()) {
                     periodFinished.value = false
                     nextBudgetStarted.value = true

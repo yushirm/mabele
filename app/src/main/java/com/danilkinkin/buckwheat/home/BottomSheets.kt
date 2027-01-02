@@ -19,6 +19,8 @@ import com.danilkinkin.buckwheat.bank.BankSheet
 import com.danilkinkin.buckwheat.base.BottomSheetWrapper
 import com.danilkinkin.buckwheat.bills.BILLS_SHEET
 import com.danilkinkin.buckwheat.bills.BillsSheet
+import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
+import com.danilkinkin.buckwheat.budgets.BudgetsSheet
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.CanIBuySheet
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
@@ -191,6 +193,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = DAYS_SHEET) {
         DaysSheet(spendsViewModel, appViewModel)
+    }
+
+    BottomSheetWrapper(name = BUDGETS_SHEET) {
+        BudgetsSheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = BANK_SHEET) {

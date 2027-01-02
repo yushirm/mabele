@@ -33,6 +33,8 @@ import com.danilkinkin.buckwheat.bills.BillChanges
 import com.danilkinkin.buckwheat.bills.billsForNewLastDay
 import com.danilkinkin.buckwheat.bills.toSetAside
 import com.danilkinkin.buckwheat.bills.total
+import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
+import com.danilkinkin.buckwheat.budgets.nameOf
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.DayShares
@@ -98,6 +100,8 @@ fun Wallet(
     val kept by spendsViewModel.kept.observeAsState(emptyList())
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     val finishPeriodActualDate by spendsViewModel.finishPeriodActualDate.observeAsState()
+    val parked by spendsViewModel.parked.observeAsState(emptyList())
+    val budgetName by spendsViewModel.budgetName.observeAsState("")
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     var startsOn by remember { mutableStateOf<LocalDate?>(null) }
     var isPickingStart by remember { mutableStateOf(false) }
@@ -175,7 +179,7 @@ fun Wallet(
                     text = if (isChange || isEdit) {
                         stringResource(R.string.wallet_edit_title)
                     } else {
-                        stringResource(R.string.wallet_title)
+                        if (parked.isEmpty()) stringResource(R.string.wallet_title) else nameOf(budgetName)
                     },
                     style = MaterialTheme.typography.titleLarge,
                 )
@@ -371,6 +375,12 @@ fun Wallet(
                     ),
                 ) {
                     Column {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_balance_wallet),
+                            text = stringResource(R.string.budgets),
+                            onClick = { appViewModel.openSheet(PathState(BUDGETS_SHEET)) },
+                            endCaption = if (parked.isEmpty()) null else (parked.size + 1).toString(),
+                        )
                         if (!isTracking) ButtonRow(
                             icon = painterResource(R.drawable.ic_buy),
                             text = stringResource(R.string.can_i_buy),

@@ -580,7 +580,7 @@
   <string name="several_new_tag">New tag</string>
   <string name="several_tagged">Tag changed</string>
   <string name="several_deleted">Spends deleted</string>
-  <string name="several_in_past">Spends of past budgets can get another tag, but they can\'t be deleted.</string>
+  <string name="several_in_past">Spends of other budgets can get another tag, but they can\'t be deleted here.</string>
   <string name="app_widget_coming_up_name">Mabele coming up</string>
   <string name="tomorrow">Tomorrow</string>
   <string name="coming_up">Coming up</string>
@@ -612,6 +612,16 @@
   <string name="tracking_came_in">%1$s came in</string>
   <string name="tracking_set_budget">Make it a budget</string>
   <string name="past_tracked">Spent %1$s</string>
+  <string name="budgets">Your budgets</string>
+  <string name="budgets_description">One for a holiday or a party, next to your usual one. What you log goes to the one you\'re in, and the others wait just as they are.</string>
+  <string name="budgets_first">Everyday</string>
+  <string name="budgets_add">Add a budget</string>
+  <string name="budgets_rename">Change the name</string>
+  <string name="budgets_name">Name</string>
+  <string name="budgets_amount">How much?</string>
+  <string name="budgets_last_day">Up to and with %1$s</string>
+  <string name="budgets_left_until">%1$s left until %2$s</string>
+  <string name="budgets_go_to">Close it and go to %1$s</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

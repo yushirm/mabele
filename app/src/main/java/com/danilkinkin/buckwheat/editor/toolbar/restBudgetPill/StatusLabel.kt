@@ -32,8 +32,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.budgets.nameOf
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
+import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.util.HarmonizedColorPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,10 +43,13 @@ import com.danilkinkin.buckwheat.util.HarmonizedColorPalette
 fun StatusLabel(
     harmonizedColor: HarmonizedColorPalette,
     appViewModel: AppViewModel = hiltViewModel(),
+    spendsViewModel: SpendsViewModel = hiltViewModel(),
     restBudgetPillViewModel: RestBudgetPillViewModel = hiltViewModel(),
 ) {
     val budgetState by restBudgetPillViewModel.state.observeAsState(DaileBudgetState.NORMAL)
 
+    val parked by spendsViewModel.parked.observeAsState(emptyList())
+    val budgetName by spendsViewModel.budgetName.observeAsState("")
     val textColor = LocalContentColor.current
 
     Box(contentAlignment = Alignment.CenterStart) {
@@ -61,8 +66,11 @@ fun StatusLabel(
             Spacer(modifier = Modifier.width(textStartOffset))
             Text(
                 text = when (budgetState) {
-                    DaileBudgetState.NORMAL, DaileBudgetState.NOT_SET, null -> stringResource(R.string.rest_budget_for_today)
-                    DaileBudgetState.TRACKING -> stringResource(R.string.spent_today)
+                    DaileBudgetState.NORMAL, DaileBudgetState.NOT_SET, null ->
+                        // Or nobody would know which one a spend goes to
+                        if (parked.isEmpty()) stringResource(R.string.rest_budget_for_today) else nameOf(budgetName)
+                    DaileBudgetState.TRACKING ->
+                        if (parked.isEmpty()) stringResource(R.string.spent_today) else nameOf(budgetName)
                     DaileBudgetState.OVERDRAFT -> stringResource(R.string.new_daily_budget_short)
                     DaileBudgetState.BUDGET_END -> stringResource(R.string.budget_end)
                 },

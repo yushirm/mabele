@@ -64,7 +64,9 @@ fun BankSheet(
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val kept by spendsViewModel.kept.observeAsState(emptyList())
     val goals by spendsViewModel.goals.observeAsState(emptyList())
-    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val parked by spendsViewModel.parkedBudgets.observeAsState(emptyList())
+    val pastBudgets = closed + parked
     val account by spendsViewModel.bankAccount.observeAsState(BankAccount())
     var text by rememberSaveable { mutableStateOf("") }
 
