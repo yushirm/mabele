@@ -124,10 +124,24 @@ def set_up(amount="3000", days=10):
 
 # ---------------------------------------------------------------- the journey
 
+def version_code():
+    return int(re.search(r"versionCode=(\d+)", shell(f"dumpsys package {APP}")).group(1))
+
+
+def news_since(code):
+    """Whether there's something to tell. A version that only fixes something has no news."""
+    path = "app/src/main/java/com/danilkinkin/buckwheat/whatsnew/WhatsNew.kt"
+    return any(code < int(n) <= version_code() for n in re.findall(r"News\((\d+),", open(path).read()))
+
+
 if old:
+    before = 0
+
     @step
     def old_version():
+        global before
         install(old)
+        before = version_code()
         open_app()
         set_up()
         equal("300", today())
@@ -136,15 +150,17 @@ if old:
     def update():
         install(new)
         open_app()
+        print("UPDATED from", before, "to", version_code(), "news:", news_since(before))
         # Only said once, after an update
-        find("Mabele can do more now")
-        shot("whats_new_message")
-        tap("Show me")
-        time.sleep(1)
-        shot("whats_new")
-        print("SCREEN whats new", texts())
-        find("What's new", exact=True)
-        open_app()
+        if news_since(before):
+            find("Mabele can do more now")
+            shot("whats_new_message")
+            tap("Show me")
+            time.sleep(1)
+            shot("whats_new")
+            print("SCREEN whats new", texts())
+            find("What's new", exact=True)
+            open_app()
         equal("300", today())
         assert not is_there("Show me"), "It says it again"
 else:
