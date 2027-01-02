@@ -23,6 +23,7 @@ import com.danilkinkin.buckwheat.editor.dateTimeEdit.DateTimeEditPill
 import com.danilkinkin.buckwheat.editor.tagging.TagLimitNote
 import com.danilkinkin.buckwheat.editor.tagging.TaggingToolbar
 import com.danilkinkin.buckwheat.editor.toolbar.EditorToolbar
+import com.danilkinkin.buckwheat.quick.LastTimeNote
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 
 enum class AnimState { EDITING, COMMIT, IDLE, RESET }
@@ -63,6 +64,7 @@ fun Editor(
                 focusController = focusController,
             )
             if (!isRefund) TagLimitNote()
+            if (!isRefund) LastTimeNote()
             if (!isRefund) TaggingToolbar(editorFocusController = focusController)
             Spacer(Modifier.height(24.dp))
         }

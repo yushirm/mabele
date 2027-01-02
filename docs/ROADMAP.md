@@ -10,6 +10,10 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Shops and their tags** (0.41.0). In Settings, Logging faster. Say once that Checkers is Groceries, and a shared bank message, a statement from an AI, your voice or a reply to the reminder gets that tag.
+- **Favourites** (0.41.0). Your own amounts and tags, always above the keypad. What you buy often is suggested.
+- **What it cost last time** (0.41.0). Pick a tag, and it says what it cost last time and what it usually does. A tag with a limit says what's left of that instead.
+- **Logged twice?** (0.41.0). The same amount and tag within five minutes gets a warning with Undo. It's saved either way, because two coffees are possible.
 - **Savings goals** (0.40.0). What you save for, how much and by when. It works out what to put in each month. Money you put in is set aside like a bill, so it comes off all the days left. Every month makes a bill with the same name, and that fills the goal by itself.
 - **Who owes whom** (0.40.0). A list for when you paid for someone, or they paid for you. Paid back, all of it or a part, can be logged as money in or as a spend straight away. Undo takes back both.
 - **Shopping basket** (0.39.0). Add prices while you shop, and see what it comes to and what that leaves before you're at the till. Log it puts the total on the keypad.

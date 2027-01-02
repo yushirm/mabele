@@ -10,9 +10,14 @@ import androidx.lifecycle.viewModelScope
 import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.goals.Goal
 import com.danilkinkin.buckwheat.owed.Debt
+import com.danilkinkin.buckwheat.quick.ShopTag
+import com.danilkinkin.buckwheat.quick.isSameAs
+import com.danilkinkin.buckwheat.quick.with
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -57,6 +62,8 @@ class SpendsViewModel @Inject constructor(
 
     val bills = spendsRepository.getBills().asLiveData()
     val setAside = spendsRepository.getSetAside()
+    val favourites = spendsRepository.getFavourites().asLiveData()
+    val shopTags = spendsRepository.getShopTags().asLiveData()
     val goals = spendsRepository.getGoals().asLiveData()
     val debts = spendsRepository.getDebts().asLiveData()
     val wishes = spendsRepository.getWishes().asLiveData()
@@ -119,6 +126,22 @@ class SpendsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Logs something new from the keypad. [onTwice] is for when the same was logged minutes ago, and
+     * gets what takes this one away again.
+     */
+    fun logSpent(spend: Transaction, onTwice: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val isTwin = spend.type == TransactionType.SPENT && spendsRepository.findTwin(spend) != null
+
+            spendsRepository.addSpent(spend)
+
+            if (isTwin) onTwice {
+                viewModelScope.launch { spendsRepository.findTwin(spend)?.let { spendsRepository.removeSpent(it) } }
+            }
+        }
+    }
+
     fun removeSpent(transactionForRemove: Transaction, silent: Boolean = false) {
         viewModelScope.launch {
             spendsRepository.removeSpent(transactionForRemove)
@@ -155,6 +178,25 @@ class SpendsViewModel @Inject constructor(
 
     fun removeWish(wish: Wish) {
         viewModelScope.launch { spendsRepository.removeWish(wish) }
+    }
+
+    /** At the end, next to the keypad. */
+    fun addFavourite(spend: UsualSpend) {
+        viewModelScope.launch {
+            spendsRepository.changeFavourites { list -> list.filter { !it.isSameAs(spend) } + spend }
+        }
+    }
+
+    fun removeFavourite(spend: UsualSpend) {
+        viewModelScope.launch { spendsRepository.changeFavourites { it - spend } }
+    }
+
+    fun addShopTag(shop: ShopTag) {
+        viewModelScope.launch { spendsRepository.changeShopTags { it.with(shop) } }
+    }
+
+    fun removeShopTag(shop: ShopTag) {
+        viewModelScope.launch { spendsRepository.changeShopTags { it - shop } }
     }
 
     fun addGoal(goal: Goal) {

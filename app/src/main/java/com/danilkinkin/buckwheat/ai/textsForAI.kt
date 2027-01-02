@@ -5,6 +5,7 @@ import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.nameInCSV
 import org.apache.commons.csv.CSVFormat
@@ -123,10 +124,18 @@ fun describeBudget(budget: BudgetForAI, earlier: List<PastBudget>, today: LocalD
 }
 
 /** Tells an AI how to turn a bank statement into a list that [readSpendList] can read. */
-fun statementInstructions(currency: String?, tags: List<String>, start: LocalDate, today: LocalDate): String {
+fun statementInstructions(
+    currency: String?,
+    tags: List<String>,
+    start: LocalDate,
+    today: LocalDate,
+    shops: List<ShopTag> = emptyList(),
+): String {
     val myTags = tags.filter { it.isNotBlank() }.take(40)
     val tagRule = if (myTags.isEmpty()) "one or two words that say what it was for, like Groceries" else
         "use one of my tags when it fits: ${myTags.joinToString("; ")}. Otherwise one or two words of your own"
+    val shopRule = if (shops.isEmpty()) "" else
+        " These always have the same tag: ${shops.joinToString("; ") { "${it.text} is ${it.tag}" }}."
 
     return """
         Turn my bank statement into a list of spends for my budgeting app. I'll attach or paste the statement.
@@ -141,7 +150,7 @@ fun statementInstructions(currency: String?, tags: List<String>, start: LocalDat
 
         - date: year-month-day, the day I paid if the statement has it.
         - amount: always positive, with a dot for the cents. No currency and no thousands separator.${currency?.let { " It's in $it." } ?: ""}
-        - tag: $tagRule. Put quotes around it if it has a comma.
+        - tag: $tagRule.$shopRule Put quotes around it if it has a comma.
         - type: "spend", or "money in" for money I got, refunds included.
         - Only from $start up to and including $today.
         - One line for every transaction. Don't join, round, guess or make up any.

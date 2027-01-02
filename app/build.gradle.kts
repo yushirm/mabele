@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.yushirm.mabele"
         minSdk = 29
         targetSdk = 36
-        versionCode = 56
-        versionName = "0.40.0"
+        versionCode = 57
+        versionName = "0.41.0"
     }
 
     ksp {

@@ -14,6 +14,7 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.quick.tagFor
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -50,9 +51,10 @@ fun FillInSharedText(
         } else {
             // Right after opening, the tags may still be on their way
             val tags = withTimeoutOrNull(1000) { spendsViewModel.tags.asFlow().first() } ?: emptyList()
+            val shops = withTimeoutOrNull(1000) { spendsViewModel.shopTags.asFlow().first() } ?: emptyList()
 
             editorViewModel.resetEditingSpent()
-            editorViewModel.fillIn(UsualSpend(amount, findTag(shared, tags) ?: ""))
+            editorViewModel.fillIn(UsualSpend(amount, shops.tagFor(shared) ?: findTag(shared, tags) ?: ""))
         }
         appViewModel.sharedText.value = null
     }

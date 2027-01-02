@@ -14,19 +14,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.BuildConfig
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.ai.AiRow
 import com.danilkinkin.buckwheat.backup.AutoBackupRow
 import com.danilkinkin.buckwheat.backup.BackupRows
+import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.calories.CaloriesRow
+import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.lock.LockRow
+import com.danilkinkin.buckwheat.quick.QUICK_SHEET
 import com.danilkinkin.buckwheat.reminder.RecapRow
 import com.danilkinkin.buckwheat.reminder.ReminderRow
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -38,6 +44,7 @@ const val SETTINGS_SHEET = "settings"
 fun Settings(
     activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
     onTriedWidget: () -> Unit = {},
+    appViewModel: AppViewModel = hiltViewModel(),
 ) {
     val localBottomSheetScrollState = LocalBottomSheetScrollState.current
 
@@ -72,6 +79,12 @@ fun Settings(
                 ReminderRow(activityResultRegistryOwner)
                 RecapRow(activityResultRegistryOwner)
                 LockRow()
+                ButtonRow(
+                    icon = painterResource(R.drawable.ic_keyboard),
+                    text = stringResource(R.string.quick),
+                    description = stringResource(R.string.quick_description),
+                    onClick = { appViewModel.openSheet(PathState(QUICK_SHEET)) },
+                )
                 CaloriesRow()
                 AiRow()
                 ExportEverythingRow(activityResultRegistryOwner)

@@ -71,6 +71,8 @@ import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.lock.AppLock
 import com.danilkinkin.buckwheat.lock.LockViewModel
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
+import com.danilkinkin.buckwheat.quick.QUICK_SHEET
+import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.reminder.ReminderViewModel
 import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
@@ -585,5 +587,27 @@ class SheetsTest {
         settleUntil { spendsViewModel.budget.value?.compareTo(BigDecimal(1050)) == 0 }
         settle()
         compose.onNodeWithText("They owe you R100").assertIsDisplayed()
+    }
+
+    @Test
+    fun loggingFaster() {
+        show(QUICK_SHEET)
+        // Lunch was 90 three times
+        compose.onNodeWithText("Add R90 Lunch").performClick()
+        settleUntil { spendsViewModel.favourites.value?.size == 1 }
+        settle()
+        compose.onNodeWithText("R90 Lunch").assertIsDisplayed()
+        compose.onAllNodesWithText("Add R90 Lunch").assertCountEquals(0)
+
+        scrollTo("Add a shop").performClick()
+        settle()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("KAUAI")
+        fields[1].performTextReplacement("Lunch")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.shopTags.value == listOf(ShopTag("KAUAI", "Lunch")) }
+        settle()
+        scrollTo("KAUAI").assertIsDisplayed()
     }
 }
