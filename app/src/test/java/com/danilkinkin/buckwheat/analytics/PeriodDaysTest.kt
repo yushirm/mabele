@@ -5,6 +5,7 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.util.toDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigDecimal
 import java.time.LocalDate
 
 class PeriodDaysTest {
@@ -36,5 +37,16 @@ class PeriodDaysTest {
             days.map { "${it.date.dayOfMonth}: ${it.spent} of ${it.allowance}" },
         )
         assertEquals(listOf(true, false, false, false, false), days.map { it.isOver })
+    }
+
+    @Test
+    fun weekendsGetTheirShare() {
+        // Friday to Sunday
+        val friday = LocalDate.of(2027, 1, 8)
+        val days = periodDays(
+            emptyList(), friday, friday.plusDays(2), friday, BigDecimal("95.50"), com.danilkinkin.buckwheat.data.DayShares(BigDecimal(2)),
+        )
+
+        assertEquals(listOf(BigDecimal("191.00"), BigDecimal("191.00")), days.drop(1).map { it.allowance })
     }
 }

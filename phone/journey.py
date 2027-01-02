@@ -361,6 +361,35 @@ def logged_twice():
     settled("185")
 
 @step
+def keep_some_back():
+    open_app()
+    wallet()
+    scroll_and_tap("Weekends and a buffer")
+    typed("In every budget", "100")
+    tap("Save", exact=True)
+    find("100 kept back now")
+    typed("Use some of it today", "5")
+    tap("Use it", exact=True)
+    find("95 kept back now")
+    tap(find("Undo"))
+    find("100 kept back now")
+    back()
+    shot("buffer")
+    print("SCREEN buffer", texts())
+    open_app()
+    # 100 over 10 days
+    settled("175")
+    wallet()
+    scroll_and_tap("Weekends and a buffer")
+    tap("100", where=lambda n: n.kind == "EditText")
+    shell("input keyevent MOVE_END")
+    shell("input keyevent " + "DEL " * 4)
+    time.sleep(0.5)
+    tap("Save", exact=True)
+    open_app()
+    settled("185")
+
+@step
 def details():
     open_app()
     keys("50")

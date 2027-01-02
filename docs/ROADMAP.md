@@ -10,9 +10,6 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 **Agreed, second batch**
 
-- Weekends get more: a bigger share for Saturday and Sunday.
-- Keep a buffer: money held back for surprises, given back at the end.
-- Start a budget on an earlier day, for when payday was some days ago.
 - Just track, without a budget.
 - A second budget next to this one, like for a holiday.
 - Does it match your bank? Compare with the balance the bank shows, and log the difference.
@@ -60,6 +57,9 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **Weekends get more** (0.45.0). A Saturday or Sunday can get one and a half, two or three times a weekday. The total stays the same. Day by day, Can I buy it? and the widget all follow.
+- **Keep some back** (0.45.0). An amount for surprises that isn't in what's left. Use some of it, and it's for today. What's over comes back when the budget ends.
+- **Start on an earlier day** (0.45.0). For when payday was some days ago. The days before today are over, so the money is divided over what's left.
 - **Spread one spend** (0.44.0). Under Details while you type. A car repair comes off every day left, and not off today alone. Removing it or getting money back is spread the same way.
 - **Notes** (0.44.0). Anything that isn't a tag. Find a spend looks in them too, and they're in the exports.
 - **A photo of the slip** (0.44.0). Take one or pick one. It's made smaller and kept in the app on this phone. Backups don't have them.

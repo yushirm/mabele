@@ -46,6 +46,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
@@ -73,6 +74,7 @@ fun SpendsViewModel.moneyNow(): MoneyNow? {
     val workedOut by lastChangeDailyBudgetDate.observeAsState()
     val finish by finishPeriodDate.observeAsState()
     val endedEarly by finishPeriodActualDate.observeAsState()
+    val shares by dayShares.observeAsState(DayShares())
     val today = LocalDate.now()
 
     if (endedEarly != null || workedOut?.let { isToday(it) } != true) return null
@@ -82,6 +84,7 @@ fun SpendsViewModel.moneyNow(): MoneyNow? {
         leftToday = (dailyBudget ?: return null) - spentToday!!,
         today = today,
         finish = finish?.toLocalDate()?.takeIf { it >= today } ?: return null,
+        shares = shares,
     )
 }
 
@@ -242,7 +245,9 @@ fun AnswerCard(answer: CanIBuy, now: MoneyNow, money: (BigDecimal) -> String) = 
             if (now.daysAfterToday > 0) stringResource(R.string.can_i_buy_no_change) else null,
         )
         is CanIBuy.Later -> listOfNotNull(
-            stringResource(R.string.can_i_buy_later, money(answer.perDay), money(answer.perDayAfter)),
+            stringResource(
+                if (now.shares.isEven) R.string.can_i_buy_later else R.string.can_i_buy_later_weekday, money(answer.perDay), money(answer.perDayAfter),
+            ),
             answer.fitsFrom?.let {
                 stringResource(R.string.can_i_buy_wait, prettyDate(it.toDate(), pattern = "EEEE d MMMM"))
             },

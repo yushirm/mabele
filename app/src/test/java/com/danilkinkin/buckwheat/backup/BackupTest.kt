@@ -156,6 +156,8 @@ class BackupTest {
         repository.setRepeat(Repeat.Monthly(25))
         repository.setRepeatWithRest(true)
         repository.setTagLimit("Lunch", 500.toBigDecimal())
+        repository.setWeekendShare("1.5".toBigDecimal())
+        repository.setBuffer(50.toBigDecimal())
         repository.changeShopTags { it + ShopTag("CHECKERS", "Groceries") }
         repository.changeFavourites { it + UsualSpend(25.toBigDecimal(), "Coffee") }
         repository.changeGoals { it + Goal("Laptop", 9000.toBigDecimal(), by = clock.value.toLocalDate()) }
@@ -167,7 +169,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(21, stored.size)
+        assertEquals(23, stored.size)
         assertEquals(stored, restored)
     }
 
@@ -220,7 +222,7 @@ class BackupTest {
 
     @Test
     fun refusesBackupsFromANewerApp() = runTest {
-        val file = JSONObject(backups.write(backups.current())).put("format", 4).toString()
+        val file = JSONObject(backups.write(backups.current())).put("format", 5).toString()
 
         assertThrows(NewerBackupException::class.java) { backups.read(file) }
     }

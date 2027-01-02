@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
@@ -51,7 +52,7 @@ data class PeriodDay(val date: LocalDate, val allowance: BigDecimal, val spent: 
 
 /**
  * Every day from [start] to [finish]. [transactions] must be sorted by date.
- * [comingAllowance] is what each day after today gets, if nothing more is spent today.
+ * [comingAllowance] is what each day after today gets for one share, if nothing more is spent today.
  */
 fun periodDays(
     transactions: List<Transaction>,
@@ -59,6 +60,7 @@ fun periodDays(
     finish: LocalDate,
     today: LocalDate,
     comingAllowance: BigDecimal,
+    shares: DayShares = DayShares(),
 ): List<PeriodDay> {
     val days = groupByDay(transactions)
     // A day the app wasn't opened has no amount of its own, so it keeps the one before it
@@ -67,7 +69,12 @@ fun periodDays(
     return generateSequence(start) { it.plusDays(1) }
         .takeWhile { it <= finish }
         .map {
-            if (it > today) return@map PeriodDay(it, comingAllowance, spent = null)
+            if (it > today) return@map PeriodDay(
+                date = it,
+                allowance = if (shares.isEven) comingAllowance else
+                    (comingAllowance * shares.of(it)).setScale(2, RoundingMode.HALF_EVEN),
+                spent = null,
+            )
 
             allowance = days[it]?.budget ?: allowance
             PeriodDay(it, allowance, days[it]?.spending ?: BigDecimal.ZERO)
@@ -82,9 +89,10 @@ fun WholePeriod(spendsViewModel: SpendsViewModel = hiltViewModel()) {
     val start by spendsViewModel.startPeriodDate.observeAsState()
     val finish by spendsViewModel.finishPeriodDate.observeAsState()
     val today = LocalDate.now()
+    val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     var comingAllowance by remember { mutableStateOf<BigDecimal?>(null) }
 
-    LaunchedEffect(transactions, finish) {
+    LaunchedEffect(transactions, finish, shares) {
         if (finish != null) comingAllowance = spendsViewModel.dailyAmountAfterToday()
     }
 
@@ -107,7 +115,7 @@ fun WholePeriod(spendsViewModel: SpendsViewModel = hiltViewModel()) {
             if (coming != null && start != null && finish != null && transactions.isNotEmpty()) {
                 PeriodDays(
                     days = periodDays(
-                        transactions, start!!.toLocalDate(), finish!!.toLocalDate(), today, coming,
+                        transactions, start!!.toLocalDate(), finish!!.toLocalDate(), today, coming, shares,
                     ),
                     today = today,
                     currency = currency,

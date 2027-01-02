@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Date
 import javax.inject.Inject
 
@@ -62,6 +63,9 @@ class SpendsViewModel @Inject constructor(
 
     val bills = spendsRepository.getBills().asLiveData()
     val setAside = spendsRepository.getSetAside()
+    val dayShares = spendsRepository.getDayShares().asLiveData()
+    val buffer = spendsRepository.getBuffer().asLiveData()
+    val kept = spendsRepository.getKept()
     val favourites = spendsRepository.getFavourites().asLiveData()
     val shopTags = spendsRepository.getShopTags().asLiveData()
     val goals = spendsRepository.getGoals().asLiveData()
@@ -87,9 +91,9 @@ class SpendsViewModel @Inject constructor(
 
     // Budget handling
 
-    fun setBudget(newBudget: BigDecimal, newFinishDate: Date) {
+    fun setBudget(newBudget: BigDecimal, newFinishDate: Date, start: LocalDate? = null) {
         viewModelScope.launch {
-            spendsRepository.setBudget(newBudget, newFinishDate)
+            spendsRepository.setBudget(newBudget, newFinishDate, start)
 
             requireSetBudget.value = false
             periodFinished.value = false
@@ -189,6 +193,23 @@ class SpendsViewModel @Inject constructor(
 
     fun removeWish(wish: Wish) {
         viewModelScope.launch { spendsRepository.removeWish(wish) }
+    }
+
+    fun setWeekendShare(share: BigDecimal) {
+        viewModelScope.launch { spendsRepository.setWeekendShare(share) }
+    }
+
+    fun setBuffer(amount: BigDecimal?) {
+        viewModelScope.launch { spendsRepository.setBuffer(amount) }
+    }
+
+    /** [onUsed] gets what undoes it. */
+    fun useBuffer(amount: BigDecimal, onUsed: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            spendsRepository.useBuffer(amount)
+
+            onUsed { viewModelScope.launch { spendsRepository.useBuffer(amount.negate()) } }
+        }
     }
 
     /** At the end, next to the keypad. */
@@ -344,9 +365,8 @@ class SpendsViewModel @Inject constructor(
 
     suspend fun amountToRepeat(): BigDecimal = spendsRepository.amountToRepeat()
 
-    /** What each day after today gets, if nothing more is spent today. */
-    suspend fun dailyAmountAfterToday(): BigDecimal =
-        spendsRepository.whatBudgetForDay(excludeCurrentDay = true, applyTodaySpends = true)
+    /** What each day after today gets, if nothing more is spent today. Days that count for more get more. */
+    suspend fun dailyAmountAfterToday(): BigDecimal = spendsRepository.perShareAfterToday()
 
     /** After restoring a backup: forget what was asked about the old budget, and look at the new one. */
     fun onEverythingReplaced() {
@@ -425,6 +445,7 @@ class SpendsViewModel @Inject constructor(
                 }
 
                 finishTimeReached -> {
+                    spendsRepository.giveBackBuffer()
                     periodFinished.value = true
                 }
             }

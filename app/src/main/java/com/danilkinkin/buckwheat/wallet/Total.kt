@@ -12,10 +12,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.TextRow
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.util.numberFormat
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
 
 @Composable
 fun Total(
@@ -25,6 +27,10 @@ fun Total(
     currency: ExtendCurrency,
     /** Already off [budget]. */
     forBills: BigDecimal = BigDecimal.ZERO,
+    /** Already off [budget] too. */
+    keptBack: BigDecimal = BigDecimal.ZERO,
+    shares: DayShares = DayShares(),
+    lastDay: LocalDate = LocalDate.now(),
 ) {
     val context = LocalContext.current
     val textColor = LocalContentColor.current
@@ -38,6 +44,14 @@ fun Total(
                         if (topUp.signum() > 0) R.string.adding_top_up else R.string.taking_out,
                         numberFormat(context, topUp.abs(), currency).trim(),
                     ),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 64.dp, end = 16.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            if (keptBack.signum() > 0) {
+                Text(
+                    text = stringResource(R.string.kept_back, numberFormat(context, keptBack, currency).trim()),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(start = 64.dp, end = 16.dp)
                 )
@@ -61,14 +75,22 @@ fun Total(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(
+                text = if (shares.isEven) stringResource(
                     R.string.per_day,
                     numberFormat(
                         context,
                         (budget / days.toBigDecimal()).setScale(0, RoundingMode.FLOOR),
                         currency,
                     ),
-                ),
+                ) else {
+                    val weekday = budget.divide(
+                        shares.between(LocalDate.now(), lastDay).coerceAtLeast(BigDecimal.ONE), 4, RoundingMode.HALF_EVEN,
+                    )
+                    fun money(amount: BigDecimal) =
+                        numberFormat(context, amount.setScale(0, RoundingMode.FLOOR), currency).trim()
+
+                    stringResource(R.string.per_day_weekend, money(weekday), money(weekday * shares.weekend))
+                },
                 color = textColor.copy(alpha = 0.7f),
                 modifier = Modifier.padding(start = 64.dp, end = 16.dp)
             )
@@ -76,8 +98,10 @@ fun Total(
         } else {
             var description = ""
             if (budget <= BigDecimal.ZERO) {
-                description += "- " + if (forBills.signum() > 0) {
-                    stringResource(R.string.bills_cost_more, numberFormat(context, forBills, currency).trim())
+                description += "- " + if ((forBills + keptBack).signum() > 0) {
+                    stringResource(
+                        R.string.bills_cost_more, numberFormat(context, forBills + keptBack, currency).trim(),
+                    )
                 } else {
                     stringResource(id = R.string.budget_must_greater_zero)
                 } + "\n"

@@ -30,6 +30,7 @@ data class BudgetForAI(
     val limits: TagLimits = TagLimits(),
     /** One for every time a bill goes off in this budget, also later on. */
     val bills: List<Transaction> = emptyList(),
+    val keptBack: BigDecimal = BigDecimal.ZERO,
 )
 
 private fun BigDecimal.plain() = setScale(2, RoundingMode.HALF_EVEN).toPlainString()
@@ -101,7 +102,9 @@ fun describeBudget(budget: BudgetForAI, earlier: List<PastBudget>, today: LocalD
             - Spent: ${spent.plain()}
             - Left: ${budget.left.plain()}
             """.trimIndent() + (if (budget.bills.isEmpty()) "" else
-                "\n- Set aside for bills: ${budget.bills.total().plain()}. That's not in what I spent, and not in what's left.") + (budget.leftToday?.let { "\n- Left for today: ${it.plain()}" } ?: "")
+                "\n- Set aside for bills: ${budget.bills.total().plain()}. That's not in what I spent, and not in what's left.") +
+                (if (budget.keptBack.signum() == 0) "" else
+                    "\n- Kept back for surprises: ${budget.keptBack.plain()}. That's not in what's left either.") + (budget.leftToday?.let { "\n- Left for today: ${it.plain()}" } ?: "")
         )
         if (budget.history.any { it.type == TransactionType.SPENT }) {
             add("### Per tag\n\n" + block(tagsAsCSV(budget.history, budget.limits)))

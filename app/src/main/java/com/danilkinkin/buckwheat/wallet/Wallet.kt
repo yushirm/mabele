@@ -34,6 +34,7 @@ import com.danilkinkin.buckwheat.bills.toSetAside
 import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
@@ -41,6 +42,7 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
+import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
@@ -53,6 +55,9 @@ import java.util.*
 
 
 const val WALLET_SHEET = "wallet"
+
+/** How far back a new budget can start. */
+private const val MOST_DAYS_AGO = 31L
 
 @Composable
 fun Wallet(
@@ -88,6 +93,12 @@ fun Wallet(
 
     val bills by spendsViewModel.bills.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
+    val buffer by spendsViewModel.buffer.observeAsState()
+    val kept by spendsViewModel.kept.observeAsState(emptyList())
+    val shares by spendsViewModel.dayShares.observeAsState(DayShares())
+    val finishPeriodActualDate by spendsViewModel.finishPeriodActualDate.observeAsState()
+    var startsOn by remember { mutableStateOf<LocalDate?>(null) }
+    var isPickingStart by remember { mutableStateOf(false) }
 
     if (spends === null) return
 
@@ -100,6 +111,8 @@ fun Wallet(
                     && setAside.size == bills.toSetAside(
                 startPeriodDate.toLocalDate(), (finishPeriodDate ?: startPeriodDate).toLocalDate()
             ).size
+                    // The same for what was kept back, when some of it is used
+                    && kept.total().compareTo(buffer ?: BigDecimal.ZERO) == 0
             )
 
     val navigationBarHeight = LocalWindowInsets.current.calculateBottomPadding()
@@ -265,6 +278,35 @@ fun Wallet(
                     endCaption = repeatLabel(repeat),
                 )
                 ButtonRow(
+                    icon = painterResource(R.drawable.ic_calendar),
+                    text = stringResource(R.string.days_sheet),
+                    onClick = { appViewModel.openSheet(PathState(DAYS_SHEET)) },
+                    endCaption = kept.total().takeIf { it.signum() > 0 && !isEdit }
+                        ?.let { numberFormat(context, it, currency!!).trim() },
+                )
+                // Two budgets can't have the same day
+                val firstFreeDay = if (!forceChange) startPeriodDate.toLocalDate() else
+                    (finishPeriodActualDate ?: finishPeriodDate)?.toLocalDate()?.plusDays(1)
+                        ?: LocalDate.now().minusDays(MOST_DAYS_AGO)
+                if (isEdit && forceChange && firstFreeDay < LocalDate.now()) ButtonRow(
+                    icon = painterResource(R.drawable.ic_arrow_right),
+                    text = stringResource(R.string.starts_on),
+                    onClick = { isPickingStart = true },
+                    endCaption = startsOn?.let {
+                        prettyDate(it.toDate(), pattern = "d MMM", simplifyIfToday = false)
+                    } ?: stringResource(R.string.today),
+                )
+                if (isPickingStart) DatePickerDialog(
+                    initDate = startsOn ?: LocalDate.now(),
+                    disableBeforeDate = maxOf(firstFreeDay, LocalDate.now().minusDays(MOST_DAYS_AGO)),
+                    disableAfterDate = LocalDate.now(),
+                    onSelect = {
+                        startsOn = it.takeIf { day -> day < LocalDate.now() }
+                        isPickingStart = false
+                    },
+                    onClose = { isPickingStart = false },
+                )
+                ButtonRow(
                     icon = painterResource(R.drawable.ic_bill),
                     text = stringResource(R.string.bills),
                     onClick = { appViewModel.openSheet(PathState(BILLS_SHEET)) },
@@ -407,7 +449,7 @@ fun Wallet(
                         Divider()
                         val lastDay = dateToValue.value?.toLocalDate() ?: LocalDate.now()
                         val billChanges = if (isNewBudget) {
-                            BillChanges(add = bills.toSetAside(LocalDate.now(), lastDay), drop = emptyList())
+                            BillChanges(add = bills.toSetAside(startsOn ?: LocalDate.now(), lastDay), drop = emptyList())
                         } else {
                             billsForNewLastDay(
                                 bills, setAside, (finishPeriodDate ?: Date()).toLocalDate(), lastDay,
@@ -416,9 +458,15 @@ fun Wallet(
                         val billsChange = billChanges.add.total() - billChanges.drop.total()
                         val forBills = if (isNewBudget) billsChange else setAside.total() + billsChange
 
+                        // A budget that's running has it in what's spent
+                        val keptBack = if (isNewBudget) buffer ?: BigDecimal.ZERO else kept.total()
+
                         Total(
                             // Today's amount is worked out before today's spending
-                            budget = (if (isNewBudget) budgetCache else budgetCache - spent) - billsChange,
+                            budget = (if (isNewBudget) budgetCache - keptBack else budgetCache - spent) - billsChange,
+                            keptBack = keptBack,
+                            shares = shares,
+                            lastDay = lastDay,
                             forBills = forBills,
                             topUp = if (isNewBudget) BigDecimal.ZERO else budgetCache - budget,
                             days = days,
@@ -431,7 +479,7 @@ fun Wallet(
                                 if (!isNewBudget) {
                                     spendsViewModel.changeBudget(budgetCache, dateToValue.value!!)
                                 } else {
-                                    spendsViewModel.setBudget(budgetCache, dateToValue.value!!)
+                                    spendsViewModel.setBudget(budgetCache, dateToValue.value!!, startsOn)
                                     appViewModel.activateTutorial(TUTORS.OPEN_WALLET)
                                 }
 
@@ -444,7 +492,7 @@ fun Wallet(
                                 .padding(horizontal = 16.dp),
                             enabled = dateToValue.value !== null && countDaysToToday(dateToValue.value!!) > 0 && budgetCache > BigDecimal(
                                 0
-                            ) && (!isNewBudget || budgetCache > forBills)
+                            ) && (!isNewBudget || budgetCache > forBills + keptBack)
                         ) {
                             Text(
                                 text = if (!isNewBudget) {
