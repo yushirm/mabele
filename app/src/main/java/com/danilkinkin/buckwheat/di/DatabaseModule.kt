@@ -52,7 +52,7 @@ val AutoMigration4to5: Migration = object : Migration(4, 5) {
 
 @Database(
     entities = [Transaction::class, Storage::class, BudgetPeriod::class, Calories::class],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AutoMigration1to2::class),
         AutoMigration(from = 2, to = 3, spec = AutoMigration2to3::class),
@@ -63,6 +63,8 @@ val AutoMigration4to5: Migration = object : Migration(4, 5) {
         AutoMigration(from = 6, to = 7),
         // Adds calories
         AutoMigration(from = 7, to = 8),
+        // Adds spreading, notes and photos
+        AutoMigration(from = 8, to = 9),
     ],
     exportSchema = true
 )

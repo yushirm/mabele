@@ -173,6 +173,9 @@ class BackupRepository @Inject constructor(
                 .put("date", it.date.time)
                 .put("comment", it.comment)
                 .putOpt("pastBudget", it.periodId)
+                .put("isSpread", it.isSpread)
+                .put("note", it.note)
+                .putOpt("photo", it.photo)
         }))
         .put("calories", JSONArray(backup.calories.map {
             JSONObject()
@@ -213,6 +216,10 @@ class BackupRepository @Inject constructor(
                     comment = it.getString("comment"),
                     periodId = if (it.has("pastBudget")) it.getInt("pastBudget") else null,
                     refunded = it.getString("refunded").toBigDecimal(),
+                    // Missing in backups from before these existed
+                    isSpread = it.optBoolean("isSpread"),
+                    note = it.optString("note"),
+                    photo = if (it.has("photo")) it.getString("photo") else null,
                 ).apply { uid = it.getInt("id") }
             }
             // Missing in backups from before calories existed

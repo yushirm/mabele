@@ -31,10 +31,10 @@ class ExportEverythingTest {
     @Test
     fun oldestFirst() = assertEquals(
         listOf(
-            "budget_start,date,amount,tag,type,refunded,currency",
-            "2027-01-01,2027-01-02 14:30,20,,spend,10,",
-            "2027-01-11,2027-01-11 14:30,45.50,\"Bread, milk\",spend,0,ZAR",
-            "2027-01-11,2027-01-12 14:30,500,Gift,money in,0,ZAR",
+            "budget_start,date,amount,tag,type,refunded,currency,note",
+            "2027-01-01,2027-01-02 14:30,20,,spend,10,,",
+            "2027-01-11,2027-01-11 14:30,45.50,\"Bread, milk\",spend,0,ZAR,",
+            "2027-01-11,2027-01-12 14:30,500,Gift,money in,0,ZAR,",
         ),
         text.lines().filter { it.isNotEmpty() },
     )

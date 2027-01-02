@@ -69,6 +69,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `ai/` | The budget as a text for an AI, and reading back a list of spends: finding it, checking it for doubles, adding it |
 | `buy/` | Can I buy it: what a price does to the days left, and the list for later. Only looks, never changes the budget |
 | `year/` | Your year: one year in a few lines and bars |
+| `details/` | Notes, photos of slips, spreading a spend and dividing a slip over tags |
 | `quick/` | Favourites above the keypad, shops with their tag, and what a tag cost last time |
 | `goals/` | Savings goals. What's saved is the sum of the `BILL` rows with the same name, so nothing is kept twice |
 | `owed/` | Who owes whom. Only a list, until it's paid back |
@@ -97,6 +98,8 @@ Money in raises `budget` and is spread over the days left, today included. It ne
 A refund isn't a row of its own. It lowers the spend's `value` and adds to its `refunded`, so every sum over `value` is right without knowing about refunds. A refund on the day of the spend comes off today's spending. A later one comes off `spent` and is spread over the days left. Charts divide by the total, so give them `withoutFullRefunds()`.
 
 Money for a bill counts as spent from the moment it's set aside, also when the bill is still to come: a `BILL` row per time it goes off, dated on that day, and its amount in `spent`. So everything that looks at `spent` is right without knowing about bills, and nothing has to happen on the day itself. What bills there are is a list in the DataStore, and rows belong to one by name. Habits, tags, the calendar and the recap look at `SPENT` only.
+
+A spend with `isSpread` goes into `spent` like one of an earlier day, whatever day it is. Anything new that asks whether a spend is from today has to look at it too.
 
 A whole list goes through `addAll`, not `addSpent` in a loop. It spreads the total once, so rounding doesn't add up.
 

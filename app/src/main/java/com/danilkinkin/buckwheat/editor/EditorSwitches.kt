@@ -30,9 +30,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.calories.CaloriesViewModel
+import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.details.DetailsButton
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.editor.workOut.EntryHelper
 import com.danilkinkin.buckwheat.util.numberFormat
@@ -119,6 +121,7 @@ fun NewEntrySwitches(
 fun RefundSwitch(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     editorViewModel: EditorViewModel = hiltViewModel(),
+    appViewModel: AppViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val isRefund by editorViewModel.isRefund.observeAsState(false)
@@ -128,6 +131,10 @@ fun RefundSwitch(
     if (spend.type != TransactionType.SPENT || spend.value.signum() <= 0) return
 
     SwitchesRow {
+        if (!isRefund) {
+            DetailsButton(spendsViewModel, editorViewModel, appViewModel)
+            Spacer(Modifier.width(8.dp))
+        }
         EditorSwitch(
             isOn = isRefund,
             label = if (isRefund) {

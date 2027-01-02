@@ -45,6 +45,18 @@ data class Transaction(
     /** What came back for this spend. [value] is what's left of it, so it was value + refunded. */
     @ColumnInfo(name = "refunded", defaultValue = "0")
     val refunded: BigDecimal = BigDecimal.ZERO,
+
+    /** It comes off every day left instead of off the day it was bought. */
+    @ColumnInfo(name = "isSpread", defaultValue = "0")
+    val isSpread: Boolean = false,
+
+    /** Anything there is to say that isn't a tag. */
+    @ColumnInfo(name = "note", defaultValue = "")
+    val note: String = "",
+
+    /** The name of the file with a photo of the slip. See SlipPhotos. */
+    @ColumnInfo(name = "photo")
+    val photo: String? = null,
 ) {
     @PrimaryKey(autoGenerate = true) var uid: Int = 0
 }

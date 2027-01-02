@@ -37,7 +37,7 @@ fun writeEverythingCSV(out: Appendable, budgets: List<BudgetToExport>) {
     val printer = CSVPrinter(
         out,
         CSVFormat.Builder.create()
-            .setHeader("budget_start", "date", "amount", "tag", "type", "refunded", "currency")
+            .setHeader("budget_start", "date", "amount", "tag", "type", "refunded", "currency", "note")
             .build(),
     )
     val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
@@ -52,6 +52,7 @@ fun writeEverythingCSV(out: Appendable, budgets: List<BudgetToExport>) {
                 nameInCSV(it.type),
                 it.refunded.toPlainString(),
                 budget.currency.orEmpty(),
+                it.note,
             )
         }
     }

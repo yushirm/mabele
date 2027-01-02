@@ -79,6 +79,18 @@ fun SpentItem(
                 softWrap = true,
             )
         }
+        listOfNotNull(
+            transaction.note.ifBlank { null },
+            if (transaction.isSpread) stringResource(R.string.spread) else null,
+            if (transaction.photo != null) stringResource(R.string.photo) else null,
+        ).forEach {
+            Text(
+                modifier = Modifier.padding(horizontal = 32.dp),
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorOnEditor.copy(alpha = 0.7f),
+            )
+        }
         if (transaction.refunded.signum() > 0) {
             Text(
                 modifier = Modifier.padding(horizontal = 32.dp),

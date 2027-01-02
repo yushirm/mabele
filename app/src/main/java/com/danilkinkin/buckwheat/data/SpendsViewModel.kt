@@ -81,6 +81,8 @@ class SpendsViewModel @Inject constructor(
     init {
         runChangeDayAction()
         runScheduledDetectChangeDayTask()
+        // Never worth a crash
+        viewModelScope.launch { runCatching { spendsRepository.deleteUnusedPhotos() } }
     }
 
     // Budget handling
@@ -139,6 +141,15 @@ class SpendsViewModel @Inject constructor(
             if (isTwin) onTwice {
                 viewModelScope.launch { spendsRepository.findTwin(spend)?.let { spendsRepository.removeSpent(it) } }
             }
+        }
+    }
+
+    /** More than one at once. [onDone] gets what undoes it. */
+    fun logAll(spends: List<Transaction>, onDone: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val added = spendsRepository.addAll(spends)
+
+            onDone { viewModelScope.launch { spendsRepository.removeAll(added) } }
         }
     }
 

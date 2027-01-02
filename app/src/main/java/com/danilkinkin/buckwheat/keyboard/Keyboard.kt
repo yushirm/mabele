@@ -370,7 +370,10 @@ fun Keyboard(
                                                     value = editorViewModel.currentSpent,
                                                     date = editorViewModel.currentDate,
                                                     comment = (editorViewModel.currentComment.value
-                                                        ?: "").trim()
+                                                        ?: "").trim(),
+                                                    isSpread = editorViewModel.isSpread.value == true,
+                                                    note = editorViewModel.note.value.orEmpty().trim(),
+                                                    photo = editorViewModel.photo.value,
                                                 )
 
                                             spendsViewModel.removeSpent(
@@ -398,7 +401,11 @@ fun Keyboard(
                                                     value = editorViewModel.currentSpent,
                                                     date = editorViewModel.dateOfNewSpend(),
                                                     comment = (editorViewModel.currentComment.value
-                                                        ?: "").trim()
+                                                        ?: "").trim(),
+                                                    isSpread = editorViewModel.isMoneyIn.value != true &&
+                                                            editorViewModel.isSpread.value == true,
+                                                    note = editorViewModel.note.value.orEmpty().trim(),
+                                                    photo = editorViewModel.photo.value,
                                                 )
                                             )
                                             appViewModel.activateTutorial(TUTORS.OPEN_HISTORY)

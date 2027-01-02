@@ -361,6 +361,48 @@ def logged_twice():
     settled("185")
 
 @step
+def details():
+    open_app()
+    keys("50")
+    tap("Details", exact=True)
+    time.sleep(1)
+    tap("Spread over the days left")
+    typed("Note", "Tyres")
+    back()
+    shot("details")
+    print("SCREEN details", texts())
+    tap("Done", exact=True)
+    save()
+    # 50 over 10 days, and not off today
+    settled("180")
+    history()
+    find("Tyres")
+    find("Spread over the days left")
+    shot("spread")
+    row = find("50", where=lambda n: n.text.strip() == "50")
+    swipe(900, row.y, 100, row.y, 300)
+    find("Undo")
+    open_app()
+    settled("185")
+
+@step
+def several_tags():
+    open_app()
+    keys("30")
+    tap("Lunch", exact=True)
+    tap("Details", exact=True)
+    time.sleep(1)
+    scroll_and_tap("Several tags")
+    typed("Amount", "10")
+    typed("Tag", "Snacks")
+    find("20 stays with: Lunch")
+    shot("slip")
+    tap("Save", exact=True)
+    settled("155")
+    tap(find("Undo"))
+    settled("185")
+
+@step
 def favourites_and_shops():
     open_app()
     settings()

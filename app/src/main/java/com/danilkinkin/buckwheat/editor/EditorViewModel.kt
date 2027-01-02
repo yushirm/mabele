@@ -35,6 +35,11 @@ class EditorViewModel @Inject constructor(
     /** The day a new spend is for. Null means today. */
     val spendDay = MutableLiveData<LocalDate?>(null)
 
+    /** See [Transaction]. */
+    val isSpread = MutableLiveData(false)
+    val note = MutableLiveData("")
+    val photo = MutableLiveData<String?>(null)
+
     var editedTransaction: Transaction? = null
     var currentDate: Date = Date()
     var currentSpent: BigDecimal = BigDecimal.ZERO
@@ -53,6 +58,9 @@ class EditorViewModel @Inject constructor(
         isCalories.value = false
         currentDate = transaction.date
         currentComment.value = transaction.comment
+        isSpread.value = transaction.isSpread
+        note.value = transaction.note
+        photo.value = transaction.photo
         rawSpentValue.value = tryConvertStringToNumber(transaction.value.toString()).join(third = false)
 
         stage.value = EditStage.EDIT_SPENT
@@ -125,11 +133,15 @@ class EditorViewModel @Inject constructor(
         val keepMoneyIn = isMoneyIn.value
         val keepCalories = isCalories.value
         val keepDay = spendDay.value
+        val (keepSpread, keepNote, keepPhoto) = Triple(isSpread.value, note.value, photo.value)
 
         resetEditingSpent()
         isMoneyIn.value = keepMoneyIn
         isCalories.value = keepCalories
         spendDay.value = keepDay
+        isSpread.value = keepSpread
+        note.value = keepNote
+        photo.value = keepPhoto
     }
 
     fun resetEditingSpent() {
@@ -141,6 +153,9 @@ class EditorViewModel @Inject constructor(
         isRefund.value = false
         spendDay.value = null
         currentDate = Date()
+        isSpread.value = false
+        note.value = ""
+        photo.value = null
         currentComment.value = ""
         rawSpentValue.value = ""
 
