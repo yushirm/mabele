@@ -102,6 +102,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Date
 
 /** Opens the real sheets, because a screen that works by itself can still crash inside one. */
 @RunWith(RobolectricTestRunner::class)
@@ -231,6 +232,23 @@ class SheetsTest {
         compose.onNodeWithText("Day by day").assertIsDisplayed()
         compose.onAllNodesWithText("R90 of R100").onFirst().assertIsDisplayed()
         compose.onNodeWithText("Today").assertIsDisplayed()
+    }
+
+    @Test
+    fun closesWhenItGoesToTheOtherBudget() {
+        runBlocking {
+            repository.addBudget("Trip", BigDecimal(500), LocalDate.now().plusDays(3).toDate())
+            repository.finishBudget(Date())
+        }
+        show(ANALYTICS_SHEET)
+        settleUntil { spendsViewModel.periodFinished.value == true }
+
+        // It's the first one again, and its summary is a lot longer
+        compose.onNodeWithText("Close it and go to Everyday").performClick()
+        settleUntil { spendsViewModel.budget.value?.compareTo(BigDecimal(1000)) == 0 }
+
+        settleUntil { appViewModel.sheetStates.value!!.isEmpty() }
+        compose.onNodeWithText("Analytics").assertDoesNotExist()
     }
 
     @Test
