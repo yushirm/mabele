@@ -259,7 +259,7 @@ fun BillsCard(
 }
 
 @Composable
-private fun BillDialog(
+fun BillDialog(
     bill: Bill?,
     /** Names of the others. Two with the same name couldn't be told apart. */
     taken: List<String>,
@@ -267,10 +267,15 @@ private fun BillDialog(
     onSave: (Bill) -> Unit,
     onDelete: () -> Unit = {},
     onClose: () -> Unit,
+    /** What a new one starts with. */
+    suggestion: Bill? = null,
 ) {
     val today = LocalDate.now()
-    var name by remember { mutableStateOf(bill?.name.orEmpty()) }
-    var amountText by remember { mutableStateOf(bill?.amount?.stripTrailingZeros()?.toPlainString().orEmpty()) }
+    val start = bill ?: suggestion
+    var name by remember { mutableStateOf(start?.name.orEmpty()) }
+    var amountText by remember {
+        mutableStateOf(start?.amount?.takeIf { it.signum() > 0 }?.stripTrailingZeros()?.toPlainString().orEmpty())
+    }
     val nextUp = bill?.next(today) ?: today.plusDays(1)
     var day by remember { mutableStateOf(nextUp) }
     var howOften by remember { mutableStateOf(bill?.howOften ?: HowOften.MONTH) }

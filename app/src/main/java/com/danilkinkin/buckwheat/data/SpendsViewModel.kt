@@ -11,6 +11,8 @@ import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,6 +57,8 @@ class SpendsViewModel @Inject constructor(
 
     val bills = spendsRepository.getBills().asLiveData()
     val setAside = spendsRepository.getSetAside()
+    val goals = spendsRepository.getGoals().asLiveData()
+    val debts = spendsRepository.getDebts().asLiveData()
     val wishes = spendsRepository.getWishes().asLiveData()
     val tagLimits = spendsRepository.getTagLimits().asLiveData()
 
@@ -151,6 +155,44 @@ class SpendsViewModel @Inject constructor(
 
     fun removeWish(wish: Wish) {
         viewModelScope.launch { spendsRepository.removeWish(wish) }
+    }
+
+    fun addGoal(goal: Goal) {
+        viewModelScope.launch { spendsRepository.changeGoals { it + goal } }
+    }
+
+    fun removeGoal(goal: Goal) {
+        viewModelScope.launch { spendsRepository.changeGoals { it - goal } }
+    }
+
+    fun replaceGoal(old: Goal, new: Goal) {
+        viewModelScope.launch { spendsRepository.changeGoals { goals -> goals.map { if (it == old) new else it } } }
+    }
+
+    /** [onDone] gets what undoes it. */
+    fun putInGoal(goal: Goal, amount: BigDecimal, onDone: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val uid = spendsRepository.putInGoal(goal, amount)
+
+            onDone { viewModelScope.launch { spendsRepository.skipBill(uid) } }
+        }
+    }
+
+    fun addDebt(debt: Debt) {
+        viewModelScope.launch { spendsRepository.changeDebts { it + debt } }
+    }
+
+    fun removeDebt(debt: Debt) {
+        viewModelScope.launch { spendsRepository.changeDebts { it - debt } }
+    }
+
+    /** [onPaid] gets what undoes it. */
+    fun payBack(debt: Debt, amount: BigDecimal, log: Boolean, onPaid: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val paid = spendsRepository.payBack(debt, amount, log) ?: return@launch
+
+            onPaid { viewModelScope.launch { spendsRepository.undoPayBack(paid) } }
+        }
     }
 
     fun addBill(bill: Bill) {

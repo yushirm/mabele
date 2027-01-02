@@ -28,6 +28,14 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.goals.readGoals
+import com.danilkinkin.buckwheat.goals.writeGoals
+import com.danilkinkin.buckwheat.owed.Debt
+import com.danilkinkin.buckwheat.owed.PaidBack
+import com.danilkinkin.buckwheat.owed.minus
+import com.danilkinkin.buckwheat.owed.readDebts
+import com.danilkinkin.buckwheat.owed.writeDebts
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -63,6 +71,12 @@ val tagLimitsStoreKey = stringPreferencesKey("tagLimits")
 /** What to buy later. Missing when there's nothing. */
 val wishesStoreKey = stringPreferencesKey("wishes")
 
+/** What to save for, as JSON. Missing when there's nothing. */
+val goalsStoreKey = stringPreferencesKey("goals")
+
+/** Who owes whom, as JSON. Missing when nobody does. */
+val debtsStoreKey = stringPreferencesKey("debts")
+
 /** Bills and subscriptions, as JSON. Missing when there are none. */
 val billsStoreKey = stringPreferencesKey("bills")
 val hideOverspendingWarnStoreKey = booleanPreferencesKey("hideOverspendingWarn")
@@ -75,6 +89,8 @@ val lastChangeDailyBudgetDateStoreKey = longPreferencesKey("lastChangeDailyBudge
 val startPeriodDateStoreKey = longPreferencesKey("startPeriodDate")
 val finishPeriodDateStoreKey = longPreferencesKey("finishPeriodDate")
 val finishPeriodActualDateStoreKey = longPreferencesKey("finishPeriodActualDate")
+
+private const val HOUR = 60 * 60 * 1000L
 
 /** The old tags by uid, and the old limits. */
 data class RenamedTag(val tags: Map<Int, String>, val limits: TagLimits)
@@ -155,11 +171,76 @@ class SpendsRepository @Inject constructor(
     /** Only one of them, if it's in there twice. */
     suspend fun removeWish(wish: Wish) = changeWishes { it - wish }
 
-    private suspend fun changeWishes(change: (List<Wish>) -> List<Wish>) {
+    private suspend fun changeWishes(change: (List<Wish>) -> List<Wish>) =
+        changeText(wishesStoreKey) { writeWishes(change(readWishes(it))) }
+
+    /** Reads and writes in one go, so two changes at once can't undo each other. Null takes it out. */
+    private suspend fun changeText(key: Preferences.Key<String>, change: (String?) -> String?) {
         context.budgetDataStore.edit {
-            val text = writeWishes(change(readWishes(it[wishesStoreKey])))
-            if (text == null) it.remove(wishesStoreKey) else it[wishesStoreKey] = text
+            val text = change(it[key])
+            if (text == null) it.remove(key) else it[key] = text
         }
+    }
+
+    // Goals
+
+    fun getGoals() = context.budgetDataStore.data.map { readGoals(it[goalsStoreKey]) }
+
+    suspend fun changeGoals(change: (List<Goal>) -> List<Goal>) =
+        changeText(goalsStoreKey) { writeGoals(change(readGoals(it))) }
+
+    /**
+     * Sets money aside for a goal. It comes off every day left and not off today, like a bill that
+     * was added. Returns what [skipBill] needs to undo it.
+     */
+    suspend fun putInGoal(goal: Goal, amount: BigDecimal): Int {
+        // With a time, so it isn't taken for the bill with the same name that goes off today
+        val row = Transaction(TransactionType.BILL, amount, Date(roundToDay(getCurrentDateUseCase()).time + HOUR), goal.name)
+        val uid = transactionDao.insertAll(listOf(row)).single().toInt()
+
+        spreadSpending(amount)
+
+        return uid
+    }
+
+    // Money between people
+
+    fun getDebts() = context.budgetDataStore.data.map { readDebts(it[debtsStoreKey]) }
+
+    suspend fun changeDebts(change: (List<Debt>) -> List<Debt>) =
+        changeText(debtsStoreKey) { writeDebts(change(readDebts(it))) }
+
+    /** Pays back all or a part. With [log], the budget gets the money, or spends it. Null when it's gone already. */
+    suspend fun payBack(debt: Debt, amount: BigDecimal, log: Boolean): PaidBack? {
+        var wasThere = false
+        val after = debt.minus(amount)
+
+        changeDebts { debts ->
+            wasThere = debt in debts
+            if (wasThere) debts.flatMap { if (it === debts.first { same -> same == debt }) listOfNotNull(after) else listOf(it) }
+            else debts
+        }
+        if (!wasThere) return null
+
+        val logged = if (!log) emptyList() else addAll(
+            listOf(
+                Transaction(
+                    type = if (debt.isMine) TransactionType.SPENT else TransactionType.MONEY_IN,
+                    value = amount,
+                    date = getCurrentDateUseCase(),
+                    comment = context.getString(
+                        if (debt.isMine) R.string.owed_note_mine else R.string.owed_note_theirs, debt.person,
+                    ),
+                )
+            )
+        )
+
+        return PaidBack(debt, after, logged)
+    }
+
+    suspend fun undoPayBack(paid: PaidBack) {
+        changeDebts { (if (paid.after == null) it else it - paid.after) + paid.before }
+        removeAll(paid.logged)
     }
 
     // Bills
@@ -178,12 +259,8 @@ class SpendsRepository @Inject constructor(
                 getBills().first().toSetAside(maxOf(from, finish.plusDays(1)), to)
     }
 
-    private suspend fun changeBills(change: (List<Bill>) -> List<Bill>) {
-        context.budgetDataStore.edit {
-            val text = writeBills(change(readBills(it[billsStoreKey])))
-            if (text == null) it.remove(billsStoreKey) else it[billsStoreKey] = text
-        }
-    }
+    private suspend fun changeBills(change: (List<Bill>) -> List<Bill>) =
+        changeText(billsStoreKey) { writeBills(change(readBills(it))) }
 
     /**
      * Keeps the bill for this budget and the ones after it. What it costs from today up to the end
@@ -213,6 +290,8 @@ class SpendsRepository @Inject constructor(
         val today = roundToDay(getCurrentDateUseCase())
         val rows = transactionDao.getAllNow(TransactionType.BILL)
             .filter { it.comment == bill.name && it.date >= today }
+            // What was put in a goal with the same name isn't from this bill
+            .filter { it.date == roundToDay(it.date) }
 
         giveBack(rows)
 

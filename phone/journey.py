@@ -385,6 +385,60 @@ def basket():
     open_app()
     equal("185", today())
 
+@step
+def goals():
+    open_app()
+    wallet()
+    scroll_and_tap("Savings goals")
+    tap("Add a goal")
+    time.sleep(1)
+    typed("What for?", "Laptop")
+    typed("How much?", "2000")
+    tap("Save", exact=True)
+    find("0 of 2000")
+    tap("Put money in")
+    typed("Amount", "100")
+    tap("Put money in", last=True)
+    find("100 of 2000")
+    shot("goals")
+    print("SCREEN goals", texts())
+    open_app()
+    # 100 over 10 days, like a bill
+    settled("175")
+    # It's in the list of what's set aside, so it can go back from there
+    wallet()
+    scroll_and_tap("Bills and subscriptions")
+    tap("Not this time")
+    open_app()
+    settled("185")
+    wallet()
+    scroll_and_tap("Savings goals")
+    find("0 of 2000")
+    tap("Every month")
+    find("Add a bill")
+    shot("goal_every_month")
+
+@step
+def owed():
+    open_app()
+    wallet()
+    scroll_and_tap("Who owes whom")
+    tap("Add someone")
+    time.sleep(1)
+    typed("Who?", "Thabo")
+    typed("Amount", "100")
+    tap("Save", exact=True)
+    find("They owe you 100")
+    shot("owed")
+    tap("Thabo")
+    time.sleep(1)
+    shot("owed_paid")
+    tap("Paid back", exact=True)
+    tap(find("Undo"))
+    find("They owe you 100")
+    open_app()
+    equal("185", today())
+
 def add_bill(name, amount):
     """Goes off tomorrow and then every month, because that's what the form starts with."""
     wallet()

@@ -41,7 +41,9 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
+import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
+import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
@@ -327,6 +329,16 @@ fun Wallet(
                             icon = painterResource(R.drawable.ic_buy),
                             text = stringResource(R.string.can_i_buy),
                             onClick = { appViewModel.openSheet(PathState(CAN_I_BUY_SHEET)) },
+                        )
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_goal),
+                            text = stringResource(R.string.goals),
+                            onClick = { appViewModel.openSheet(PathState(GOALS_SHEET)) },
+                        )
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_people),
+                            text = stringResource(R.string.owed),
+                            onClick = { appViewModel.openSheet(PathState(OWED_SHEET)) },
                         )
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_basket),

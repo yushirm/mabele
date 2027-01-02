@@ -41,10 +41,14 @@ import com.danilkinkin.buckwheat.analytics.PastBudgetDetails
 import com.danilkinkin.buckwheat.analytics.PastBudgets
 import com.danilkinkin.buckwheat.analytics.VIEWER_HISTORY_SHEET
 import com.danilkinkin.buckwheat.analytics.ViewerHistory
+import com.danilkinkin.buckwheat.goals.GOALS_SHEET
+import com.danilkinkin.buckwheat.goals.GoalsSheet
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.history.FindSpends
 import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.onboarding.Onboarding
+import com.danilkinkin.buckwheat.owed.OWED_SHEET
+import com.danilkinkin.buckwheat.owed.OwedSheet
 import com.danilkinkin.buckwheat.recalcBudget.RECALCULATE_DAILY_BUDGET_SHEET
 import com.danilkinkin.buckwheat.recalcBudget.RecalcBudget
 import com.danilkinkin.buckwheat.settings.*
@@ -177,6 +181,14 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = BILLS_SHEET) {
         BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
+    }
+
+    BottomSheetWrapper(name = GOALS_SHEET) {
+        GoalsSheet(spendsViewModel, appViewModel)
+    }
+
+    BottomSheetWrapper(name = OWED_SHEET) {
+        OwedSheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = BASKET_SHEET) {

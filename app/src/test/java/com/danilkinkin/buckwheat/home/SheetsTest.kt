@@ -66,9 +66,11 @@ import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.finishSaving
+import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.lock.AppLock
 import com.danilkinkin.buckwheat.lock.LockViewModel
+import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.reminder.ReminderViewModel
 import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
@@ -521,5 +523,67 @@ class SheetsTest {
         settle()
         compose.onNodeWithText("That's 2 hours and 15 minutes of work").assertExists()
         runBlocking { settings.setHourlyPay(null) }
+    }
+
+    @Test
+    fun savingForSomething() {
+        show(GOALS_SHEET)
+        compose.onNodeWithText("Add a goal").performClick()
+        settle()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("Laptop")
+        fields[1].performTextReplacement("2000")
+        fields[2].performTextReplacement("500")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.goals.value?.size == 1 }
+        settle()
+        // 2000 - 500
+        compose.onNodeWithText("R500 of R2,000", substring = true).assertExists()
+
+        // 730 left
+        compose.onNodeWithText("Put money in").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).performTextReplacement("800")
+        settle()
+        compose.onNodeWithText("That's more than you have left").assertExists()
+        compose.onAllNodesWithText("Put money in").onLast().assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextReplacement("70")
+        settle()
+        compose.onAllNodesWithText("Put money in").onLast().performClick()
+
+        settleUntil { spendsViewModel.setAside.value?.size == 1 }
+        settle()
+        compose.onNodeWithText("R570 of R2,000", substring = true).assertExists()
+        // 270 + 70
+        settleUntil { spendsViewModel.spent.value?.compareTo(BigDecimal(340)) == 0 }
+    }
+
+    @Test
+    fun whoOwesWhom() {
+        show(OWED_SHEET)
+        compose.onNodeWithText("Add someone").performClick()
+        settle()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("Thabo")
+        fields[1].performTextReplacement("150")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.debts.value?.size == 1 }
+        settle()
+        compose.onNodeWithText("They owe you R150").assertIsDisplayed()
+
+        compose.onNodeWithText("Thabo").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).performTextReplacement("200")
+        settle()
+        compose.onNodeWithText("Paid back").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextReplacement("50")
+        settle()
+        compose.onNodeWithText("Paid back").performClick()
+        // 1000 + 50
+        settleUntil { spendsViewModel.budget.value?.compareTo(BigDecimal(1050)) == 0 }
+        settle()
+        compose.onNodeWithText("They owe you R100").assertIsDisplayed()
     }
 }

@@ -34,6 +34,8 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Count calories on the same keypad, for anyone who wants to
 - [x] Log a spend by sharing a message from your bank
 - [x] Set money aside for bills and subscriptions
+- [x] Save for something, and see what to put in each month
+- [x] Keep track of who owes whom
 - [x] Ask an AI about the budget, and let it turn a bank statement into spends
 
 ## With an AI
