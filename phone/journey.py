@@ -694,7 +694,7 @@ def bills():
     open_app()
     wallet()
     equal(before, left_over())
-    back()
+    scroll_and_tap("Bills and subscriptions")
     tap("Netflix", last=True)
     find("Change this bill")
     tap("Delete", exact=True)
