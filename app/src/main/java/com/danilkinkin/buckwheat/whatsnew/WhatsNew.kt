@@ -67,8 +67,7 @@ fun WhatsNewMessage(appViewModel: AppViewModel, spendsViewModel: SpendsViewModel
         val version = seen ?: return@LaunchedEffect
         if (version.code == BuildConfig.VERSION_CODE) return@LaunchedEffect
 
-        // Without a budget the start date is today and not null, so it has to be this one
-        val isNews = hasNews(version.code, spendsViewModel.finishPeriodDate.value != null, BuildConfig.VERSION_CODE)
+        val isNews = hasNews(version.code, spendsViewModel.startPeriodDate.value != null, BuildConfig.VERSION_CODE)
         appViewModel.newsSeen()
 
         if (isNews) appViewModel.showSnackbar(

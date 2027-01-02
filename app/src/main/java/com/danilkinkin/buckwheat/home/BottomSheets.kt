@@ -114,11 +114,6 @@ fun BottomSheets(
     BottomSheetWrapper(
         name = WALLET_SHEET,
         cancelable = !requireSetBudget && !periodFinished,
-        // There's no budget to go back to, only what was open before this
-        onBack = {
-            appViewModel.openSheet(PathState(if (requireSetBudget) ON_BOARDING_SHEET else ANALYTICS_SHEET))
-            appViewModel.closeSheet(WALLET_SHEET)
-        },
     ) { state ->
         Wallet(
             forceChange = periodFinished || requireSetBudget,
