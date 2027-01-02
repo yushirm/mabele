@@ -52,6 +52,7 @@ import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
 import com.danilkinkin.buckwheat.reminder.BillReminderRow
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -70,7 +71,7 @@ fun BillsSheet(
     activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
 ) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = dayNow()
     val bills by spendsViewModel.bills.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
@@ -321,7 +322,7 @@ fun BillDialog(
     /** What a new one starts with. */
     suggestion: Bill? = null,
 ) {
-    val today = LocalDate.now()
+    val today = dayNow()
     val start = bill ?: suggestion
     var name by remember { mutableStateOf(start?.name.orEmpty()) }
     var amountText by remember {

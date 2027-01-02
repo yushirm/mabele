@@ -9,12 +9,7 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 Yushir approved all of these on 2 January 2027, also the ones that change the daily amount or what's stored. Those stay off until someone uses them, so nobody's numbers move by themselves.
 
 
-**Agreed, third batch**
-
-- The day ends later, so a midnight snack counts for the evening before.
-- Two phones, one budget, by swapping a file.
-
-**Agreed, fourth batch.**
+**Agreed, fourth batch**
 
 - Pick your summary: which cards, and in what order.
 - What's new, after an update.
@@ -33,6 +28,8 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **The day ends later** (0.55.0). In Settings, up to five in the morning. What you log before then counts for the evening before.
+- **Two phones, one budget** (0.55.0). In the budget. Send each other a file with your spends, and what you don't have yet is added. Nothing is counted twice, a change there is a change here, and what you deleted stays away. No account and no server.
 - **Payday plan** (0.54.0). In the budget. Type what came in, and it takes off the bills, your goals and what you keep back, and says what's left for each day. Then it starts the budget like that.
 - **Tag groups** (0.54.0). Put lunch and groceries together in Food, and the summary adds them up. The tags stay as they are.
 - **The summary as a picture** (0.54.0). To send to someone. With percents only, unless you turn the amounts on.

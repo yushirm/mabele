@@ -46,6 +46,7 @@ import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.goals.progressOf
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -62,7 +63,7 @@ fun PaydaySheet(
     appViewModel: AppViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = dayNow()
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val bills by spendsViewModel.bills.observeAsState(emptyList())
     val goals by spendsViewModel.goals.observeAsState(emptyList())

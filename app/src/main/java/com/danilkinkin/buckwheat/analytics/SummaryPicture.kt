@@ -49,6 +49,7 @@ import com.danilkinkin.buckwheat.bills.wentOff
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -145,7 +146,7 @@ fun SummaryPictureSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                     .padding(24.dp),
             )
             if (start != null && lastDay != null && currency != null) {
-                val until = minOf(LocalDate.now(), lastDay)
+                val until = minOf(dayNow(), lastDay)
                 val summary = summaryInPicture(
                     spends = spends.withoutFullRefunds(),
                     other = setAside.wentOff(until).total(),

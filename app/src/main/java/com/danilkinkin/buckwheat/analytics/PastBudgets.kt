@@ -52,13 +52,13 @@ import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
-import java.time.LocalDate
 
 const val PAST_BUDGETS_SHEET = "pastBudgets"
 const val PAST_BUDGET_SHEET = "pastBudget"
@@ -144,7 +144,7 @@ fun PastBudgetDetails(
             )
             Spacer(Modifier.height(16.dp))
             if (budget.bills.isNotEmpty()) {
-                BillsCard(budget.bills, currency, LocalDate.now())
+                BillsCard(budget.bills, currency, dayNow())
                 Spacer(Modifier.height(16.dp))
             }
             if (spends.isEmpty()) {

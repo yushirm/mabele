@@ -76,6 +76,8 @@ import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.shop.BasketSheet
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.shop.CheaperSheet
+import com.danilkinkin.buckwheat.swap.SWAP_SHEET
+import com.danilkinkin.buckwheat.swap.SwapSheet
 import com.danilkinkin.buckwheat.wallet.*
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import com.danilkinkin.buckwheat.year.YearSheet
@@ -241,6 +243,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = BUDGETS_SHEET) {
         BudgetsSheet(spendsViewModel, appViewModel)
+    }
+
+    BottomSheetWrapper(name = SWAP_SHEET) {
+        SwapSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
     }
 
     BottomSheetWrapper(name = BANK_SHEET) {

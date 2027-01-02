@@ -26,7 +26,7 @@ import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
-import java.util.Date
+import com.danilkinkin.buckwheat.util.timeNow
 
 const val BIN_SHEET = "bin"
 
@@ -62,7 +62,7 @@ fun BinSheet(
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
             bin.asReversed().forEach { binned ->
-                val days = binned.daysLeft(Date())
+                val days = binned.daysLeft(timeNow())
 
                 SpentItem(binned.transaction, currency)
                 TextButton(

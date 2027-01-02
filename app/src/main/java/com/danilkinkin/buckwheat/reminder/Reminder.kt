@@ -20,7 +20,9 @@ import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.quick.message
 import com.danilkinkin.buckwheat.share.readSaid
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.widget.updateWidgets
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,10 +33,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.util.Date
 import javax.inject.Inject
 
 private const val CHANNEL = "reminder"
@@ -191,7 +191,7 @@ class Reminder @Inject constructor(
             said == null -> context.getString(R.string.reply_no_amount)
             !spendsRepository.isTodayWorkedOut() -> context.getString(R.string.reply_open_first)
             else -> {
-                val spend = Transaction(TransactionType.SPENT, said.amount, Date(), said.tag)
+                val spend = Transaction(TransactionType.SPENT, said.amount, timeNow(), said.tag)
                 val currency = spendsRepository.getCurrency().first()
                 val amount = numberFormat(context, said.amount, currency).trim()
 
@@ -209,9 +209,9 @@ class Reminder @Inject constructor(
     suspend fun recap() {
         if (!settingsRepository.isWeekRecapOn().first()) return
 
-        val recap = weekRecap(spendsRepository.spendsInThisCurrency(), LocalDate.now()) ?: return
+        val recap = weekRecap(spendsRepository.spendsInThisCurrency(), dayNow()) ?: return
         val currency = spendsRepository.getCurrency().first()
-        val bills = spendsRepository.billsBetween(LocalDate.now(), LocalDate.now().plusDays(6))
+        val bills = spendsRepository.billsBetween(dayNow(), dayNow().plusDays(6))
         fun money(amount: BigDecimal) =
             numberFormat(context, amount.setScale(0, RoundingMode.HALF_EVEN), currency).trim()
 
@@ -242,7 +242,7 @@ class Reminder @Inject constructor(
     suspend fun bills() {
         if (!settingsRepository.isBillReminderOn().first()) return
 
-        val tomorrow = LocalDate.now().plusDays(1)
+        val tomorrow = dayNow().plusDays(1)
         val bills = spendsRepository.billsBetween(tomorrow, tomorrow)
         if (bills.isEmpty()) return
 

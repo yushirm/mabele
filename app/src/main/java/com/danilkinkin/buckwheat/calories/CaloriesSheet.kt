@@ -29,10 +29,10 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
-import java.time.LocalDate
 
 const val CALORIES_SHEET = "calories"
 
@@ -62,8 +62,8 @@ fun CaloriesSheet(
             )
 
             val all = logged ?: return@Column
-            val today = all.on(LocalDate.now())
-            val earlier = all.filter { it.date.toLocalDate() < LocalDate.now() }
+            val today = all.on(dayNow())
+            val earlier = all.filter { it.date.toLocalDate() < dayNow() }
                 .groupBy { it.date.toLocalDate() }
                 .entries
                 .reversed()

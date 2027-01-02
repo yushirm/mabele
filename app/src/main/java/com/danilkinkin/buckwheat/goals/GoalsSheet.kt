@@ -50,11 +50,11 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import java.math.BigDecimal
-import java.time.LocalDate
 
 const val GOALS_SHEET = "goals"
 
@@ -73,7 +73,7 @@ fun GoalsSheet(
     appViewModel: AppViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = dayNow()
     val goals by spendsViewModel.goals.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
@@ -313,8 +313,8 @@ private fun GoalDialog(
     )
 
     if (isPickingDay) DatePickerDialog(
-        initDate = by ?: LocalDate.now().plusMonths(6),
-        disableBeforeDate = LocalDate.now(),
+        initDate = by ?: dayNow().plusMonths(6),
+        disableBeforeDate = dayNow(),
         onSelect = {
             by = it
             isPickingDay = false

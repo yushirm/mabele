@@ -22,8 +22,8 @@ import com.danilkinkin.buckwheat.data.isInWeekOf
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.ui.colorOnEditor
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
-import java.time.LocalDate
 
 /** What the limit of the picked tag leaves, with the amount being typed already taken off. */
 @Composable
@@ -43,7 +43,7 @@ fun TagLimitNote(
 
     val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
-    val today = LocalDate.now()
+    val today = dayNow()
 
     val limit = limits[tag]
     val weekLimit = weekLimits[tag]

@@ -1,6 +1,7 @@
 package com.danilkinkin.buckwheat.di
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -71,6 +72,14 @@ import com.danilkinkin.buckwheat.shop.readPrices
 import com.danilkinkin.buckwheat.shop.readThings
 import com.danilkinkin.buckwheat.shop.writePrices
 import com.danilkinkin.buckwheat.shop.writeThings
+import com.danilkinkin.buckwheat.swap.NotASwapFileException
+import com.danilkinkin.buckwheat.swap.Swap
+import com.danilkinkin.buckwheat.swap.SwapFile
+import com.danilkinkin.buckwheat.swap.compare
+import com.danilkinkin.buckwheat.swap.keyOf
+import com.danilkinkin.buckwheat.swap.readSwap
+import com.danilkinkin.buckwheat.swap.since
+import com.danilkinkin.buckwheat.swap.writeSwap
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -136,6 +145,9 @@ val shoppingListStoreKey = stringPreferencesKey("shoppingList")
 
 /** What things cost last time, as JSON. Missing until something with a name is paid for. */
 val pricesStoreKey = stringPreferencesKey("prices")
+
+/** What went from one phone to the other, as JSON. Missing until something is swapped. See [compare]. */
+val swappedStoreKey = stringPreferencesKey("swapped")
 
 /** See [com.danilkinkin.buckwheat.groups.TagGroup], as JSON. Missing when there are none. */
 val tagGroupsStoreKey = stringPreferencesKey("tagGroups")
@@ -1604,6 +1616,62 @@ class SpendsRepository @Inject constructor(
         if (share.signum() != 0) {
             updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
         }
+    }
+
+    // Two phones
+
+    private suspend fun rememberSwapped(spends: List<Transaction>) {
+        val start = getStartPeriodDate().first()
+
+        changeText(swappedStoreKey) { text ->
+            writeThings((readThings(text) + spends.map { keyOf(it) }).distinct().since(start))
+        }
+    }
+
+    /** The spends of this budget, for the other phone. */
+    suspend fun writeSwap(): String = withContext(Dispatchers.IO) {
+        val spends = transactionDao.getAllNow(TransactionType.SPENT)
+        rememberSwapped(spends)
+
+        writeSwap(SwapFile(getCurrency().first().value, spends))
+    }
+
+    /** Fails when it isn't one. */
+    suspend fun readSwapFile(uri: Uri): SwapFile = withContext(Dispatchers.IO) {
+        val stream = context.contentResolver.openInputStream(uri) ?: throw NotASwapFileException()
+
+        readSwap(stream.bufferedReader().use { it.readText() })
+    }
+
+    /** What's in the other phone's file that isn't here. Nothing changes yet. Null when it's in another currency. */
+    suspend fun compareSwap(file: SwapFile): Swap? = withContext(Dispatchers.IO) {
+        if (file.currency != getCurrency().first().value) return@withContext null
+
+        compare(
+            theirs = file.spends,
+            mine = transactionDao.getAllNow(TransactionType.SPENT),
+            seen = readThings(context.budgetDataStore.data.first()[swappedStoreKey]).toSet(),
+            start = getStartPeriodDate().first().toLocalDate(),
+            today = getCurrentDateUseCase().toLocalDate(),
+        )
+    }
+
+    /** Returns the uids of what was added. */
+    suspend fun addSwap(swap: Swap): List<Int> = withContext(Dispatchers.IO) {
+        val added = swap.new + swap.changed.map { (own, theirs) -> theirs.copy(photo = own.photo) }
+
+        removeAll(swap.changed.map { it.first.uid })
+        rememberSwapped(added)
+        addAll(added)
+    }
+
+    suspend fun undoSwap(swap: Swap, added: List<Int>) = withContext(Dispatchers.IO) {
+        removeAll(added)
+        addAll(swap.changed.map { it.first.copy() })
+        // Or they'd look deleted the next time
+        val keys = (swap.new + swap.changed.map { it.second }).map { keyOf(it) }.toSet()
+        changeText(swappedStoreKey) { text -> writeThings(readThings(text) - keys) }
+        Unit
     }
 
     /** Starts with the currency of the phone's region. Leaves a currency that was already chosen, or turned off. */

@@ -5,12 +5,12 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.lock.HIDDEN_AMOUNT
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.widget.WidgetReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /** Far enough to see every monthly bill once. */
@@ -27,7 +27,7 @@ class ComingUpWidgetReceiver : WidgetReceiver() {
 
             updateAtMidnight(context)
 
-            val today = LocalDate.now()
+            val today = dayNow()
             val currency = databaseRepository.getCurrency().first()
             val isHidden = settingsRepository.isHidingAmounts().first()
             val format = DateTimeFormatter.ofPattern("d MMM", context.resources.configuration.locales[0])

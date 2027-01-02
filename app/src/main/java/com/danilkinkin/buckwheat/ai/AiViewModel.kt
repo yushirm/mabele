@@ -11,6 +11,8 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.quick.tagFor
+import com.danilkinkin.buckwheat.util.dayNow
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.toLocalDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -71,7 +73,7 @@ class AiViewModel @Inject constructor(
                     keptBack = spendsRepository.getKept().asFlow().first().total(),
                 ),
                 earlier = if (withEarlier) spendsRepository.getPastBudgets().asFlow().first() else emptyList(),
-                today = LocalDate.now(),
+                today = dayNow(),
             )
         )
     }
@@ -86,7 +88,7 @@ class AiViewModel @Inject constructor(
                 tags = spendsRepository.getAllTags().asFlow().first(),
                 shops = spendsRepository.getShopTags().first(),
                 start = start.toLocalDate(),
-                today = LocalDate.now(),
+                today = dayNow(),
             )
         )
     }
@@ -126,7 +128,7 @@ class AiViewModel @Inject constructor(
         val start = spendsRepository.getStartPeriodDate().first()!!.toLocalDate()
         val tags = spendsRepository.getAllTags().asFlow().first()
         val shops = spendsRepository.getShopTags().first()
-        val inside = list.spends.within(start, LocalDate.now()).map { spend ->
+        val inside = list.spends.within(start, dayNow()).map { spend ->
             // Coffee and coffee would be two tags
             spend.copy(tag = shops.tagFor(spend.tag) ?: tags.find { it.trim().equals(spend.tag, ignoreCase = true) } ?: spend.tag)
         }
@@ -180,7 +182,7 @@ class AiViewModel @Inject constructor(
 
     /** A list has no times. Today it's now, and otherwise it's noon, in the order of the list. */
     private fun timeOn(day: LocalDate, index: Int): Date =
-        if (day == LocalDate.now()) Date() else
+        if (day == dayNow()) timeNow() else
             Date.from(day.atTime(12, 0).plusSeconds(index.toLong()).atZone(ZoneId.systemDefault()).toInstant())
 
     private fun run(onProblem: (ListProblem) -> Unit, action: suspend () -> Unit) {

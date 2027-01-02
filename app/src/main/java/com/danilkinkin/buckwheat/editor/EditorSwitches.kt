@@ -37,11 +37,11 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.details.DetailsButton
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.editor.workOut.EntryHelper
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
-import java.time.LocalDate
 
 /** For a new entry: which day it was, and whether it's money in or something eaten instead of a spend. */
 @Composable
@@ -61,19 +61,19 @@ fun NewEntrySwitches(
     // No budget yet, so there's nothing to add to
     if (finishPeriodDate == null && calorieTarget == null) return
 
-    val firstDay = startPeriodDate?.toLocalDate() ?: LocalDate.now()
+    val firstDay = startPeriodDate?.toLocalDate() ?: dayNow()
 
     SwitchesRow {
         if (!isMoneyIn && !isCalories && finishPeriodDate != null && EntryHelper(spendsViewModel, editorViewModel)) {
             Spacer(Modifier.width(8.dp))
         }
         // On the first day there's no other day to pick
-        if (!isMoneyIn && !isCalories && firstDay.isBefore(LocalDate.now())) {
+        if (!isMoneyIn && !isCalories && firstDay.isBefore(dayNow())) {
             EditorSwitch(
                 isOn = spendDay != null,
                 label = when (val day = spendDay) {
                     null -> stringResource(R.string.today)
-                    LocalDate.now().minusDays(1) -> stringResource(R.string.yesterday)
+                    dayNow().minusDays(1) -> stringResource(R.string.yesterday)
                     else -> prettyDate(day.toDate(), pattern = "d MMM", simplifyIfToday = false)
                 },
                 icon = R.drawable.ic_calendar,
@@ -104,11 +104,11 @@ fun NewEntrySwitches(
 
     if (isPickingDay) {
         DatePickerDialog(
-            initDate = spendDay ?: LocalDate.now(),
+            initDate = spendDay ?: dayNow(),
             disableBeforeDate = firstDay,
-            disableAfterDate = LocalDate.now(),
+            disableAfterDate = dayNow(),
             onSelect = {
-                editorViewModel.spendDay.value = it.takeIf { day -> day != LocalDate.now() }
+                editorViewModel.spendDay.value = it.takeIf { day -> day != dayNow() }
                 isPickingDay = false
             },
             onClose = { isPickingDay = false },

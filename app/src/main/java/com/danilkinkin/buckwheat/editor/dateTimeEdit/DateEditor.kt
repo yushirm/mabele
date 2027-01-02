@@ -19,13 +19,14 @@ import com.danilkinkin.buckwheat.base.datePicker.DatePicker
 import com.danilkinkin.buckwheat.base.datePicker.model.CalendarSelectionMode
 import com.danilkinkin.buckwheat.base.datePicker.model.CalendarState
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import java.time.LocalDate
 
 @Composable
 fun DatePickerDialog(
-    initDate: LocalDate = LocalDate.now(),
+    initDate: LocalDate = dayNow(),
     disableBeforeDate: LocalDate? = null,
     disableAfterDate: LocalDate? = null,
     onSelect: (date: LocalDate) -> Unit,
@@ -126,9 +127,9 @@ fun DatePickerDialog(
 private fun PreviewDefault(){
     BuckwheatTheme {
         DatePickerDialog(
-            initDate = LocalDate.now(),
-            disableBeforeDate = LocalDate.now().minusDays(3),
-            disableAfterDate = LocalDate.now().plusDays(10),
+            initDate = dayNow(),
+            disableBeforeDate = dayNow().minusDays(3),
+            disableAfterDate = dayNow().plusDays(10),
             onSelect = {},
             onClose = {},
         )
@@ -140,7 +141,7 @@ private fun PreviewDefault(){
 private fun PreviewNightMode(){
     BuckwheatTheme {
         DatePickerDialog(
-            initDate = LocalDate.now(),
+            initDate = dayNow(),
             onSelect = {},
             onClose = {},
         )

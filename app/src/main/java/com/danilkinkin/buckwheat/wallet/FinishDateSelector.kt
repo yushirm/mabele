@@ -22,6 +22,7 @@ import com.danilkinkin.buckwheat.base.datePicker.model.CalendarState
 import com.danilkinkin.buckwheat.base.datePicker.model.selectedDatesFormatted
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.countDays
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import java.time.LocalDate
@@ -44,7 +45,7 @@ fun FinishDateSelector(
                 context,
                 selectionMode = CalendarSelectionMode.RANGE,
                 selectDate = selectDate,
-                disableBeforeDate = Date(),
+                disableBeforeDate = timeNow(),
             )
         }
 

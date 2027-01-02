@@ -6,6 +6,7 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
 import com.danilkinkin.buckwheat.di.SettingsRepository
+import com.danilkinkin.buckwheat.util.dayNow
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -48,7 +49,7 @@ class AutoBackup @Inject constructor(
     }
 
     /** Returns false when it failed. */
-    suspend fun run(today: LocalDate = LocalDate.now()): Boolean = oneAtATime.withLock {
+    suspend fun run(today: LocalDate = dayNow()): Boolean = oneAtATime.withLock {
         val folder = settingsRepository.getAutoBackup().first()?.folder ?: return true
 
         try {

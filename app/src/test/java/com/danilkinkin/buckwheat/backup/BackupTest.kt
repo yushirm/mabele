@@ -175,6 +175,9 @@ class BackupTest {
         repository.changeGoals { it + Goal("Laptop", 9000.toBigDecimal(), by = clock.value.toLocalDate()) }
         repository.changeDebts { it + Debt("Thabo", 150.toBigDecimal(), false, "Pizza", clock.value.toLocalDate()) }
         repository.addWish(Wish("Headphones", 900.toBigDecimal()))
+        // Of this budget. The one before it was parked with its own.
+        spend(5)
+        repository.writeSwap()
         repository.finishBudget(clock.value)
 
         val stored = context.budgetDataStore.data.first().asMap().mapKeys { it.key.name }
@@ -182,7 +185,7 @@ class BackupTest {
 
         // All of them, so a new one can't be forgotten here
         // The bills are with the budget that waits
-        assertEquals(33, stored.size)
+        assertEquals(34, stored.size)
         assertEquals(stored, restored)
     }
 

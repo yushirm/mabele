@@ -79,6 +79,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `shop/` | The shopping basket, and which of two packs is cheaper. Only adds up, never saves a spend |
 | `bills/` | Bills and subscriptions: the list, and what a budget sets aside for them |
 | `budgets/` | More than one budget at a time, and going from one to another |
+| `swap/` | Two phones with the same budget, that send each other their spends in a file |
 | `payday/` | Dividing what came in, and starting a budget like that |
 | `groups/` | Tags that are added up together in the summary |
 | `payoff/` | Paying off a debt. Only works it out, and keeps nothing |
@@ -129,7 +130,7 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 - `Transaction.copy()` drops `uid`. Set it again before an update, or nothing is saved.
 - No `runBlocking` in the app around anything that reads storage. It blocks the main thread, which the reading may need, and then the app hangs on its splash screen.
 - Anything that changes the budget without the app on screen has to update the widgets itself. They only refresh when the app closes.
-- In the repository, get the time from `GetCurrentDateUseCase`, never `Date()`. Tests depend on it.
+- In the repository, get the time from `GetCurrentDateUseCase`, never `Date()`. Tests depend on it. Everywhere else, use `timeNow()` and `dayNow()` from `util/dayClock.kt`, never `Date()` or `LocalDate.now()`: the day can end later than midnight, and then those give the wrong one. Only alarms need the real time.
 - `INCOME` does not mean salary yet. It's only the starting budget.
 
 ## Changing the database

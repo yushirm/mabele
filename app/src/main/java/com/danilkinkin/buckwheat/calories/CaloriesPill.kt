@@ -24,9 +24,9 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import java.math.BigDecimal
-import java.time.LocalDate
 
 val CALORIES_UNIT = ExtendCurrency(value = "kcal", type = ExtendCurrency.Type.CUSTOM)
 
@@ -64,7 +64,7 @@ fun RowScope.CaloriesPill(
             val target = target ?: return@Row
             val logged = logged ?: return@Row
             val amount = addends.fold(typed.toBigDecimalOrNull() ?: BigDecimal.ZERO) { sum, it -> sum + it }
-            val left = target.toBigDecimal() - logged.on(LocalDate.now()).total().toBigDecimal() - amount
+            val left = target.toBigDecimal() - logged.on(dayNow()).total().toBigDecimal() - amount
 
             Text(
                 text = stringResource(if (left.signum() < 0) R.string.calories_over else R.string.rest_budget_for_today),

@@ -31,7 +31,6 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.util.*
 
 @Composable
@@ -377,9 +376,9 @@ private fun PreviewEarlyFinish() {
             modifier = Modifier.height(IntrinsicSize.Min),
             budget = BigDecimal(60000),
             currency = ExtendCurrency.none(),
-            startDate = LocalDate.now().minusDays(28).toDate(),
+            startDate = dayNow().minusDays(28).toDate(),
             finishDate = Date(),
-            actualFinishDate = LocalDate.now().minusDays(2).toDate(),
+            actualFinishDate = dayNow().minusDays(2).toDate(),
         )
     }
 }
@@ -393,7 +392,7 @@ private fun Preview() {
             modifier = Modifier.height(IntrinsicSize.Min),
             budget = BigDecimal(60000),
             currency = ExtendCurrency.none(),
-            startDate = LocalDate.now().minusDays(28).toDate(),
+            startDate = dayNow().minusDays(28).toDate(),
             finishDate = Date(),
         )
     }
@@ -407,7 +406,7 @@ private fun PreviewSmallScreen() {
             modifier = Modifier.height(IntrinsicSize.Min),
             budget = BigDecimal(60000),
             currency = ExtendCurrency.none(),
-            startDate = LocalDate.now().minusDays(28).toDate(),
+            startDate = dayNow().minusDays(28).toDate(),
             finishDate = Date(),
         )
     }
@@ -421,7 +420,7 @@ private fun PreviewSmallVarinat() {
             modifier = Modifier.height(IntrinsicSize.Min),
             budget = BigDecimal(60000),
             currency = ExtendCurrency.none(),
-            startDate = LocalDate.now().minusDays(28).toDate(),
+            startDate = dayNow().minusDays(28).toDate(),
             finishDate = Date(),
             bigVariant = false,
         )

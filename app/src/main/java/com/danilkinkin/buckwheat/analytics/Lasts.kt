@@ -30,6 +30,7 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -77,7 +78,7 @@ fun lasts(spends: List<Transaction>, today: LocalDate): List<Lasts> = spends
 @Composable
 fun LastsSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = dayNow()
     val spends by spendsViewModel.spends.observeAsState(emptyList())
     val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())

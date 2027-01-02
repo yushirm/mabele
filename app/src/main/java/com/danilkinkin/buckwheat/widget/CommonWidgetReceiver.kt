@@ -25,8 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.LocalDate
-import java.util.Date
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 
@@ -103,11 +102,11 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
         }
     }
 
-    /** The amount changes at midnight. This doesn't wake the phone, it's there when you next look. */
+    /** The amount changes when the next day starts. This doesn't wake the phone, it's there when you next look. */
     protected fun updateAtMidnight(context: Context) {
         context.getSystemService(AlarmManager::class.java).set(
             AlarmManager.RTC,
-            LocalDate.now().plusDays(1).toDate().time,
+            DayClock.dayEnd.nextDay(LocalDateTime.now()).toDate().time,
             PendingIntent.getBroadcast(
                 context,
                 0,
@@ -131,9 +130,9 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
             val currency = databaseRepository.getCurrency().first()
             val isHidden = settingsRepository.isHidingAmounts().first()
 
-            val finishDateReached = finishDate !== null && finishDate.time <= Date().time
+            val finishDateReached = finishDate !== null && finishDate.time <= timeNow().time
             val earlyFinishDateReached =
-                actualFinishDate !== null && actualFinishDate.time <= Date().time
+                actualFinishDate !== null && actualFinishDate.time <= timeNow().time
 
             // The next budget starts when the app is opened
             val startsAgain = finishDateReached && databaseRepository.getRepeat().first() != null

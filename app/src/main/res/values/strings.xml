@@ -746,6 +746,42 @@
   <string name="picture_of_budget">of the budget spent</string>
   <string name="picture_where">Where it went</string>
   <string name="picture_made_with">Made with Mabele</string>
+  <string name="day_end">The day ends at</string>
+  <string name="day_end_description">A midnight snack can count for the evening before</string>
+  <string name="day_end_midnight">Midnight</string>
+  <string name="day_end_hint">What you log before then goes to the day before, and the new day starts after it.</string>
+  <string name="swap">Two phones, one budget</string>
+  <string name="swap_words">share together partner family sync swap</string>
+  <string name="swap_step_one">1. Set up the same budget on both phones, with the same days and the same amount.</string>
+  <string name="swap_step_two">2. Each of you logs what you spend, and sends the other your spends.</string>
+  <string name="swap_step_three">3. Save the file you got, and open it here. What you don\'t have yet is added, and nothing is counted twice.</string>
+  <string name="swap_send">Send my spends</string>
+  <string name="swap_read">Open the other phone\'s file</string>
+  <string name="swap_hint">Only spends go along. Money in and bills stay on each phone, and when you delete a spend, delete it on both. The file isn\'t locked, so send it to someone you trust.</string>
+  <string name="swap_found">From the other phone</string>
+  <string name="swap_same">You already have everything</string>
+  <string name="swap_add">Add</string>
+  <string name="swap_added">Added</string>
+  <string name="swap_difference">That changes what\'s spent by %1$s.</string>
+  <string name="swap_other_currency">That phone\'s budget is in another currency</string>
+  <string name="swap_not_valid">That\'s not a file with spends from another phone</string>
+  <string name="swap_failed">The file couldn\'t be made</string>
+  <plurals name="swap_new">
+    <item quantity="one">%1$d new spend.</item>
+    <item quantity="other">%1$d new spends.</item>
+  </plurals>
+  <plurals name="swap_changed">
+    <item quantity="one">%1$d was changed there.</item>
+    <item quantity="other">%1$d were changed there.</item>
+  </plurals>
+  <plurals name="swap_differs">
+    <item quantity="one">%1$d was changed on both phones. Yours stays as it is.</item>
+    <item quantity="other">%1$d were changed on both phones. Yours stay as they are.</item>
+  </plurals>
+  <plurals name="swap_outside">
+    <item quantity="one">%1$d isn\'t from this budget, so it\'s left out.</item>
+    <item quantity="other">%1$d aren\'t from this budget, so they\'re left out.</item>
+  </plurals>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

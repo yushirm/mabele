@@ -1,6 +1,7 @@
 package com.danilkinkin.buckwheat.data
 
 import android.content.res.Resources
+import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
@@ -22,10 +23,13 @@ import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.quick.isSameAs
 import com.danilkinkin.buckwheat.quick.with
 import com.danilkinkin.buckwheat.shop.BasketItem
+import com.danilkinkin.buckwheat.swap.Swap
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.toDate
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -120,6 +124,31 @@ class SpendsViewModel @Inject constructor(
         amount: BigDecimal, lastDay: LocalDate, buffer: BigDecimal?, goals: List<Pair<Goal, BigDecimal>>, onDone: () -> Unit,
     ) = switchBudget(onDone) { spendsRepository.startPayday(amount, lastDay.toDate(), buffer, goals) }
 
+    fun writeSwap(onDone: (String) -> Unit) {
+        viewModelScope.launch { onDone(spendsRepository.writeSwap()) }
+    }
+
+    fun readSwap(uri: Uri, onRead: (Swap) -> Unit, onProblem: (isOtherCurrency: Boolean) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val swap = spendsRepository.compareSwap(spendsRepository.readSwapFile(uri))
+                if (swap == null) onProblem(true) else onRead(swap)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onProblem(false)
+            }
+        }
+    }
+
+    fun addSwap(swap: Swap, onAdded: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val added = spendsRepository.addSwap(swap)
+
+            onAdded { viewModelScope.launch { spendsRepository.undoSwap(swap, added) } }
+        }
+    }
+
     fun changeTagGroups(change: (List<TagGroup>) -> List<TagGroup>) {
         viewModelScope.launch { spendsRepository.changeTagGroups(change) }
     }
@@ -164,7 +193,7 @@ class SpendsViewModel @Inject constructor(
 
     fun finishBudget() {
         viewModelScope.launch {
-            spendsRepository.finishBudget(Date())
+            spendsRepository.finishBudget(timeNow())
 
             requireSetBudget.value = false
             periodFinished.value = true
@@ -514,9 +543,9 @@ class SpendsViewModel @Inject constructor(
 
             val finishTimeReached = if (finishPeriodActualDate === null) {
                 finishPeriodDate !== null
-                        && finishPeriodDate.time <= Date().time
+                        && finishPeriodDate.time <= timeNow().time
             } else {
-                finishPeriodActualDate.time <= Date().time
+                finishPeriodActualDate.time <= timeNow().time
             }
 
             when {
@@ -568,7 +597,7 @@ class SpendsViewModel @Inject constructor(
     }
 
     private fun runScheduledDetectChangeDayTask() {
-        var currentDay = Date()
+        var currentDay = timeNow()
 
         viewModelScope.launch {
             while (true) {
@@ -576,7 +605,7 @@ class SpendsViewModel @Inject constructor(
 
                 if (isToday(currentDay)) continue
 
-                currentDay = Date()
+                currentDay = timeNow()
                 runChangeDayAction()
             }
         }

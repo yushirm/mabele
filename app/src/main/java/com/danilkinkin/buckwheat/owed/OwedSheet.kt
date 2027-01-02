@@ -46,11 +46,11 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import java.math.BigDecimal
-import java.time.LocalDate
 
 const val OWED_SHEET = "owed"
 
@@ -201,7 +201,7 @@ private fun AddDialog(currency: ExtendCurrency, onSave: (Debt) -> Unit, onClose:
             TextButton(
                 enabled = person.isNotBlank() && readLimit(amount) != null,
                 onClick = {
-                    onSave(Debt(person.trim(), readLimit(amount)!!, isMine, reason.trim(), LocalDate.now()))
+                    onSave(Debt(person.trim(), readLimit(amount)!!, isMine, reason.trim(), dayNow()))
                 },
             ) { Text(stringResource(R.string.save)) }
         },

@@ -17,13 +17,13 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.errorForReport
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.lifecycle.asFlow
@@ -78,7 +78,7 @@ fun rememberExportCSV(
     }
     val finishPeriodDate by remember {
         mutableStateOf((pastBudget?.endDate ?: spendsViewModel.finishPeriodDate.value)?.let {
-            LocalDate.now().coerceAtMost(it.toLocalDate())
+            dayNow().coerceAtMost(it.toLocalDate())
         })
     }
 

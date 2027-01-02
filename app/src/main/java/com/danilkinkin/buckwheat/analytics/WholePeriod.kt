@@ -35,6 +35,7 @@ import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -88,7 +89,7 @@ fun WholePeriod(spendsViewModel: SpendsViewModel = hiltViewModel()) {
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val start by spendsViewModel.startPeriodDate.observeAsState()
     val finish by spendsViewModel.finishPeriodDate.observeAsState()
-    val today = LocalDate.now()
+    val today = dayNow()
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     var comingAllowance by remember { mutableStateOf<BigDecimal?>(null) }

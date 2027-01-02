@@ -88,6 +88,7 @@ import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
 import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
+import com.danilkinkin.buckwheat.swap.SWAP_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -299,6 +300,14 @@ class SheetsTest {
         settle()
         compose.onNodeWithText("spent of", substring = true).assertIsDisplayed()
         compose.onAllNodesWithText("R270").assertCountEquals(2)
+    }
+
+    @Test
+    fun twoPhones() {
+        show(SWAP_SHEET)
+
+        compose.onNodeWithText("Send my spends").assertIsDisplayed()
+        compose.onNodeWithText("Open the other phone's file").assertIsDisplayed()
     }
 
     @Test

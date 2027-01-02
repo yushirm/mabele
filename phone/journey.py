@@ -4,7 +4,7 @@
 
 With an old APK, it sets up a budget in that one first and then updates it.
 """
-import sys, traceback
+import json, sys, traceback
 from datetime import timedelta
 from phone import *
 
@@ -1032,6 +1032,39 @@ def back_up():
     print(shell("ls -la /sdcard/Download /sdcard/Documents", check=False))
 
 @step
+def two_phones():
+    other = {"app": "mabele", "kind": "swap", "format": 1, "currency": "ZAR", "spends": [{
+        "at": int(shell("date +%s").strip()) * 1000, "value": "10", "tag": "Petrol", "note": "", "refunded": "0",
+        "isSpread": False,
+    }]}
+    with open("mabele-other.json", "w") as file:
+        json.dump(other, file)
+    adb("push", "mabele-other.json", "/sdcard/Download/mabele-other.json")
+    open_app()
+    wallet()
+    scroll_and_tap("Two phones, one budget")
+    shot("swap")
+    tap("Send my spends")
+    time.sleep(3)
+    shot("swap_send")
+    print("SCREEN swap send", texts())
+    # The phone's own window for sending it
+    assert not is_there("Send my spends"), "Nothing opened to send it with"
+    back()
+    tap("Open the other phone's file")
+    time.sleep(3)
+    shot("swap_pick")
+    print("SCREEN swap pick", texts())
+    tap("mabele-other", where=lambda n: "Preview" not in n.description)
+    find("1 new spend.")
+    shot("swap_found")
+    print("SCREEN swap found", texts())
+    tap("Add", exact=True)
+    tap(find("Undo"))
+    open_app()
+    settled("185")
+
+@step
 def locked_backup():
     open_app()
     settings()
@@ -1460,6 +1493,31 @@ def start_over_and_restore():
     find("Get 429")
     tap("Split over the days left")
     settled("429")
+
+@step
+def day_ends_later():
+    open_app()
+    settings()
+    scroll_and_tap("The day ends at")
+    time.sleep(1)
+    shot("day_end")
+    print("SCREEN day end", texts())
+    tap("3:00")
+    # Half past one at night, and it's still the same day
+    set_clock((now() + timedelta(days=1)).replace(hour=1, minute=30))
+    open_app()
+    settled("429")
+    spend("29")
+    settled("400")
+    shot("night")
+    print("SCREEN night", texts())
+    # And now it isn't
+    set_clock(now().replace(hour=3, minute=5))
+    open_app()
+    tap("Split over the days left")
+    # 3000 - 29, over 6 days
+    settled("495")
+    shot("morning")
 
 print("PHONE DONE", "all good" if not failed else f"failed: {failed}")
 sys.exit(1 if failed else 0)

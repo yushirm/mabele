@@ -13,11 +13,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
-import java.time.LocalDate
 import java.util.Calendar
 
 @Composable
@@ -87,7 +87,7 @@ fun DateTimeEditPill(
         DatePickerDialog(
             initDate = cachedDate.toLocalDate(),
             disableBeforeDate = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
-            disableAfterDate = LocalDate.now(),
+            disableAfterDate = dayNow(),
             onSelect = { newDate ->
                 val calendarNew = Calendar.getInstance()
                 calendarNew.time = newDate.toDate()
