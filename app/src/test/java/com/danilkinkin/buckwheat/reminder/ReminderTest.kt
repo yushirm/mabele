@@ -312,13 +312,13 @@ class ReminderTest {
         )
 
         // The same when the next one started before anyone looked
-        notifications.cancelAll()
+        context.getSystemService(NotificationManager::class.java).cancelAll()
         spends.setBudget(BigDecimal(500), LocalDate.now().plusDays(9).toDate())
         reminder.budgetEnd()
         assertEquals("Your budget is over, with R660 left", title())
 
         settings.setBudgetEnd(false)
-        notifications.cancelAll()
+        context.getSystemService(NotificationManager::class.java).cancelAll()
         reminder.budgetEnd()
         assertEquals(0, notifications.size())
     }
