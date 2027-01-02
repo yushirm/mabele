@@ -630,20 +630,60 @@ class SheetsTest {
         show(DAYS_SHEET)
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("70")
         settle()
-        compose.onNodeWithText("Save").performClick()
+        compose.onAllNodesWithText("Save").onFirst().performClick()
         settleUntil { spendsViewModel.kept.value?.size == 1 }
         settle()
         scrollTo("R70 kept back now").assertIsDisplayed()
 
-        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("71")
+        compose.onAllNodes(hasSetTextAction())[1].performTextReplacement("71")
         settle()
         compose.onNodeWithText("Use it").assertIsNotEnabled()
-        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("20")
+        compose.onAllNodes(hasSetTextAction())[1].performTextReplacement("20")
         settle()
         scrollTo("Use it").performClick()
         settleUntil { spendsViewModel.kept.value?.single()?.value?.compareTo(BigDecimal(50)) == 0 }
 
         compose.onNodeWithText("2 times a weekday").performClick()
         settleUntil { spendsViewModel.dayShares.value == DayShares(BigDecimal(2)) }
+    }
+
+    @Test
+    fun goingForNoSpendDays() {
+        show(DAYS_SHEET)
+        scrollTo("How many days")
+        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("3")
+        settle()
+        compose.onAllNodesWithText("Save").onLast().performClick()
+        settleUntil { spendsViewModel.noSpendTarget.value == 3 }
+
+        appViewModel.openSheet(PathState(ANALYTICS_SHEET))
+        settle()
+        // Spent on all three days before today, so six are left and today
+        scrollTo("7 days left to do it").assertIsDisplayed()
+        compose.onNodeWithText("0 of 3").assertExists()
+    }
+
+    @Test
+    fun changingSeveralAtOnce() {
+        show(FIND_SPENDS_SHEET)
+        compose.onNode(hasSetTextAction()).performTextReplacement("lun")
+        settle()
+        compose.onNodeWithText("Change several").performClick()
+        settle()
+        compose.onNodeWithText("0 spends picked").assertIsDisplayed()
+        compose.onNodeWithText("Delete").assertIsNotEnabled()
+
+        // Picks it, and doesn't put it on the keypad
+        compose.onAllNodesWithText("R90", substring = true).onFirst().performClick()
+        settle()
+        compose.onNodeWithText("1 spend picked").assertIsDisplayed()
+        compose.onNodeWithText("All of them").performClick()
+        settle()
+        compose.onNodeWithText("3 spends picked").assertIsDisplayed()
+
+        compose.onNodeWithText("Delete").performClick()
+        settleUntil { dao.getAllFromAllBudgets().none { it.type == TransactionType.SPENT } }
+        settle()
+        compose.onNodeWithText("Nothing found").assertIsDisplayed()
     }
 }

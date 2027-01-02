@@ -336,8 +336,8 @@ def can_i_buy_it():
     open_app()
     equal("185", today())
 
-def typed(field, text):
-    tap(field)
+def typed(field, text, **options):
+    tap(field, **options)
     time.sleep(1)
     shell(f"input text {text}")
     time.sleep(0.5)
@@ -364,7 +364,7 @@ def logged_twice():
 def keep_some_back():
     open_app()
     wallet()
-    scroll_and_tap("Weekends and a buffer")
+    scroll_and_tap("Days and a buffer")
     typed("In every budget", "100")
     tap("Save", exact=True)
     find("100 kept back now")
@@ -379,7 +379,7 @@ def keep_some_back():
     # 100 over 10 days
     settled("175")
     wallet()
-    scroll_and_tap("Weekends and a buffer")
+    scroll_and_tap("Days and a buffer")
     tap("100", where=lambda n: n.kind == "EditText")
     shell("input keyevent MOVE_END")
     shell("input keyevent " + "DEL " * 4)
@@ -605,6 +605,16 @@ def bills():
     tap("Netflix", last=True)
     find("Change this bill")
     shot("bill_change")
+    tap("100", where=lambda n: n.kind == "EditText")
+    shell("input keyevent MOVE_END")
+    shell("input keyevent " + "DEL " * 4 + "KEYCODE_1 KEYCODE_2 KEYCODE_0")
+    time.sleep(0.5)
+    tap("Save", exact=True)
+    find("120 set aside")
+    find("Went up by 20 on ")
+    shot("bill_went_up")
+    tap("Netflix", last=True)
+    find("Change this bill")
     tap("Delete", exact=True)
     time.sleep(1)
     assert not is_there("Netflix", timeout=2), "It's still there"
@@ -667,6 +677,77 @@ def limit_a_tag():
     # Only a warning
     open_app()
     settled("185")
+
+@step
+def nearly_at_a_limit():
+    # The limit is 60, and 45 is gone
+    open_app()
+    # Tags that were used before are ready to tap
+    keys("5")
+    tap("Lunch", exact=True)
+    save()
+    find("Nearly at your limit: 10 left for Lunch")
+    shot("near_limit")
+    settled("180")
+    keys("12")
+    tap("Lunch", exact=True)
+    save()
+    find("2 over your limit for Lunch")
+    settled("168")
+
+@step
+def change_several():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    tap("", where=lambda n: n.kind == "EditText")
+    shell("input text lunch")
+    find("4 spends")
+    back()
+    tap("Change several")
+    find("0 spends picked")
+    # The newest two are the ones of the last step
+    for amount in "12", "5":
+        tap(amount, where=lambda n: n.text.strip() == amount)
+    find("2 spends picked")
+    shot("several")
+    print("SCREEN several", texts())
+    tap("Change tag", exact=True)
+    typed("New tag", "Snacks")
+    tap("Save", exact=True)
+    find("Tag changed")
+    find("2 spends")
+    tap("", where=lambda n: n.kind == "EditText")
+    shell("input keyevent MOVE_END")
+    shell("input keyevent " + "DEL " * 8)
+    shell("input text snacks")
+    find("2 spends")
+    back()
+    tap("Change several")
+    tap("All of them")
+    find("2 spends picked")
+    tap("Delete", exact=True)
+    find("Spends deleted")
+    shot("several_deleted")
+    open_app()
+    settled("185")
+
+@step
+def no_spend_days():
+    open_app()
+    wallet()
+    scroll_and_tap("Days and a buffer")
+    scroll_to("How many days")
+    typed("How many days", "4", exact=True)
+    tap("Save", exact=True, last=True)
+    time.sleep(1)
+    shot("no_spend")
+    open_app()
+    wallet()
+    scroll_and_tap("View analytics")
+    scroll_to("0 of 4")
+    shot("no_spend_card")
+    print("SCREEN no spend", texts())
 
 @step
 def see_wallet():

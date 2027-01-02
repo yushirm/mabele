@@ -170,7 +170,7 @@ fun BillsSheet(
                     text = bill.name,
                     description = stringResource(
                         R.string.bill_next, howOften(bill.howOften), prettyDate(next.toDate(), pattern = DAY_AND_MONTH),
-                    ),
+                    ) + (bill.was?.let { "\n" + was(bill, it, ::money) } ?: ""),
                     iconInset = false,
                     endCaption = money(bill.amount),
                     onClick = { editing = bill },
@@ -223,6 +223,13 @@ private fun howOften(howOften: HowOften) = stringResource(
         HowOften.MONTH -> R.string.bill_every_month
         HowOften.YEAR -> R.string.bill_every_year
     }
+)
+
+@Composable
+private fun was(bill: Bill, was: Bill.Was, money: (BigDecimal) -> String) = stringResource(
+    if (bill.amount > was.amount) R.string.bill_went_up else R.string.bill_went_down,
+    money((bill.amount - was.amount).abs()),
+    prettyDate(was.until.toDate(), pattern = "d MMM yyyy", simplifyIfToday = false),
 )
 
 /** What goes off today still counts as to come, because nobody knows at what time it does. */

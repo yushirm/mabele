@@ -13,7 +13,27 @@ import java.time.LocalDate
 enum class HowOften { ONCE, WEEK, MONTH, YEAR }
 
 /** Something that goes off by itself, like rent or a subscription. The name is what tells them apart. */
-data class Bill(val name: String, val amount: BigDecimal, val first: LocalDate, val howOften: HowOften) {
+data class Bill(
+    val name: String,
+    val amount: BigDecimal,
+    val first: LocalDate,
+    val howOften: HowOften,
+    /** What it cost before. Null when it never changed. */
+    val was: Was? = null,
+) {
+    data class Was(val amount: BigDecimal, val until: LocalDate)
+
+    /** Remembers what [old] cost. Changed twice on one day is a typo that was put right. */
+    fun after(old: Bill, today: LocalDate): Bill {
+        // A month next to a year says nothing
+        if (howOften != old.howOften) return copy(was = null)
+        if (amount.compareTo(old.amount) == 0) return copy(was = old.was)
+
+        val before = old.was?.takeIf { it.until == today } ?: Was(old.amount, today)
+
+        return copy(was = before.takeIf { it.amount.compareTo(amount) != 0 })
+    }
+
     /** Counted from the first one, so a bill on the 31st goes back to the 31st after February. */
     private val dates: Sequence<LocalDate>
         get() = if (howOften == HowOften.ONCE) sequenceOf(first) else generateSequence(0L) { it + 1 }.map {
@@ -69,6 +89,8 @@ fun writeBills(bills: List<Bill>): String? = if (bills.isEmpty()) null else JSON
             .put("amount", it.amount.toPlainString())
             .put("first", it.first.toString())
             .put("howOften", it.howOften.name)
+            .putOpt("was", it.was?.amount?.toPlainString())
+            .putOpt("until", it.was?.until?.toString())
     }
 ).toString()
 
@@ -82,6 +104,9 @@ fun readBills(text: String?): List<Bill> {
             amount = it.getString("amount").toBigDecimal().also { amount -> require(amount.signum() > 0) },
             first = LocalDate.parse(it.getString("first")),
             howOften = HowOften.valueOf(it.getString("howOften")),
+            was = if (!it.has("was")) null else {
+                Bill.Was(it.getString("was").toBigDecimal(), LocalDate.parse(it.getString("until")))
+            },
         )
     }
 }

@@ -13,10 +13,6 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 - Just track, without a budget.
 - A second budget next to this one, like for a holiday.
 - Does it match your bank? Compare with the balance the bank shows, and log the difference.
-- Change several spends at once, from search.
-- Nearly at a limit: say so at 80% of a tag's limit.
-- Bills that went up: what it was, and since when.
-- No-spend days: pick how many, and see how it's going.
 - A widget for goals and coming bills.
 
 **Agreed, third batch**
@@ -57,6 +53,10 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **Change several at once** (0.46.0). Search for something, tap Change several and pick them. Give them another tag, or delete them. Both can be undone. Spends of past budgets can only get another tag.
+- **Nearly at a limit** (0.46.0). Says so once when a tag passes 80% of its limit, and once when it goes over. Also in the notification, if you logged it there.
+- **Bills that went up** (0.46.0). Change what a bill costs, and the list shows by how much it went up and when.
+- **No-spend days** (0.46.0). In Days and a buffer, pick how many. The summary counts them.
 - **Weekends get more** (0.45.0). A Saturday or Sunday can get one and a half, two or three times a weekday. The total stays the same. Day by day, Can I buy it? and the widget all follow.
 - **Keep some back** (0.45.0). An amount for surprises that isn't in what's left. Use some of it, and it's for today. What's over comes back when the budget ends.
 - **Start on an earlier day** (0.45.0). For when payday was some days ago. The days before today are over, so the money is divided over what's left.

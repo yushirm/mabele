@@ -74,4 +74,20 @@ class TagLimitsTest {
         assertEquals(null, readLimit("0"))
         assertEquals(null, readLimit("."))
     }
+
+    @Test
+    fun saysItOnceWhenItsNearlyThere() {
+        fun isSaid(before: String, amount: String) =
+            NearLimit(money(before) + money(amount), money("500")).isPassedBy(money(amount))
+
+        // 80% of 500 is 400
+        assertEquals(false, isSaid("300", "99"))
+        assertEquals(true, isSaid("300", "100"))
+        assertEquals(false, isSaid("400", "100"))
+        assertEquals(true, isSaid("500", "0.01"))
+        assertEquals(false, isSaid("501", "20"))
+        // All at once
+        assertEquals(true, isSaid("0", "600"))
+        assertEquals(money("-100"), NearLimit(money("600"), money("500")).left)
+    }
 }

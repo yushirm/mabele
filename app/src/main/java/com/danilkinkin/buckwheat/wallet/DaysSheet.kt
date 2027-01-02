@@ -57,6 +57,7 @@ fun DaysSheet(
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     val buffer by spendsViewModel.buffer.observeAsState()
+    val noSpendTarget by spendsViewModel.noSpendTarget.observeAsState()
     val kept by spendsViewModel.kept.observeAsState(emptyList())
     val left = kept.total()
     val used = stringResource(R.string.buffer_used)
@@ -120,6 +121,32 @@ fun DaysSheet(
                         }
                     },
                 )
+            }
+
+            Part(stringResource(R.string.no_spend), stringResource(R.string.no_spend_description))
+            val daysFocus = LocalFocusManager.current
+            var daysText by remember(noSpendTarget) { mutableStateOf(noSpendTarget?.toString().orEmpty()) }
+            Row(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = daysText,
+                    onValueChange = { if (it.length < 4 && it.all { digit -> digit in '0'..'9' }) daysText = it },
+                    label = { Text(stringResource(R.string.no_spend_each)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+                val days = daysText.toIntOrNull()?.takeIf { it > 0 }
+                Button(
+                    enabled = days != noSpendTarget,
+                    onClick = {
+                        spendsViewModel.setNoSpendTarget(days)
+                        daysFocus.clearFocus()
+                    },
+                ) { Text(stringResource(R.string.save)) }
             }
         }
     }

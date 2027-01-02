@@ -66,6 +66,7 @@ class SpendsViewModel @Inject constructor(
     val dayShares = spendsRepository.getDayShares().asLiveData()
     val buffer = spendsRepository.getBuffer().asLiveData()
     val kept = spendsRepository.getKept()
+    val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
     val favourites = spendsRepository.getFavourites().asLiveData()
     val shopTags = spendsRepository.getShopTags().asLiveData()
     val goals = spendsRepository.getGoals().asLiveData()
@@ -134,9 +135,13 @@ class SpendsViewModel @Inject constructor(
 
     /**
      * Logs something new from the keypad. [onTwice] is for when the same was logged minutes ago, and
-     * gets what takes this one away again.
+     * gets what takes this one away again. [onNearLimit] is for when it took a tag to its limit.
      */
-    fun logSpent(spend: Transaction, onTwice: (undo: () -> Unit) -> Unit) {
+    fun logSpent(
+        spend: Transaction,
+        onNearLimit: (NearLimit) -> Unit = {},
+        onTwice: (undo: () -> Unit) -> Unit,
+    ) {
         viewModelScope.launch {
             val isTwin = spend.type == TransactionType.SPENT && spendsRepository.findTwin(spend) != null
 
@@ -144,6 +149,8 @@ class SpendsViewModel @Inject constructor(
 
             if (isTwin) onTwice {
                 viewModelScope.launch { spendsRepository.findTwin(spend)?.let { spendsRepository.removeSpent(it) } }
+            } else if (spend.type == TransactionType.SPENT) {
+                spendsRepository.nearLimit(spend)?.let(onNearLimit)
             }
         }
     }
@@ -155,6 +162,28 @@ class SpendsViewModel @Inject constructor(
 
             onDone { viewModelScope.launch { spendsRepository.removeAll(added) } }
         }
+    }
+
+    /** [onDone] gets what undoes it. */
+    fun setTags(uids: Set<Int>, tag: String, onDone: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val old = spendsRepository.setTags(uids, tag)
+
+            onDone { viewModelScope.launch { spendsRepository.putBackTags(old) } }
+        }
+    }
+
+    /** [onDone] gets what undoes it. */
+    fun removeMany(uids: Set<Int>, onDone: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val removed = spendsRepository.removeMany(uids)
+
+            onDone { viewModelScope.launch { spendsRepository.addAll(removed) } }
+        }
+    }
+
+    fun setNoSpendTarget(days: Int?) {
+        viewModelScope.launch { spendsRepository.setNoSpendTarget(days) }
     }
 
     fun removeSpent(transactionForRemove: Transaction, silent: Boolean = false) {

@@ -57,4 +57,24 @@ class BillTest {
         assertEquals(BigDecimal(542), HowOften.entries.map { bill(it, day(1, 1)) }.perMonth())
         assertEquals(0, emptyList<Bill>().perMonth().signum())
     }
+
+    @Test
+    fun remembersWhatItCostBefore() {
+        val old = bill(HowOften.MONTH, day(1, 31))
+        fun cost(amount: Int) = old.copy(amount = BigDecimal(amount))
+
+        val up = cost(120).after(old, day(2, 5))
+        assertEquals(Bill.Was(BigDecimal(100), until = day(2, 5)), up.was)
+        assertEquals(listOf(up), readBills(writeBills(listOf(up))))
+
+        // A new name or day doesn't change that
+        assertEquals(up.was, up.copy(name = "Flat", was = null).after(up, day(3, 1)).was)
+        // A typo that's put right the same day
+        assertEquals(Bill.Was(BigDecimal(100), day(2, 5)), cost(130).after(up, day(2, 5)).was)
+        assertNull(cost(100).after(up, day(2, 5)).was)
+        // And later it's a new change
+        assertEquals(Bill.Was(BigDecimal(120), day(6, 1)), cost(130).after(up, day(6, 1)).was)
+        // A year and a month can't be compared
+        assertNull(cost(1000).copy(howOften = HowOften.YEAR).after(up, day(6, 1)).was)
+    }
 }
