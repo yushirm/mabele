@@ -48,6 +48,13 @@ private const val RECAP_CHANNEL = "recap"
 private const val RECAP_NOTIFICATION = 2
 private const val RECAP_ACTION = "io.github.yushirm.mabele.RECAP"
 
+private const val BILLS_CHANNEL = "bills"
+private const val BILLS_NOTIFICATION = 3
+private const val BILLS_ACTION = "io.github.yushirm.mabele.BILLS"
+
+/** Early enough to still move money to the right account. */
+private val BILLS_TIME = LocalTime.of(18, 0)
+
 /** The next time it's [at] o'clock after [now]. */
 fun nextReminder(now: LocalDateTime, at: LocalTime): LocalDateTime {
     val today = now.toLocalDate().atTime(at)
@@ -55,53 +62,41 @@ fun nextReminder(now: LocalDateTime, at: LocalTime): LocalDateTime {
     return if (today > now) today else today.plusDays(1)
 }
 
-/** Asks once a day, at a time you pick, and only when nothing was spent that day. Looks back every Monday. */
+/**
+ * Asks once a day, at a time you pick, and only when nothing was spent that day. Looks back every Monday,
+ * and says when a bill goes off the next day.
+ */
 class Reminder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
     private val spendsRepository: SpendsRepository,
 ) {
-    /** Sets the next alarm, or cancels it when the reminder is off. Safe to call again. */
+    /** Sets the next alarms, and cancels the ones that are off. Safe to call again. */
     suspend fun schedule() {
-        val alarms = context.getSystemService(AlarmManager::class.java)
-        val remind = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(context, ReminderReceiver::class.java).setAction(REMIND_ACTION),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val at = settingsRepository.getReminderTime().first()
+        val now = LocalDateTime.now()
 
-        scheduleRecap(alarms)
-        if (at == null) {
-            alarms.cancel(remind)
-        } else {
-            // Android may be a few minutes late. Being exact needs a permission this isn't worth.
-            alarms.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                nextReminder(LocalDateTime.now(), at).toDate().time,
-                remind,
-            )
-        }
+        setAlarm(REMIND_ACTION, settingsRepository.getReminderTime().first()?.let { nextReminder(now, it) })
+        setAlarm(RECAP_ACTION, if (settingsRepository.isWeekRecapOn().first()) nextRecap(now) else null)
+        setAlarm(
+            BILLS_ACTION,
+            if (settingsRepository.isBillReminderOn().first()) nextReminder(now, BILLS_TIME) else null,
+        )
     }
 
-    /** The same for the look back on Monday. */
-    private suspend fun scheduleRecap(alarms: AlarmManager) {
-        val recap = PendingIntent.getBroadcast(
+    private fun setAlarm(action: String, at: LocalDateTime?) {
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        val alarm = PendingIntent.getBroadcast(
             context,
             0,
-            Intent(context, ReminderReceiver::class.java).setAction(RECAP_ACTION),
+            Intent(context, ReminderReceiver::class.java).setAction(action),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        if (settingsRepository.isWeekRecapOn().first()) {
-            alarms.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                nextRecap(LocalDateTime.now()).toDate().time,
-                recap,
-            )
+        if (at == null) {
+            alarms.cancel(alarm)
         } else {
-            alarms.cancel(recap)
+            // Android may be a few minutes late. Being exact needs a permission this isn't worth.
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toDate().time, alarm)
         }
     }
 
@@ -233,6 +228,29 @@ class Reminder @Inject constructor(
             },
         )
     }
+
+    /** The evening before. */
+    suspend fun bills() {
+        if (!settingsRepository.isBillReminderOn().first()) return
+
+        val tomorrow = LocalDate.now().plusDays(1)
+        val bills = spendsRepository.billsBetween(tomorrow, tomorrow)
+        if (bills.isEmpty()) return
+
+        val amount = numberFormat(context, bills.total(), spendsRepository.getCurrency().first()).trim()
+
+        notify(
+            id = BILLS_NOTIFICATION,
+            channel = BILLS_CHANNEL,
+            channelName = R.string.bill_reminder,
+            title = if (bills.size == 1) {
+                context.getString(R.string.bill_tomorrow, bills.single().comment)
+            } else {
+                context.getString(R.string.bills_tomorrow, bills.joinToString { it.comment })
+            },
+            text = context.getString(R.string.bill_tomorrow_text, amount),
+        )
+    }
 }
 
 /** Alarms are lost when the phone restarts or the app updates, and are wrong after the clock changes. */
@@ -251,6 +269,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     REMIND_ACTION -> reminder.remind()
                     RECAP_ACTION -> reminder.recap()
+                    BILLS_ACTION -> reminder.bills()
                     LOG_ACTION -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY)?.let {
                         reminder.log(it.toString())
                         // They only update by themselves when the app closes, and it isn't open

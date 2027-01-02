@@ -393,6 +393,11 @@
   <string name="spent_a_month">Spent a month</string>
   <string name="bills_per_month">About %1$s a month, or %2$s a year</string>
   <string name="recap_bills">Bills this week: %1$s, %2$s.</string>
+  <string name="bill_reminder">Say when a bill goes off</string>
+  <string name="bill_reminder_description">The evening before, so you can check that there\'s enough in your account</string>
+  <string name="bill_tomorrow">%1$s goes off tomorrow</string>
+  <string name="bills_tomorrow">%1$s go off tomorrow</string>
+  <string name="bill_tomorrow_text">%1$s. It\'s already set aside in your budget, so only check that it\'s in your account.</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

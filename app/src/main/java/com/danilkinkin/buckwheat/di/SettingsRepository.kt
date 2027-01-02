@@ -28,6 +28,7 @@ val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 val exchangeRateStoreKey = stringPreferencesKey("exchangeRate")
 
 val weekRecapStoreKey = booleanPreferencesKey("weekRecap")
+val billReminderStoreKey = booleanPreferencesKey("billReminder")
 
 val appLockStoreKey = booleanPreferencesKey("appLock")
 
@@ -89,6 +90,12 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setExchangeRate(rate: String) {
         context.settingsDataStore.edit { it[exchangeRateStoreKey] = rate }
+    }
+
+    fun isBillReminderOn() = context.settingsDataStore.data.map { it[billReminderStoreKey] ?: false }
+
+    suspend fun setBillReminder(on: Boolean) {
+        context.settingsDataStore.edit { it[billReminderStoreKey] = on }
     }
 
     fun isWeekRecapOn() = context.settingsDataStore.data.map { it[weekRecapStoreKey] ?: false }
