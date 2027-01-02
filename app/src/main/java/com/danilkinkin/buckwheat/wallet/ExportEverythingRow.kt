@@ -79,6 +79,11 @@ fun ExportEverythingRow(
         val past = spendsViewModel.pastBudgets.asFlow().first().map {
             BudgetToExport(it.period.startDate.toLocalDate(), it.period.currency, it.history + it.bills)
         }
+        val waiting = spendsViewModel.parkedBudgets.asFlow().first().map {
+            BudgetToExport(
+                it.period.startDate.toLocalDate(), it.period.currency, it.history + it.bills.wentOff(LocalDate.now()),
+            )
+        }
         val current = spendsViewModel.startPeriodDate.asFlow().first()?.let {
             BudgetToExport(
                 it.toLocalDate(),
@@ -90,7 +95,7 @@ fun ExportEverythingRow(
 
         // "wt" empties the file first, or the end of a longer one would stay
         context.contentResolver.openOutputStream(uri, "wt")!!.writer().use {
-            writeEverythingCSV(it, past + listOfNotNull(current))
+            writeEverythingCSV(it, past + waiting + listOfNotNull(current))
         }
     }
 

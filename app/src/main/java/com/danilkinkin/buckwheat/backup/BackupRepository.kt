@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import com.danilkinkin.buckwheat.bank.BankAccount
 import com.danilkinkin.buckwheat.bills.readBills
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.budgets.readParked
 import com.danilkinkin.buckwheat.buy.readWishes
 import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.Repeat
@@ -19,6 +20,8 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.bankAccountStoreKey
 import com.danilkinkin.buckwheat.di.billsStoreKey
+import com.danilkinkin.buckwheat.di.budgetIdStoreKey
+import com.danilkinkin.buckwheat.di.budgetNameStoreKey
 import com.danilkinkin.buckwheat.di.budgetStoreKey
 import com.danilkinkin.buckwheat.di.bufferStoreKey
 import com.danilkinkin.buckwheat.di.calorieTargetStoreKey
@@ -33,6 +36,7 @@ import com.danilkinkin.buckwheat.di.hideOverspendingWarnStoreKey
 import com.danilkinkin.buckwheat.di.justTrackStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.noSpendTargetStoreKey
+import com.danilkinkin.buckwheat.di.parkedStoreKey
 import com.danilkinkin.buckwheat.di.repeatStoreKey
 import com.danilkinkin.buckwheat.di.repeatWithRestStoreKey
 import com.danilkinkin.buckwheat.di.restedBudgetDistributionMethodStoreKey
@@ -67,13 +71,14 @@ private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
-        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey, bankAccountStoreKey)
+        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey, bankAccountStoreKey,
+        parkedStoreKey, budgetNameStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
 private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey, repeatWithRestStoreKey, justTrackStoreKey)
 
-private val COUNT_KEYS = listOf(calorieTargetStoreKey)
+private val COUNT_KEYS = listOf(calorieTargetStoreKey, budgetIdStoreKey)
 
 /** A budget can't work without any one of these. */
 private val REQUIRED_KEYS = MONEY_KEYS + DATE_KEYS
@@ -235,12 +240,13 @@ class BackupRepository @Inject constructor(
                     .apply { uid = it.getInt("id") }
             }
             val budget = readBudget(json.getJSONObject("budget"))
+            val parkedIds = readParked(budget[parkedStoreKey] as String?).map { it.rowsId }
             val periodIds = periods.map { it.uid }.toSet()
 
             require(periodIds.size == periods.size)
             require(transactions.map { it.uid }.toSet().size == transactions.size)
             require(calories.map { it.uid }.toSet().size == calories.size)
-            require(transactions.all { it.periodId == null || it.periodId in periodIds })
+            require(transactions.all { it.periodId == null || it.periodId in periodIds || it.periodId in parkedIds })
             require(budget.isNotEmpty() || transactions.all { it.periodId != null })
 
             return Backup(Date(json.getLong("savedAt")), budget, periods, transactions, calories)

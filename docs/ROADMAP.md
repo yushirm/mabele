@@ -8,9 +8,6 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 Yushir approved all of these on 2 January 2027, also the ones that change the daily amount or what's stored. Those stay off until someone uses them, so nobody's numbers move by themselves.
 
-**Agreed, second batch**
-
-- A second budget next to this one, like for a holiday.
 
 **Agreed, third batch**
 
@@ -50,6 +47,7 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **More than one budget** (0.49.0). In the budget, Your budgets. Add one for a holiday or a party, and go back and forth. Each has its own days, currency, bills and repeat, and waits just as it is. Close it when it's over, and it goes to the past budgets. Search, goals and exports look at all of them.
 - **Just track** (0.48.0). No budget, only what you spend. Pick it on the first screen, or when a budget is over. The pill, the tile and the widget say what you spent today, and it starts again every month. Make it a budget whenever you like, and what you spent so far counts.
 - **Does it match your bank?** (0.47.0). Type what the bank says, and Mabele compares it with what's left, the bills that still have to go off, what's kept back and, if you like, your goals. Log the difference, or tell it not to count money that isn't for this budget.
 - **A widget for what's coming up** (0.47.0). The next bills and how far your goals are, without opening the app. Hides the amounts when you hide them elsewhere.

@@ -103,6 +103,31 @@ interface TransactionDao {
         insert(*budget.transactions.toTypedArray())
     }
 
+    // More than one budget at a time. See ParkedBudget.
+
+    /** Of every budget that's waiting. */
+    @Query("SELECT * FROM transactions WHERE periodId < 0 ORDER BY date ASC")
+    fun getParked(): LiveData<List<Transaction>>
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE periodId = :periodId")
+    fun countOf(periodId: Int): Int
+
+    @Query("UPDATE transactions SET periodId = NULL WHERE periodId = :periodId")
+    fun makeCurrent(periodId: Int)
+
+    /**
+     * The rows of the current budget step aside for the ones with [to]. Without [from], the current one
+     * has none left. Safe to do again when it's not known whether it was done.
+     */
+    @androidx.room.Transaction
+    fun swapBudgets(from: Int?, to: Int) {
+        if (from != null) {
+            if (countOf(from) > 0) return
+            moveCurrentToPeriod(from)
+        }
+        makeCurrent(to)
+    }
+
     // Backup
 
     @Query("SELECT * FROM transactions ORDER BY uid ASC")

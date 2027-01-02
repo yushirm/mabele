@@ -5,9 +5,11 @@ import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.asFlow
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.bank.BankAccount
 import com.danilkinkin.buckwheat.bills.Bill
@@ -17,6 +19,11 @@ import com.danilkinkin.buckwheat.bills.toSetAside
 import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.bills.writeBills
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.budgets.ParkedBudget
+import com.danilkinkin.buckwheat.budgets.putValues
+import com.danilkinkin.buckwheat.budgets.readParked
+import com.danilkinkin.buckwheat.budgets.valuesOf
+import com.danilkinkin.buckwheat.budgets.writeParked
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.buy.readWishes
 import com.danilkinkin.buckwheat.buy.writeWishes
@@ -58,6 +65,8 @@ import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.roundToDay
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.lang.Long.min
@@ -92,6 +101,16 @@ val favouritesStoreKey = stringPreferencesKey("favourites")
 
 /** How much more a Saturday or Sunday gets. Missing when every day gets the same. */
 val weekendShareStoreKey = stringPreferencesKey("weekendShare")
+
+/** The budgets that are waiting, as JSON. Missing when there's only one. See [ParkedBudget]. */
+val parkedStoreKey = stringPreferencesKey("parked")
+
+/** Which one is used now. Both are missing until there's a second one. */
+val budgetIdStoreKey = intPreferencesKey("budgetId")
+val budgetNameStoreKey = stringPreferencesKey("budgetName")
+
+/** Between the DataStore and the database, while going from one budget to another: the ids of the rows. */
+private val switchingStoreKey = stringPreferencesKey("switching")
 
 /** Whether there's no budget, and the app only adds up. See [SpendsRepository.startTracking]. */
 val justTrackStoreKey = booleanPreferencesKey("justTrack")
@@ -158,11 +177,7 @@ class SpendsRepository @Inject constructor(
 
     /** From the current and past budgets, as long as they have the currency of the current one. */
     suspend fun spendsInThisCurrency(): List<Transaction> = withContext(Dispatchers.IO) {
-        val currency = getCurrency().first()
-        val others = transactionDao.getAllPeriods()
-            .filter { ExtendCurrency.getInstance(it.currency) != currency }
-            .map { it.uid }
-            .toSet()
+        val others = idsInOtherCurrencies()
 
         transactionDao.getAllFromAllBudgets()
             .filter { it.type == TransactionType.SPENT && it.periodId !in others }
@@ -325,10 +340,7 @@ class SpendsRepository @Inject constructor(
     /** How far every goal is, for places outside the app. */
     suspend fun goalsNow(): List<GoalProgress> = withContext(Dispatchers.IO) {
         val currency = getCurrency().first()
-        val others = transactionDao.getAllPeriods()
-            .filter { ExtendCurrency.getInstance(it.currency) != currency }
-            .map { it.uid }
-            .toSet()
+        val others = idsInOtherCurrencies()
         val rows = transactionDao.getAllFromAllBudgets().filter { it.periodId !in others }
 
         getGoals().first().map { progressOf(it, rows, currency, emptyList(), getCurrentDateUseCase().toLocalDate()) }
@@ -650,6 +662,90 @@ class SpendsRepository @Inject constructor(
         startBudget(newBudget, newFinishDate, if (isEarlier) start!!.toDate() else now)
         if (isEarlier) setDailyBudget(whatBudgetForDay())
         updateRepeatDates(oldFinishDate)
+    }
+
+    // More than one budget
+
+    fun getParked() = context.budgetDataStore.data.map { readParked(it[parkedStoreKey]) }
+
+    /** Empty when it has none. */
+    fun getBudgetName() = context.budgetDataStore.data.map { it[budgetNameStoreKey].orEmpty() }
+
+    suspend fun setBudgetName(name: String) {
+        changeText(budgetNameStoreKey) { name.trim().ifEmpty { null } }
+    }
+
+    /** With their transactions, to search and add up like past ones. */
+    fun getParkedBudgets(): Flow<List<PastBudget>> = combine(
+        getParked(), transactionDao.getParked().asFlow(),
+    ) { parked, rows -> parked.mapNotNull { it.asPastBudget(rows) } }
+
+    /** Starts one next to this one, in the same currency. This one waits, just as it is. */
+    suspend fun addBudget(name: String, amount: BigDecimal, lastDay: Date) {
+        val currency = context.budgetDataStore.data.first()[currencyStoreKey]
+        val ids = getParked().first().map { it.id } + currentBudgetId()
+
+        switchTo(
+            ParkedBudget(ids.max() + 1, name.trim(), if (currency == null) emptyMap() else mapOf(currencyStoreKey to currency)),
+            keepThisOne = true,
+        )
+        setBudget(amount, lastDay)
+    }
+
+    suspend fun goToBudget(id: Int) {
+        getParked().first().find { it.id == id }?.let { switchTo(it, keepThisOne = true) }
+    }
+
+    /** Files this one under the past budgets, and goes on with another. */
+    suspend fun closeAndGoTo(id: Int) {
+        val next = getParked().first().find { it.id == id } ?: return
+
+        closeCurrentBudget()
+        switchTo(next, keepThisOne = false)
+    }
+
+    private suspend fun currentBudgetId() = context.budgetDataStore.data.first()[budgetIdStoreKey] ?: 1
+
+    private suspend fun switchTo(next: ParkedBudget, keepThisOne: Boolean) {
+        val id = currentBudgetId()
+        // One without anything in it is gone when it's left
+        val isKept = keepThisOne && withContext(Dispatchers.IO) { transactionDao.count() } > 0
+
+        context.budgetDataStore.edit {
+            val others = readParked(it[parkedStoreKey]).filter { other -> other.id != next.id }
+            val parked = if (!isKept) others else
+                others + ParkedBudget(id, it[budgetNameStoreKey].orEmpty(), valuesOf(it))
+
+            it.putValues(next.values)
+            val text = writeParked(parked.sortedBy { other -> other.id })
+            if (text == null) it.remove(parkedStoreKey) else it[parkedStoreKey] = text
+            if (next.name.isEmpty()) it.remove(budgetNameStoreKey) else it[budgetNameStoreKey] = next.name
+            it[budgetIdStoreKey] = next.id
+            it[switchingStoreKey] = "${if (isKept) -id else ""}:${next.rowsId}"
+        }
+        finishSwitch()
+    }
+
+    /**
+     * The figures and the transactions are in two places that can't change together. If the app was
+     * stopped in between, this does the other half. Call it before anything else looks at the budget.
+     */
+    suspend fun finishSwitch() {
+        val (from, to) = (context.budgetDataStore.data.first()[switchingStoreKey] ?: return).split(":")
+
+        withContext(Dispatchers.IO) { transactionDao.swapBudgets(from.toIntOrNull(), to.toInt()) }
+        context.budgetDataStore.edit { it.remove(switchingStoreKey) }
+    }
+
+    /** The ids of every budget with another currency, past and waiting. */
+    private suspend fun idsInOtherCurrencies(): Set<Int> {
+        val currency = getCurrency().first()
+
+        return (transactionDao.getAllPeriods().map { it.uid to it.currency } +
+                getParked().first().map { it.rowsId to it.currency })
+            .filter { (_, other) -> ExtendCurrency.getInstance(other) != currency }
+            .map { (id, _) -> id }
+            .toSet()
     }
 
     fun isJustTracking() = context.budgetDataStore.data.map { it[justTrackStoreKey] ?: false }

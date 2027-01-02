@@ -153,6 +153,7 @@ class BackupTest {
     @Test
     fun everySettingOfTheBudgetIsInTheBackup() = runTest {
         useEverything()
+        repository.addBudget("Trip", 500.toBigDecimal(), clock.value)
         repository.startTracking()
         CaloriesRepository(context, database.transactionDao(), clock).setTarget(2000)
         repository.setRepeat(Repeat.Monthly(25))
@@ -173,7 +174,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(26, stored.size)
+        assertEquals(29, stored.size)
         assertEquals(stored, restored)
     }
 

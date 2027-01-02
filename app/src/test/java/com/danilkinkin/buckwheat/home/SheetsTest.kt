@@ -45,6 +45,7 @@ import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.budgetDataStore
+import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
@@ -718,5 +719,28 @@ class SheetsTest {
         assertEquals("45", editor.rawSpentValue.value)
         assertEquals(false, editor.isMoneyIn.value)
         assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+    }
+
+    @Test
+    fun aSecondBudget() {
+        show(BUDGETS_SHEET)
+        // 1000 - 3 * 90
+        compose.onNodeWithText("R730 left until", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Add a budget").performClick()
+        settle()
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("Holiday")
+        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("700")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.budgetName.value == "Holiday" && spendsViewModel.budget.value == BigDecimal("700.00") }
+        // 7 days
+        settleUntil { spendsViewModel.dailyBudget.value == BigDecimal("100.00") }
+        assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+
+        appViewModel.openSheet(PathState(BUDGETS_SHEET))
+        settle()
+        compose.onNodeWithText("Everyday").performClick()
+        settleUntil { spendsViewModel.budget.value == BigDecimal("1000.00") }
+        settleUntil { spendsViewModel.parked.value?.singleOrNull()?.name == "Holiday" }
     }
 }

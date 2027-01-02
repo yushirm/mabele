@@ -993,6 +993,48 @@ def hide_amounts():
     find("185", timeout=60)
 
 @step
+def second_budget():
+    open_app()
+    wallet()
+    scroll_and_tap("Your budgets")
+    tap("Add a budget")
+    time.sleep(1)
+    typed("Name", "Holiday")
+    typed("How much?", "700")
+    shot("budget_add")
+    tap("Save", exact=True)
+    # 7 days, and the pill says which one it is
+    find("Holiday", exact=True)
+    find("100", exact=False)
+    spend("30")
+    find("70")
+    shot("second_budget")
+    print("SCREEN second budget", texts())
+    # Still there after a restart
+    open_app()
+    tap("Holiday", exact=True)
+    scroll_and_tap("Your budgets")
+    shot("budgets")
+    print("SCREEN budgets", texts())
+    tap("Everyday")
+    find("Everyday", exact=True)
+    find("185")
+    # Close the holiday, so the rest goes on with one
+    tap("Everyday", exact=True)
+    scroll_and_tap("Your budgets")
+    tap("Holiday")
+    find("Holiday", exact=True)
+    tap("Holiday", exact=True)
+    scroll_and_tap("Finish early")
+    time.sleep(1)
+    shot("budget_finish")
+    print("SCREEN finish", texts())
+    tap(FINISH, last=True)
+    tap("Close it and go to Everyday")
+    settled("185")
+    shot("back_to_one")
+
+@step
 def coming_up_widget():
     open_app()
     add_bill("Netflix", 100)
