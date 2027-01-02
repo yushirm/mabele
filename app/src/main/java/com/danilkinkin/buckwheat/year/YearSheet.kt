@@ -111,8 +111,6 @@ fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                         text = stringResource(R.string.year_spent, money(inMoney.spent), inMoney.year),
                         style = MaterialTheme.typography.titleLarge,
                     )
-                    val day = { date: LocalDate -> prettyDate(date.toDate(), pattern = DAY, simplifyIfToday = false) }
-
                     listOfNotNull(
                         if (inMoney.bills.signum() > 0) stringResource(R.string.year_bills, money(inMoney.bills)) else null,
                         pluralStringResource(
@@ -123,10 +121,10 @@ fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                             R.string.year_biggest,
                             money(inMoney.biggest.value),
                             inMoney.biggest.comment.trim().ifEmpty { stringResource(R.string.without_tag) },
-                            day(inMoney.biggest.date.toLocalDate()),
+                            dayOf(inMoney.biggest.date.toLocalDate()),
                         ),
                         stringResource(
-                            R.string.year_dearest_day, day(inMoney.dearestDay.date), money(inMoney.dearestDay.total),
+                            R.string.year_dearest_day, dayOf(inMoney.dearestDay.date), money(inMoney.dearestDay.total),
                         ),
                         inMoney.daysWithoutSpending.takeIf { it > 0 }
                             ?.let { pluralStringResource(R.plurals.days_without_spending, it, it) },
@@ -156,3 +154,6 @@ fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
         }
     }
 }
+
+@Composable
+private fun dayOf(date: LocalDate) = prettyDate(date.toDate(), pattern = DAY, simplifyIfToday = false)
