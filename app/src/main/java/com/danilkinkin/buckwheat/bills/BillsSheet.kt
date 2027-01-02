@@ -3,12 +3,12 @@ package com.danilkinkin.buckwheat.bills
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -223,12 +223,13 @@ private fun howOften(howOften: HowOften) = stringResource(
 /** What goes off today still counts as to come, because nobody knows at what time it does. */
 @Composable
 private fun billsSummary(setAside: List<Transaction>, today: LocalDate, money: (BigDecimal) -> String): String {
-    val toCome = setAside.filter { it.date.toLocalDate() >= today }.total()
+    val total = money(setAside.total())
+    val (toCome, gone) = setAside.partition { it.date.toLocalDate() >= today }
 
-    return if (toCome.signum() > 0) {
-        stringResource(R.string.bills_to_come, money(setAside.total()), money(toCome))
-    } else {
-        stringResource(R.string.bills_all_gone, money(setAside.total()))
+    return when {
+        gone.isEmpty() -> stringResource(R.string.bills_set_aside, total)
+        toCome.isEmpty() -> stringResource(R.string.bills_all_gone, total)
+        else -> stringResource(R.string.bills_to_come, total, money(toCome.total()))
     }
 }
 
@@ -304,10 +305,7 @@ private fun BillDialog(
                 TextButton(onClick = { isPickingDay = true }) {
                     Text(stringResource(R.string.bill_goes_off, prettyDate(day.toDate(), pattern = DAY_AND_MONTH)))
                 }
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HowOften.entries.forEach {
                         FilterChip(
                             selected = howOften == it,

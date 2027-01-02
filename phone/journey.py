@@ -349,7 +349,7 @@ def bills():
     print("SCREEN bill", texts())
     tap("Save", exact=True)
     # It goes off tomorrow
-    find("100 set aside, 100 of it still to go off")
+    find("100 set aside")
     shot("bills")
     print("SCREEN bills", texts())
     open_app()
@@ -715,6 +715,9 @@ def reminder_comes():
     shell("cmd statusbar collapse")
     home()
     try:
+        # Home can be the first page, and the widget may not fit on that one
+        if not is_there("For today"):
+            swipe(900, 1000, 150, 1000)
         # The widget was told too, without the app being opened
         find("296", timeout=60)
     finally:

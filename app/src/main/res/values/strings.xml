@@ -384,6 +384,7 @@
   <string name="bill_not_this_time">Not this time</string>
   <string name="bill_given_back">Back in your budget</string>
   <string name="bill_deleted">Bill deleted</string>
+  <string name="bills_set_aside">%1$s set aside</string>
   <string name="bills_to_come">%1$s set aside, %2$s of it still to go off</string>
   <string name="bills_all_gone">%1$s, all of it went off</string>
   <string name="set_aside_for_bills">Set aside for bills: %1$s</string>
