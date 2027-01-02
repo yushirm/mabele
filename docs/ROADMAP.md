@@ -13,9 +13,7 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 - Payday plan: divide what came in over bills, goals, a buffer and every day.
 - Tag groups.
-- A bin: removed spends stay for 30 days.
 - The day ends later, so a midnight snack counts for the evening before.
-- Backups with a password.
 - Two phones, one budget, by swapping a file.
 - A picture of the summary.
 
@@ -38,6 +36,8 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **Recently deleted** (0.53.0). Deleted spends stay for 30 days, and go back into the budget they came from, also when that one is over.
+- **Backups with a password** (0.53.0). In Settings. Locks the ones you make and the automatic ones, so nobody else can read them. Without the password, nobody can.
 - **A limit for each week** (0.52.0). Next to the one for the whole budget, or instead of it. From Monday to Sunday, also when a new budget starts halfway.
 - **A shopping list** (0.52.0). In the shopping basket. Put things on it at home, and tap them when they're in the basket.
 - **What it cost last time** (0.52.0). The basket remembers prices once you've logged it, and says when something got dearer or cheaper.

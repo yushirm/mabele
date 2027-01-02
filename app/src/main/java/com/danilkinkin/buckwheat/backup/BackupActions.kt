@@ -108,6 +108,15 @@ fun rememberBackupActions(
         )
     }
 
+    val toUnlock by backupViewModel.toUnlock.observeAsState()
+    toUnlock?.let { file ->
+        UnlockDialog(
+            isWrong = file.isWrong,
+            onUnlock = { backupViewModel.load(file.uri, it, onProblem = problem) },
+            onClose = { backupViewModel.toUnlock.value = null },
+        )
+    }
+
     toRestore?.let { backup ->
         AlertDialog(
             onDismissRequest = { backupViewModel.toRestore.value = null },
@@ -154,5 +163,6 @@ fun BackupRows(activityResultRegistryOwner: ActivityResultRegistryOwner?) {
             text = stringResource(R.string.restore_backup),
             onClick = backup.restore,
         )
+        LockBackupsRow(hiltViewModel())
     }
 }

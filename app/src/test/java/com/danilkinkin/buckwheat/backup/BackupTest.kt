@@ -166,6 +166,7 @@ class BackupTest {
         repository.setWeekendShare("1.5".toBigDecimal())
         repository.setBuffer(50.toBigDecimal())
         repository.setNoSpendTarget(8)
+        repository.putInBin(listOf(Transaction(TransactionType.SPENT, 5.toBigDecimal(), clock.value, "Gone")))
         repository.setBankAccount(BankAccount(200.toBigDecimal(), withGoals = true))
         repository.changeShopTags { it + ShopTag("CHECKERS", "Groceries") }
         repository.changeFavourites { it + UsualSpend(25.toBigDecimal(), "Coffee") }
@@ -179,7 +180,7 @@ class BackupTest {
 
         // All of them, so a new one can't be forgotten here
         // The bills are with the budget that waits
-        assertEquals(31, stored.size)
+        assertEquals(32, stored.size)
         assertEquals(stored, restored)
     }
 

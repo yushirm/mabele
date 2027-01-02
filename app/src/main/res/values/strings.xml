@@ -693,6 +693,27 @@
   <string name="to_buy_remove">Take %1$s off the list</string>
   <string name="basket_dearer">%1$s more than last time</string>
   <string name="basket_cheaper">%1$s less than last time</string>
+  <string name="lock_backups">Lock backups with a password</string>
+  <string name="lock_backups_description">The ones from now on, also the automatic ones</string>
+  <string name="lock_backups_warning">Write it down somewhere safe. Without it, nobody can open your backups, and there\'s no way around that.</string>
+  <string name="password">Password</string>
+  <string name="password_again">The same again</string>
+  <string name="password_short">At least 8 characters</string>
+  <string name="password_differs">That\'s not the same</string>
+  <string name="password_wrong">That\'s not the right password</string>
+  <string name="unlock_backup">This backup is locked</string>
+  <string name="unlock_open">Open it</string>
+  <string name="bin">Recently deleted</string>
+  <string name="bin_words">bin undo restore removed spend</string>
+  <string name="bin_description">Spends stay here for 30 days after you delete them.</string>
+  <string name="bin_empty">Nothing was deleted in the last 30 days</string>
+  <string name="bin_put_back">Put it back</string>
+  <plurals name="bin_days_left">
+    <item quantity="one">%d day left</item>
+    <item quantity="other">%d days left</item>
+  </plurals>
+  <string name="bin_back">It\'s back</string>
+  <string name="bin_no_budget">The budget it was in isn\'t here. If it\'s waiting, go to that one first.</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

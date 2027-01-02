@@ -776,6 +776,15 @@ def change_several():
     settled("185")
 
 @step
+def recently_deleted():
+    open_app()
+    wallet()
+    scroll_and_tap("Recently deleted")
+    find("Put it back")
+    shot("bin")
+    print("SCREEN bin", texts())
+
+@step
 def tag_the_untagged():
     open_app()
     wallet()
@@ -984,6 +993,26 @@ def back_up():
     tap("SAVE", last=True)
     find("Backup saved")
     print(shell("ls -la /sdcard/Download /sdcard/Documents", check=False))
+
+@step
+def locked_backup():
+    open_app()
+    settings()
+    scroll_and_tap("Lock backups with a password")
+    typed("Password", "correcthorse", exact=True)
+    typed("The same again", "correcthorse")
+    shot("lock_backups")
+    tap("Save", exact=True)
+    time.sleep(1)
+    scroll_and_tap("Back up", exact=True)
+    time.sleep(3)
+    tap("SAVE", last=True)
+    find("Backup saved", timeout=30)
+    newest = shell("ls -t /sdcard/Download/mabele-backup* /sdcard/Documents/mabele-backup*", check=False).split("\n")[0]
+    text = shell(f"cat '{newest}'")
+    assert '"locked"' in text and "Lunch" not in text, f"{newest} can be read by anyone"
+    # Off again, so the next steps can read theirs
+    scroll_and_tap("Lock backups with a password")
 
 @step
 def automatic_backups():

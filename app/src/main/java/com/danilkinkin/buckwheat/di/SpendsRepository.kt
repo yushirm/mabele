@@ -46,6 +46,11 @@ import com.danilkinkin.buckwheat.goals.GoalProgress
 import com.danilkinkin.buckwheat.goals.progressOf
 import com.danilkinkin.buckwheat.goals.readGoals
 import com.danilkinkin.buckwheat.goals.writeGoals
+import com.danilkinkin.buckwheat.history.Binned
+import com.danilkinkin.buckwheat.history.readBin
+import com.danilkinkin.buckwheat.history.stillThere
+import com.danilkinkin.buckwheat.history.without
+import com.danilkinkin.buckwheat.history.writeBin
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.owed.PaidBack
 import com.danilkinkin.buckwheat.owed.minus
@@ -118,6 +123,9 @@ val budgetNameStoreKey = stringPreferencesKey("budgetName")
 
 /** Between the DataStore and the database, while going from one budget to another: the ids of the rows. */
 private val switchingStoreKey = stringPreferencesKey("switching")
+
+/** What was deleted in the last weeks, as JSON. Missing when nothing was. */
+val binStoreKey = stringPreferencesKey("bin")
 
 /** What to buy, as JSON. Missing when there's nothing. */
 val shoppingListStoreKey = stringPreferencesKey("shoppingList")
@@ -304,7 +312,11 @@ class SpendsRepository @Inject constructor(
     }
 
     suspend fun deleteUnusedPhotos() = withContext(Dispatchers.IO) {
-        SlipPhotos(context).deleteUnused(transactionDao.getAllFromAllBudgets().mapNotNull { it.photo }.toSet())
+        SlipPhotos(context).deleteUnused(
+            transactionDao.getAllFromAllBudgets().mapNotNull { it.photo }.toSet() +
+                    // They can still come back
+                    getBin().first().mapNotNull { it.transaction.photo }
+        )
     }
 
     // Logging faster
@@ -349,6 +361,43 @@ class SpendsRepository @Inject constructor(
         }
 
         return listOfNotNull(ofTheWeek, ofTheBudget).firstOrNull { it.isPassedBy(spend.value) }
+    }
+
+    // Deleted
+
+    fun getBin() = context.budgetDataStore.data.map { readBin(it[binStoreKey]).stillThere(getCurrentDateUseCase()) }
+
+    /** For what someone deleted, after it's gone. Not for changing a spend, which deletes the old one too. */
+    suspend fun putInBin(rows: List<Transaction>) {
+        val start = getStartPeriodDate().first()
+        val now = getCurrentDateUseCase()
+        val uids = rows.map { it.uid }.toSet()
+
+        changeText(binStoreKey) { text ->
+            writeBin((readBin(text).without(uids) + rows.map { Binned(it, now, start) }).stillThere(now))
+        }
+    }
+
+    /** It was put back some other way, like with Undo. */
+    suspend fun takeOutOfBin(uids: Set<Int>) {
+        changeText(binStoreKey) { writeBin(readBin(it).without(uids)) }
+    }
+
+    /** Back into the budget it came from. Returns false when that one is gone or waiting. */
+    suspend fun putBack(binned: Binned): Boolean {
+        val row = binned.transaction
+
+        if (binned.budgetStart == getStartPeriodDate().first()) {
+            addAll(listOf(row))
+        } else {
+            val period = withContext(Dispatchers.IO) { transactionDao.getAllPeriods() }
+                .find { it.startDate == binned.budgetStart } ?: return false
+            // What a past budget cost is added up from its rows
+            transactionDao.insertAll(listOf(row.copy(periodId = period.uid).also { it.uid = row.uid }))
+        }
+        takeOutOfBin(setOf(row.uid))
+
+        return true
     }
 
     // Several at once

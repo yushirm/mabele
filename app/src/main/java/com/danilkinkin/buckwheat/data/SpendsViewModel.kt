@@ -15,6 +15,7 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.history.Binned
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.quick.isSameAs
@@ -82,6 +83,7 @@ class SpendsViewModel @Inject constructor(
     val weekLimits = spendsRepository.getWeekLimits().asLiveData()
     val shoppingList = spendsRepository.getShoppingList().asLiveData()
     val prices = spendsRepository.getPrices().asLiveData()
+    val bin = spendsRepository.getBin().asLiveData()
     val tagLimits = spendsRepository.getTagLimits().asLiveData()
 
     var requireDistributionRestedBudget = MutableLiveData(false)
@@ -216,13 +218,23 @@ class SpendsViewModel @Inject constructor(
     fun removeMany(uids: Set<Int>, onDone: (undo: () -> Unit) -> Unit) {
         viewModelScope.launch {
             val removed = spendsRepository.removeMany(uids)
+            spendsRepository.putInBin(removed)
 
-            onDone { viewModelScope.launch { spendsRepository.addAll(removed) } }
+            onDone {
+                viewModelScope.launch {
+                    spendsRepository.takeOutOfBin(uids)
+                    spendsRepository.addAll(removed)
+                }
+            }
         }
     }
 
     fun setBankAccount(account: BankAccount) {
         viewModelScope.launch { spendsRepository.setBankAccount(account) }
+    }
+
+    fun putBack(binned: Binned, onDone: (worked: Boolean) -> Unit) {
+        viewModelScope.launch { onDone(spendsRepository.putBack(binned)) }
     }
 
     fun setNoSpendTarget(days: Int?) {
@@ -234,6 +246,7 @@ class SpendsViewModel @Inject constructor(
             spendsRepository.removeSpent(transactionForRemove)
 
             if (!silent) {
+                spendsRepository.putInBin(listOf(transactionForRemove))
                 lastRemovedTransaction.value = transactionForRemove
             }
         }
@@ -254,6 +267,7 @@ class SpendsViewModel @Inject constructor(
     fun undoRemoveSpent() {
         viewModelScope.launch {
             lastRemovedTransaction.value?.let {
+                spendsRepository.takeOutOfBin(setOf(it.uid))
                 spendsRepository.addSpent(it)
             }
         }

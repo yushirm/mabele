@@ -31,6 +31,9 @@ val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 /** What one unit of another currency costs, as it was typed last. */
 val exchangeRateStoreKey = stringPreferencesKey("exchangeRate")
 
+/** Locks every backup. Missing when they aren't locked. It isn't in the backup itself. */
+val backupPasswordStoreKey = stringPreferencesKey("backupPassword")
+
 /** What's in the shopping basket, as JSON. Missing when it's empty. */
 val basketStoreKey = stringPreferencesKey("basket")
 
@@ -103,6 +106,15 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setExchangeRate(rate: String) {
         context.settingsDataStore.edit { it[exchangeRateStoreKey] = rate }
+    }
+
+    fun isLockingBackups() = context.settingsDataStore.data.map { it[backupPasswordStoreKey] != null }
+
+    /** Null leaves the next ones open. */
+    suspend fun setBackupPassword(password: String?) {
+        context.settingsDataStore.edit {
+            if (password == null) it.remove(backupPasswordStoreKey) else it[backupPasswordStoreKey] = password
+        }
     }
 
     fun getBasket() = context.settingsDataStore.data.map { readBasket(it[basketStoreKey]) }

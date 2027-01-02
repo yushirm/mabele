@@ -49,6 +49,8 @@ import com.danilkinkin.buckwheat.analytics.VIEWER_HISTORY_SHEET
 import com.danilkinkin.buckwheat.analytics.ViewerHistory
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.goals.GoalsSheet
+import com.danilkinkin.buckwheat.history.BIN_SHEET
+import com.danilkinkin.buckwheat.history.BinSheet
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.history.FindSpends
 import com.danilkinkin.buckwheat.history.UNTAGGED_SHEET
@@ -192,6 +194,10 @@ fun BottomSheets(
     // Opens from finding a spend, so it comes after it
     BottomSheetWrapper(name = UNTAGGED_SHEET) {
         UntaggedSheet(spendsViewModel, appViewModel)
+    }
+
+    BottomSheetWrapper(name = BIN_SHEET) {
+        BinSheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = PAY_OFF_SHEET) {

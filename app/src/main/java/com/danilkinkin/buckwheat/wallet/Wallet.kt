@@ -48,6 +48,7 @@ import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
+import com.danilkinkin.buckwheat.history.BIN_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.payoff.PAY_OFF_SHEET
@@ -102,6 +103,7 @@ fun Wallet(
     val kept by spendsViewModel.kept.observeAsState(emptyList())
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     val finishPeriodActualDate by spendsViewModel.finishPeriodActualDate.observeAsState()
+    val bin by spendsViewModel.bin.observeAsState(emptyList())
     val parked by spendsViewModel.parked.observeAsState(emptyList())
     val budgetName by spendsViewModel.budgetName.observeAsState("")
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
@@ -405,6 +407,9 @@ fun Wallet(
                                         MenuRow(R.drawable.ic_calendar, R.string.past_budgets, R.string.past_budgets_words) {
                                             open(PAST_BUDGETS_SHEET)
                                         }.takeIf { pastBudgets.isNotEmpty() },
+                                        MenuRow(R.drawable.ic_delete_forever, R.string.bin, R.string.bin_words) {
+                                            open(BIN_SHEET)
+                                        }.takeIf { bin.isNotEmpty() },
                                     ),
                                 ),
                                 MenuGroup(

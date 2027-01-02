@@ -122,6 +122,7 @@ A budget that repeats (`Repeat`, in the DataStore) starts again in `startNextBud
 
 Calories have their own `calories` table and a daily number in the DataStore. They use the keypad, and nothing else in the money code knows about them. Nothing rolls over between days, on purpose.
 
+- What someone deletes goes in the bin with `putInBin`. Changing a spend deletes the old one too, and that one doesn't.
 - Money is `BigDecimal` at scale 2, rounded `HALF_EVEN`. Never `Double` or `Float`. `equals` cares about scale, so `100` and `100.00` are different in tests.
 - `Transaction.copy()` drops `uid`. Set it again before an update, or nothing is saved.
 - No `runBlocking` in the app around anything that reads storage. It blocks the main thread, which the reading may need, and then the app hangs on its splash screen.
