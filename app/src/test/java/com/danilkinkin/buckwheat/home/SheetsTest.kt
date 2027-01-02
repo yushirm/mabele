@@ -287,7 +287,7 @@ class SheetsTest {
         name.performTextReplacement("Headphones")
         settle()
         compose.onNodeWithText("Keep for later").performClick()
-        settleUntil { spendsViewModel.wishes.value == listOf(Wish("Headphones", BigDecimal("800.00"))) }
+        settleUntil { spendsViewModel.wishes.value == listOf(Wish("Headphones", BigDecimal("800.00"), LocalDate.now())) }
         compose.onNodeWithText("More than you have left").assertIsDisplayed()
 
         compose.onNodeWithText("Headphones").performClick()
