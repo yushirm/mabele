@@ -1116,13 +1116,14 @@ def second_budget():
     scroll_and_tap("Your budgets")
     shot("budgets")
     print("SCREEN budgets", texts())
-    tap("Everyday")
+    tap("Everyday", exact=True)
     time.sleep(3)
     find("185")
     # Close the holiday, so the rest goes on with one
     tap("Everyday", exact=True)
     scroll_and_tap("Your budgets")
-    tap("Holiday")
+    # The explanation above the list has a holiday in it too
+    tap("Holiday", exact=True)
     # The list closes, and it has the same name in it as the pill
     time.sleep(3)
     tap("Holiday", exact=True)
