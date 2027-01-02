@@ -8,6 +8,7 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 Yushir approved all of these on 2 January 2027, also the ones that change the daily amount or what's stored. Those stay off until someone uses them, so nobody's numbers move by themselves.
 
+All of them are built. Nothing is waiting, so ask him what's next.
 
 ## Done
 
