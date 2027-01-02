@@ -40,6 +40,24 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 - Two phones, one budget, by swapping a file.
 - A picture of the summary.
 
+**Agreed, fourth batch.** The tidier budget screen goes first, before the third batch.
+
+- A tidier budget screen, in groups and with search.
+- Pick your summary: which cards, and in what order.
+- What's new, after an update.
+- Colours and emoji for tags.
+- Favourites as icons on the home screen.
+- A small 2 by 2 widget.
+- Sideways and tablet layout.
+- Buy now, pay later: instalments that go off as bills.
+- What if? Drag the daily amount, and see where the budget ends.
+- When a budget ends: a notification with how it went.
+- The same month last year.
+- Tap a bar to see what's in it.
+- Start again like last time.
+- Ask me first, above an amount you pick.
+- A calendar of everything.
+
 ## Done
 
 - **Spread one spend** (0.44.0). Under Details while you type. A car repair comes off every day left, and not off today alone. Removing it or getting money back is spread the same way.
