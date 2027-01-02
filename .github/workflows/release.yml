@@ -1,0 +1,101 @@
+name: Release
+
+# Puts a version on the releases page, where anyone can download it. It happens when a pull request
+# is merged that has a fastlane changelog for its version, and never twice for the same one.
+#
+# Nothing is built or signed here, and the key isn't used. It takes the APK that the "sign" job made,
+# after that build was used on a phone, and checks that it's the same code and the right key.
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Of the key every version was signed with. Android refuses an update with another one.
+      CERTIFICATE: 5e93a21ea3adc6117209b51c22de472787bac9051bcebe9587c15ce012d1d6c9
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look whether this version has to be released
+        id: version
+        run: |
+          name=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          changelog=fastlane/metadata/android/en-US/changelogs/$code.txt
+          [[ "$name" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]] || { echo "::error::Can't read the version"; exit 1; }
+          if [ ! -f "$changelog" ]; then
+            echo "$name has no changelog, so it isn't for the releases page."
+          elif gh release view "v$name" > /dev/null 2>&1; then
+            echo "$name is there already."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "name=$name"
+            echo "code=$code"
+            echo "changelog=$changelog"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Get the signed APK of the pull request
+        if: steps.version.outputs.release
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merge_commit_sha == env.GITHUB_SHA)][0].head.sha')
+          [ -n "$head" ] && [ "$head" != null ] || { echo "::error::No pull request for this commit"; exit 1; }
+          signed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$head" --jq .commit.tree.sha)
+          [ "$signed" = "$(git rev-parse 'HEAD^{tree}')" ] || { echo "::error::The signed build isn't the same code as master"; exit 1; }
+          run=$(gh run list --workflow build.yml --event pull_request --commit "$head" --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$run" ] || { echo "::error::No green build for $head"; exit 1; }
+          gh run download "$run" --name mabele-apk
+
+      - name: Check the key and the version
+        if: steps.version.outputs.release
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs mabele.apk | tee certificates.txt
+          found=$(sed -n 's/.*certificate SHA-256 digest: //p' certificates.txt | sort -u)
+          [ "$found" = "$CERTIFICATE" ] || { echo "::error::Signed with another key: $found"; exit 1; }
+          "$tools/aapt2" dump badging mabele.apk | head -1 | tee badging.txt
+          grep -q "name='io.github.yushirm.mabele' versionCode='$CODE' versionName='$NAME'" badging.txt
+          sha256sum mabele.apk > mabele.apk.sha256
+
+      - name: Put it on the releases page
+        if: steps.version.outputs.release
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          CHANGELOG: ${{ steps.version.outputs.changelog }}
+        run: |
+          {
+            cat "$CHANGELOG"
+            echo
+            echo
+            cat .github/release-notes.md
+            echo
+            echo '```'
+            echo "SHA-256 of mabele.apk"
+            cut -d ' ' -f 1 mabele.apk.sha256
+            echo
+            echo "SHA-256 of the certificate"
+            echo "$CERTIFICATE"
+            echo '```'
+          } > notes.md
+          gh release create "v$NAME" mabele.apk mabele.apk.sha256 \
+            --target "$GITHUB_SHA" --title "Mabele $NAME" --notes-file notes.md --latest
