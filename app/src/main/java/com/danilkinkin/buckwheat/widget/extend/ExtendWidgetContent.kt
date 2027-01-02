@@ -39,6 +39,7 @@ import com.danilkinkin.buckwheat.BuildConfig
 import com.danilkinkin.buckwheat.MainActivity
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.lock.HIDDEN_AMOUNT
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.widget.CanvasText
 import com.danilkinkin.buckwheat.widget.LocalAccentColor
@@ -57,6 +58,7 @@ fun ExtendWidgetContent() {
     val prefs = currentState<Preferences>()
     val todayBudget = BigDecimal(prefs[WidgetReceiver.todayBudgetPreferenceKey] ?: "0")
     val currency = prefs[WidgetReceiver.currencyPreferenceKey]
+    val isHidden = prefs[WidgetReceiver.hideAmountPreferenceKey] ?: false
     val stateBudget = WidgetReceiver.StateBudget.valueOf(
         prefs[WidgetReceiver.stateBudgetPreferenceKey]
             ?: WidgetReceiver.StateBudget.NOT_SET.name
@@ -179,7 +181,7 @@ fun ExtendWidgetContent() {
                         Row {
                             if (!hasNoAmount && stateBudget !== WidgetReceiver.StateBudget.IS_OVER) {
                                 val splittedValue = emptyList<String>().toMutableList()
-                                val value = numberFormat(
+                                val value = if (isHidden) HIDDEN_AMOUNT else numberFormat(
                                     context,
                                     todayBudget,
                                     ExtendCurrency.getInstance(currency),

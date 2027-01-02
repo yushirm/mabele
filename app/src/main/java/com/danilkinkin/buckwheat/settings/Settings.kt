@@ -31,6 +31,7 @@ import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.calories.CaloriesRow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
+import com.danilkinkin.buckwheat.lock.HideRow
 import com.danilkinkin.buckwheat.lock.LockRow
 import com.danilkinkin.buckwheat.quick.QUICK_SHEET
 import com.danilkinkin.buckwheat.reminder.RecapRow
@@ -79,6 +80,7 @@ fun Settings(
                 ReminderRow(activityResultRegistryOwner)
                 RecapRow(activityResultRegistryOwner)
                 LockRow()
+                HideRow()
                 ButtonRow(
                     icon = painterResource(R.drawable.ic_keyboard),
                     text = stringResource(R.string.quick),

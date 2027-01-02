@@ -18,6 +18,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -146,8 +147,11 @@ class MainActivity : ComponentActivity() {
             CatchAndSendCrashReport()
 
             // No amounts in the list of recent apps
-            LaunchedEffect(lock.isOn) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!lock.isOn)
+            val isHidingAmounts by appViewModel.isHidingAmounts.observeAsState(false)
+            LaunchedEffect(lock.isOn, isHidingAmounts) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    setRecentsScreenshotEnabled(!lock.isOn && !isHidingAmounts)
+                }
             }
 
             val whatWasOpen = rememberSaveableStateHolder()

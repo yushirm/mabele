@@ -369,6 +369,7 @@ class SheetsTest {
         show(SETTINGS_SHEET)
 
         scrollTo("Evening reminder").assertIsDisplayed()
+        scrollTo("Hide amounts outside the app").assertIsDisplayed()
         scrollTo("Automatic backups").assertIsDisplayed()
     }
 

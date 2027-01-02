@@ -82,4 +82,15 @@ class TodayTileTest {
         repository.finishBudget(now.toDate())
         assertEquals("Open to see today", text())
     }
+
+    @Test
+    fun canKeepItToItself() = runBlocking {
+        val rand = ExtendCurrency.getInstance("ZAR")
+        setUpBudget()
+
+        assertEquals("R100 left today", tileText(context, repository.leftToday(), rand, isHidden = false))
+        assertEquals("Mabele", tileText(context, repository.leftToday(), rand, isHidden = true))
+        // Not even that today isn't worked out
+        assertEquals("Mabele", tileText(context, null, rand, isHidden = true))
+    }
 }

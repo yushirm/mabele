@@ -132,7 +132,12 @@ fun BillsSheet(
                 ButtonRow(
                     text = row.comment,
                     description = stringResource(
-                        if (day < today) R.string.bill_went_off else R.string.bill_goes_off,
+                        when {
+                            // Only bills start with the day. See SpendsRepository.putInGoal.
+                            row.date != day.toDate() -> R.string.bill_is_goal
+                            day < today -> R.string.bill_went_off
+                            else -> R.string.bill_goes_off
+                        },
                         prettyDate(row.date, pattern = DAY_AND_MONTH),
                     ),
                     iconInset = false,
