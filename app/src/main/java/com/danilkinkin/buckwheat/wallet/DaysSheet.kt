@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -148,6 +149,7 @@ private fun AmountRow(
     canSave: (BigDecimal?) -> Boolean,
     onSave: (BigDecimal?) -> Unit,
 ) {
+    val focus = LocalFocusManager.current
     var text by remember(start) { mutableStateOf(start?.stripTrailingZeros()?.toPlainString().orEmpty()) }
     val amount = readLimit(text)
 
@@ -167,6 +169,8 @@ private fun AmountRow(
         )
         Button(enabled = canSave(amount), onClick = {
             onSave(amount)
+            // The keyboard covers what it did
+            focus.clearFocus()
             if (start == null) text = ""
         }) { Text(button) }
     }
