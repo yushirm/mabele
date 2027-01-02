@@ -12,6 +12,7 @@ All of them are built. Nothing is waiting, so ask him what's next.
 
 ## Done
 
+- **Bills on the day** (0.60.0). In Bills and subscriptions, and off until you turn it on. What's left keeps a bill in it until the day it goes off, so it matches your bank, and says how much of it is for bills. The daily amount still sets them aside from the start, so it's the same with and without.
 - **No way around the first question** (0.59.1). Back closed the welcome and the question about money left over. Behind it the keypad worked without a budget, so a spend was in the list but counted nowhere. Back now leaves the app, or goes one step back. A bug report says which version it is from.
 - **A small widget** (0.59.0). Two by two, with only what's left today.
 - **On its side** (0.59.0). Turn your phone, and the amount goes next to the keypad. A tablet shows the list of spends next to it too.

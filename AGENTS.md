@@ -109,7 +109,7 @@ Money in raises `budget` and is spread over the days left, today included. It ne
 
 A refund isn't a row of its own. It lowers the spend's `value` and adds to its `refunded`, so every sum over `value` is right without knowing about refunds. A refund on the day of the spend comes off today's spending. A later one comes off `spent` and is spread over the days left. Charts divide by the total, so give them `withoutFullRefunds()`.
 
-Money for a bill counts as spent from the moment it's set aside, also when the bill is still to come: a `BILL` row per time it goes off, dated on that day, and its amount in `spent`. So everything that looks at `spent` is right without knowing about bills, and nothing has to happen on the day itself. What bills there are is a list in the DataStore, and rows belong to one by name. Habits, tags, the calendar and the recap look at `SPENT` only.
+Money for a bill counts as spent from the moment it's set aside, also when the bill is still to come: a `BILL` row per time it goes off, dated on that day, and its amount in `spent`. So everything that looks at `spent` is right without knowing about bills, and nothing has to happen on the day itself. `leftToShow` can put the ones still to come back in what's left, but only to show it: never work anything out with that number. What bills there are is a list in the DataStore, and rows belong to one by name. Habits, tags, the calendar and the recap look at `SPENT` only.
 
 A spend with `isSpread` goes into `spent` like one of an earlier day, whatever day it is. Anything new that asks whether a spend is from today has to look at it too.
 

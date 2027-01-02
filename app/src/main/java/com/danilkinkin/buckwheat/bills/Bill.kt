@@ -86,6 +86,17 @@ fun List<Transaction>.total(): BigDecimal = fold(BigDecimal.ZERO) { sum, it -> s
 /** Today's too. By the time it matters, that one is gone. */
 fun List<Transaction>.wentOff(today: LocalDate) = filter { it.date.toLocalDate() <= today }
 
+/**
+ * What's left of a budget, the way it's shown. Bills are taken off when a budget starts, and a bank does that
+ * on the day itself. With [onTheDay] it looks like the bank. What can be spent a day is the same either way.
+ */
+fun leftToShow(left: BigDecimal, setAside: List<Transaction>, today: LocalDate, onTheDay: Boolean): BigDecimal =
+    if (onTheDay) left + setAside.stillToGoOff(today) else left
+
+/** From tomorrow on. On its own day a bill has come off. */
+fun List<Transaction>.stillToGoOff(today: LocalDate): BigDecimal =
+    filter { it.type == TransactionType.BILL && it.date.toLocalDate() > today }.total()
+
 /** Null when there's nothing to keep. */
 fun writeBills(bills: List<Bill>): String? = if (bills.isEmpty()) null else JSONArray(
     bills.map {

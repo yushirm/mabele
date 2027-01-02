@@ -621,6 +621,13 @@ def owed():
     open_app()
     equal("185", today())
 
+def left_over():
+    """The big amount in the budget, and what it says below it."""
+    label = find("Left", exact=True)
+    above = [n for n in nodes() if n.kind == "TextView" and n.y < label.y and re.search(r"\d", n.text)]
+    return int(re.sub(r"\D", "", plain(max(above, key=lambda n: n.y).text)))
+
+
 def add_bill(name, amount):
     """Goes off tomorrow and then every month, because that's what the form starts with."""
     wallet()
@@ -666,6 +673,28 @@ def bills():
     find("120 set aside")
     find("Went up by 20 on ")
     shot("bill_went_up")
+    open_app()
+    per_day = today()
+    wallet()
+    before = left_over()
+    scroll_and_tap("Bills and subscriptions")
+    scroll_and_tap("Take bills off on the day")
+    time.sleep(1)
+    shot("bills_on_the_day")
+    open_app()
+    # Like the bank: it goes off tomorrow, so it's still there
+    equal(per_day, today())
+    wallet()
+    equal(before + 120, left_over())
+    find("120 of it is for bills")
+    shot("left_with_bills")
+    print("SCREEN left with bills", texts())
+    scroll_and_tap("Bills and subscriptions")
+    scroll_and_tap("Take bills off on the day")
+    open_app()
+    wallet()
+    equal(before, left_over())
+    back()
     tap("Netflix", last=True)
     find("Change this bill")
     tap("Delete", exact=True)

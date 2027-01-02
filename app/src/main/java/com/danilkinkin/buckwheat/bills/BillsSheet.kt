@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -129,6 +131,7 @@ fun BillsSheet(
             ) { Text(stringResource(R.string.bill_add)) }
             if (active.isNotEmpty()) {
                 BillReminderRow(activityResultRegistryOwner, appViewModel = appViewModel)
+                OnTheDayRow(appViewModel)
             }
 
             if (found.isNotEmpty()) {
@@ -252,6 +255,26 @@ fun BillsSheet(
             onClose = { editing = null },
         )
     }
+}
+
+/** Not everyone's bank and budget have to look the same, so it's off at first. */
+@Composable
+private fun OnTheDayRow(appViewModel: AppViewModel) {
+    val isOn by appViewModel.isBillsOnTheDay.observeAsState(false)
+
+    ButtonRow(
+        icon = painterResource(R.drawable.ic_calendar),
+        text = stringResource(R.string.bills_on_the_day),
+        description = stringResource(R.string.bills_on_the_day_description),
+        endContent = {
+            Switch(
+                modifier = Modifier.scale(0.75f),
+                checked = isOn,
+                onCheckedChange = appViewModel::setBillsOnTheDay,
+            )
+        },
+        onClick = { appViewModel.setBillsOnTheDay(!isOn) },
+    )
 }
 
 @Composable

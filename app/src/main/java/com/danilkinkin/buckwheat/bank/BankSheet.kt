@@ -34,6 +34,7 @@ import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.CheckedRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.bills.stillToGoOff
 import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -70,9 +71,13 @@ fun BankSheet(
     val account by spendsViewModel.bankAccount.observeAsState(BankAccount())
     var text by rememberSaveable { mutableStateOf("") }
 
+    val isBillsOnTheDay by appViewModel.isBillsOnTheDay.observeAsState(false)
+    // In one line or the other, and never in both
+    val inWhatIsLeft = if (isBillsOnTheDay) setAside.stillToGoOff(today) else BigDecimal.ZERO
+
     val check = BankCheck(
-        left = budget - spent - spentToday,
-        billsToCome = billsToCome(setAside, today),
+        left = budget - spent - spentToday + inWhatIsLeft,
+        billsToCome = billsToCome(setAside, today) - inWhatIsLeft,
         keptBack = kept.total(),
         goals = if (!account.withGoals) BigDecimal.ZERO else goals.fold(BigDecimal.ZERO) { sum, it ->
             sum + progressOf(it, setAside, currency, pastBudgets, today).saved
