@@ -46,6 +46,8 @@ gh api repos/yushirm/mabele/actions/jobs/<id>/logs | grep -v SHOT: | grep -E 'PH
 
 The `sign` job makes the APK to install (`mabele-apk`). It runs by itself after `phone`, with the key from the `signing` environment. Don't move the key's secrets into `apk` or any step that runs code from the repo.
 
+A merged PR with a changelog for its version in `fastlane/metadata/android/en-US/changelogs` is released for everyone, by `release.yml`. It publishes the APK that was signed on that PR, after checking the key, the version and that it's the same code. So only add a changelog when Yushir wants that version public. Other PRs can be merged without one.
+
 ## Where things are
 
 Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
