@@ -101,7 +101,7 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
     }
 
     /** The amount changes at midnight. This doesn't wake the phone, it's there when you next look. */
-    private fun updateAtMidnight(context: Context) {
+    protected fun updateAtMidnight(context: Context) {
         context.getSystemService(AlarmManager::class.java).set(
             AlarmManager.RTC,
             LocalDate.now().plusDays(1).toDate().time,
@@ -114,7 +114,7 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
         )
     }
 
-    private fun observeData(context: Context) {
+    protected open fun observeData(context: Context) {
         coroutineScope.launch {
 
             val glanceIds = GlanceAppWidgetManager(context).getGlanceIds(glanceAppWidget.javaClass)

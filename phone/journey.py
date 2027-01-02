@@ -692,6 +692,29 @@ def nearly_at_a_limit():
     settled("168")
 
 @step
+def matches_the_bank():
+    open_app()
+    wallet()
+    scroll_and_tap("Does it match your bank?")
+    expected = find("Should be there: ").text.split(": ")[1].replace(",", "").replace(" ", "")
+    print("SCREEN bank", texts())
+    typed("In your account now", expected)
+    find("It matches!")
+    tap(expected, where=lambda n: n.kind == "EditText")
+    shell("input keyevent MOVE_END")
+    shell("input keyevent " + "DEL " * 8)
+    shell(f"input text {int(float(expected)) + 30}")
+    find("Your bank has 30 more")
+    shot("bank")
+    tap("Log money in")
+    time.sleep(1)
+    # It's on the keypad, and nothing is saved yet
+    find("Money in")
+    shot("bank_log")
+    tap("Delete", exact=True)
+    open_app()
+
+@step
 def change_several():
     open_app()
     wallet()
@@ -968,6 +991,40 @@ def hide_amounts():
     time.sleep(2)
     widget_page()
     find("185", timeout=60)
+
+@step
+def coming_up_widget():
+    open_app()
+    add_bill("Netflix", 100)
+    tap("Save", exact=True)
+    find("100 set aside")
+    open_app()
+    settings()
+    scroll_and_tap("Home screen widgets")
+    time.sleep(1.5)
+    scroll_and_tap("Mabele coming up")
+    time.sleep(2)
+    tap("Add to home screen")
+    try:
+        home()
+        if not is_there("Coming up", timeout=30):
+            swipe(900, 1000, 150, 1000)
+        find("Coming up", timeout=60)
+        find("Netflix")
+        find("Tomorrow")
+        # Nothing in it yet, from the step with goals
+        find("Laptop")
+        find("0%")
+    finally:
+        shot("coming_up")
+        print("SCREEN coming up", texts())
+    open_app()
+    wallet()
+    scroll_and_tap("Bills and subscriptions")
+    tap("Netflix", last=True)
+    tap("Delete", exact=True)
+    time.sleep(1)
+    open_app()
 
 @step
 def lock():

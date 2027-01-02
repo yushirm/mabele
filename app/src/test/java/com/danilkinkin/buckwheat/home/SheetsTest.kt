@@ -43,6 +43,7 @@ import com.danilkinkin.buckwheat.backup.AutoBackup
 import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
+import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.Wish
@@ -685,5 +686,37 @@ class SheetsTest {
         settleUntil { dao.getAllFromAllBudgets().none { it.type == TransactionType.SPENT } }
         settle()
         compose.onNodeWithText("Nothing found").assertIsDisplayed()
+    }
+
+    @Test
+    fun comparingWithTheBank() {
+        show(BANK_SHEET)
+        // 1000 - 3 * 90
+        compose.onNodeWithText("Should be there: R730").assertIsDisplayed()
+
+        fun type(amount: String) {
+            compose.onNode(hasSetTextAction()).performTextReplacement(amount)
+            settle()
+        }
+        type("730")
+        compose.onNodeWithText("It matches!").assertIsDisplayed()
+
+        // Money that has nothing to do with the budget
+        type("930")
+        compose.onNodeWithText("Your bank has R200 more").assertIsDisplayed()
+        compose.onNodeWithText("Don't count it").performClick()
+        settleUntil { spendsViewModel.bankAccount.value!!.notCounted.compareTo(BigDecimal(200)) == 0 }
+        compose.onNodeWithText("It matches!").assertIsDisplayed()
+
+        type("885")
+        compose.onNodeWithText("Your bank has R45 less").assertIsDisplayed()
+        compose.onNodeWithText("Log a spend").performClick()
+        settle()
+
+        // On the keypad, to pick a tag
+        val editor = ViewModelProvider(owner)[EditorViewModel::class.java]
+        assertEquals("45", editor.rawSpentValue.value)
+        assertEquals(false, editor.isMoneyIn.value)
+        assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
     }
 }

@@ -13,7 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.data.AppViewModel
-import com.danilkinkin.buckwheat.widget.extend.ExtendWidgetReceiver
+import com.danilkinkin.buckwheat.widget.updateWidgets
 
 /** What the widget and the tile show instead of an amount. */
 const val HIDDEN_AMOUNT = "•••"
@@ -25,8 +25,7 @@ fun HideRow(appViewModel: AppViewModel = hiltViewModel()) {
     val isOn by appViewModel.isHidingAmounts.observeAsState(false)
 
     fun switch(on: Boolean) = appViewModel.setHidingAmounts(on) {
-        // It doesn't look at the settings by itself
-        ExtendWidgetReceiver.requestUpdateData(context)
+        updateWidgets(context)
     }
 
     ButtonRow(

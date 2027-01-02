@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
+import com.danilkinkin.buckwheat.bank.BankAccount
 import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.bills.HowOften
 import com.danilkinkin.buckwheat.budgetDataStore
@@ -159,6 +160,7 @@ class BackupTest {
         repository.setWeekendShare("1.5".toBigDecimal())
         repository.setBuffer(50.toBigDecimal())
         repository.setNoSpendTarget(8)
+        repository.setBankAccount(BankAccount(200.toBigDecimal(), withGoals = true))
         repository.changeShopTags { it + ShopTag("CHECKERS", "Groceries") }
         repository.changeFavourites { it + UsualSpend(25.toBigDecimal(), "Coffee") }
         repository.changeGoals { it + Goal("Laptop", 9000.toBigDecimal(), by = clock.value.toLocalDate()) }
@@ -170,7 +172,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(24, stored.size)
+        assertEquals(25, stored.size)
         assertEquals(stored, restored)
     }
 

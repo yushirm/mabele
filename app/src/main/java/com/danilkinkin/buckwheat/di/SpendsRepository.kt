@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.bank.BankAccount
 import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.bills.billsForNewLastDay
 import com.danilkinkin.buckwheat.bills.readBills
@@ -33,6 +34,8 @@ import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.details.SlipPhotos
 import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.goals.GoalProgress
+import com.danilkinkin.buckwheat.goals.progressOf
 import com.danilkinkin.buckwheat.goals.readGoals
 import com.danilkinkin.buckwheat.goals.writeGoals
 import com.danilkinkin.buckwheat.owed.Debt
@@ -89,6 +92,9 @@ val favouritesStoreKey = stringPreferencesKey("favourites")
 
 /** How much more a Saturday or Sunday gets. Missing when every day gets the same. */
 val weekendShareStoreKey = stringPreferencesKey("weekendShare")
+
+/** See [BankAccount]. Missing when it holds this budget and nothing else. */
+val bankAccountStoreKey = stringPreferencesKey("bankAccount")
 
 /** How many days without spending to go for. Missing when it's off. */
 val noSpendTargetStoreKey = stringPreferencesKey("noSpendTarget")
@@ -305,7 +311,25 @@ class SpendsRepository @Inject constructor(
         changeText(noSpendTargetStoreKey) { days?.toString() }
     }
 
+    fun getBankAccount() = context.budgetDataStore.data.map { BankAccount.read(it[bankAccountStoreKey]) }
+
+    suspend fun setBankAccount(account: BankAccount) {
+        changeText(bankAccountStoreKey) { account.write() }
+    }
+
     // Goals
+
+    /** How far every goal is, for places outside the app. */
+    suspend fun goalsNow(): List<GoalProgress> = withContext(Dispatchers.IO) {
+        val currency = getCurrency().first()
+        val others = transactionDao.getAllPeriods()
+            .filter { ExtendCurrency.getInstance(it.currency) != currency }
+            .map { it.uid }
+            .toSet()
+        val rows = transactionDao.getAllFromAllBudgets().filter { it.periodId !in others }
+
+        getGoals().first().map { progressOf(it, rows, currency, emptyList(), getCurrentDateUseCase().toLocalDate()) }
+    }
 
     fun getGoals() = context.budgetDataStore.data.map { readGoals(it[goalsStoreKey]) }
 
