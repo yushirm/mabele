@@ -25,8 +25,18 @@ import java.math.BigDecimal
 import javax.inject.Inject
 
 /** What the tile says. [left] is null when the app has to work out the day first. */
-fun tileText(context: Context, left: BigDecimal?, currency: ExtendCurrency, isHidden: Boolean = false): String {
+fun tileText(
+    context: Context,
+    left: BigDecimal?,
+    currency: ExtendCurrency,
+    isHidden: Boolean = false,
+    /** What today cost, when there's no budget. */
+    tracked: BigDecimal? = null,
+): String {
     if (isHidden) return context.getString(R.string.app_name)
+    if (tracked != null) {
+        return context.getString(R.string.tile_spent_today, numberFormat(context, tracked, currency).trim())
+    }
     if (left == null) return context.getString(R.string.tile_open_app)
 
     val amount = numberFormat(context, left.abs(), currency).trim()
@@ -66,7 +76,7 @@ class TodayTile : TileService() {
                 val isHidden = settingsRepository.isHidingAmounts().first()
 
                 show(
-                    tileText(this@TodayTile, left, spendsRepository.getCurrency().first(), isHidden),
+                    tileText(this@TodayTile, left, spendsRepository.getCurrency().first(), isHidden, spendsRepository.trackedToday()),
                     // Whether it's lit says something too
                     hasMoney = !isHidden && left != null && left.signum() > 0,
                 )

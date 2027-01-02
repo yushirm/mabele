@@ -1214,6 +1214,34 @@ def sort_and_share():
     back()
 
 @step
+def just_track():
+    home()
+    shell(f"pm clear {APP}")
+    open_app()
+    scroll_and_tap("Just track what I spend")
+    time.sleep(3)
+    find("Spent today")
+    keys("45")
+    save()
+    find("45", where=lambda n: n.y < 400)
+    spend("20", tag="Lunch")
+    find("65", where=lambda n: n.y < 400)
+    shot("just_track")
+    tap("Spent today")
+    find("65")
+    find("Make it a budget")
+    shot("just_track_wallet")
+    print("SCREEN just track", texts())
+    scroll_and_tap("Day by day")
+    time.sleep(1)
+    shot("just_track_days")
+    print("SCREEN just track days", texts())
+    home()
+    shell("cmd statusbar expand-settings")
+    find("spent today", timeout=30)
+    shell("cmd statusbar collapse")
+
+@step
 def start_over_and_restore():
     home()
     shell(f"pm clear {APP}")

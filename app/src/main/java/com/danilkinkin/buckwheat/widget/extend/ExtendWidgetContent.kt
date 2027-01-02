@@ -94,11 +94,15 @@ fun ExtendWidgetContent() {
                         modifier = GlanceModifier.padding(24.dp, 16.dp, 16.dp, 0.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (stateBudget === WidgetReceiver.StateBudget.NORMAL) {
+                        if (stateBudget === WidgetReceiver.StateBudget.NORMAL || stateBudget === WidgetReceiver.StateBudget.TRACKING) {
                             CanvasText(
                                 modifier = GlanceModifier.padding(start = 0.dp, end = 0.dp),
                                 text = context.resources.getString(
-                                    R.string.rest_budget_for_today
+                                    if (stateBudget === WidgetReceiver.StateBudget.TRACKING) {
+                                        R.string.spent_today
+                                    } else {
+                                        R.string.rest_budget_for_today
+                                    }
                                 ),
                                 style = TextStyle(
                                     color = contentColor,

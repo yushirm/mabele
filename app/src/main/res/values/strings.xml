@@ -603,6 +603,15 @@
   <string name="bank_dont_count">Don\'t count it</string>
   <string name="bank_count_again">Count it again</string>
   <string name="bank_with_goals">Money for my goals is in this account too</string>
+  <string name="just_track">Just track what I spend</string>
+  <string name="just_track_description">No budget. It adds up every month, and you can set one later.</string>
+  <string name="spent_today">Spent today</string>
+  <string name="tile_spent_today">%1$s spent today</string>
+  <string name="tracking_spent">Spent from %1$s to %2$s</string>
+  <string name="tracking_a_day">About %1$s a day</string>
+  <string name="tracking_came_in">%1$s came in</string>
+  <string name="tracking_set_budget">Make it a budget</string>
+  <string name="past_tracked">Spent %1$s</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

@@ -62,6 +62,7 @@ fun StatusLabel(
             Text(
                 text = when (budgetState) {
                     DaileBudgetState.NORMAL, DaileBudgetState.NOT_SET, null -> stringResource(R.string.rest_budget_for_today)
+                    DaileBudgetState.TRACKING -> stringResource(R.string.spent_today)
                     DaileBudgetState.OVERDRAFT -> stringResource(R.string.new_daily_budget_short)
                     DaileBudgetState.BUDGET_END -> stringResource(R.string.budget_end)
                 },

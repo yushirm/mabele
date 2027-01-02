@@ -153,6 +153,7 @@ class BackupTest {
     @Test
     fun everySettingOfTheBudgetIsInTheBackup() = runTest {
         useEverything()
+        repository.startTracking()
         CaloriesRepository(context, database.transactionDao(), clock).setTarget(2000)
         repository.setRepeat(Repeat.Monthly(25))
         repository.setRepeatWithRest(true)
@@ -172,7 +173,7 @@ class BackupTest {
         val restored = backups.read(backups.write(backups.current())).budget.mapKeys { it.key.name }
 
         // All of them, so a new one can't be forgotten here
-        assertEquals(25, stored.size)
+        assertEquals(26, stored.size)
         assertEquals(stored, restored)
     }
 
@@ -225,7 +226,7 @@ class BackupTest {
 
     @Test
     fun refusesBackupsFromANewerApp() = runTest {
-        val file = JSONObject(backups.write(backups.current())).put("format", 5).toString()
+        val file = JSONObject(backups.write(backups.current())).put("format", 6).toString()
 
         assertThrows(NewerBackupException::class.java) { backups.read(file) }
     }

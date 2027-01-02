@@ -10,7 +10,6 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 **Agreed, second batch**
 
-- Just track, without a budget.
 - A second budget next to this one, like for a holiday.
 
 **Agreed, third batch**
@@ -51,6 +50,7 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **Just track** (0.48.0). No budget, only what you spend. Pick it on the first screen, or when a budget is over. The pill, the tile and the widget say what you spent today, and it starts again every month. Make it a budget whenever you like, and what you spent so far counts.
 - **Does it match your bank?** (0.47.0). Type what the bank says, and Mabele compares it with what's left, the bills that still have to go off, what's kept back and, if you like, your goals. Log the difference, or tell it not to count money that isn't for this budget.
 - **A widget for what's coming up** (0.47.0). The next bills and how far your goals are, without opening the app. Hides the amounts when you hide them elsewhere.
 - **Change several at once** (0.46.0). Search for something, tap Change several and pick them. Give them another tag, or delete them. Both can be undone. Spends of past budgets can only get another tag.

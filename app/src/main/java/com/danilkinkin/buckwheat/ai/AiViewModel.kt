@@ -67,6 +67,7 @@ class AiViewModel @Inject constructor(
                     history = spendsRepository.getHistory().asFlow().first(),
                     limits = spendsRepository.getTagLimits().first(),
                     bills = spendsRepository.getSetAside().asFlow().first(),
+                    isJustTracking = spendsRepository.isJustTracking().first(),
                     keptBack = spendsRepository.getKept().asFlow().first().total(),
                 ),
                 earlier = if (withEarlier) spendsRepository.getPastBudgets().asFlow().first() else emptyList(),
@@ -119,7 +120,7 @@ class AiViewModel @Inject constructor(
             return onProblem(ListProblem.NO_LIST)
         }
         // Right after opening, today may still have to be worked out
-        withTimeoutOrNull(3000) { while (spendsRepository.leftToday() == null) delay(100) }
+        withTimeoutOrNull(3000) { while (!spendsRepository.isTodayWorkedOut()) delay(100) }
             ?: return onProblem(ListProblem.NO_BUDGET)
 
         val start = spendsRepository.getStartPeriodDate().first()!!.toLocalDate()
@@ -157,7 +158,7 @@ class AiViewModel @Inject constructor(
 
         run(onProblem) {
             // It may have been open since yesterday
-            if (spendsRepository.leftToday() == null) {
+            if (!spendsRepository.isTodayWorkedOut()) {
                 toCheck.value = list
                 return@run onProblem(ListProblem.NO_BUDGET)
             }

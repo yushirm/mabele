@@ -67,6 +67,7 @@ class SpendsViewModel @Inject constructor(
     val dayShares = spendsRepository.getDayShares().asLiveData()
     val buffer = spendsRepository.getBuffer().asLiveData()
     val kept = spendsRepository.getKept()
+    val isJustTracking = spendsRepository.isJustTracking().asLiveData()
     val bankAccount = spendsRepository.getBankAccount().asLiveData()
     val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
     val favourites = spendsRepository.getFavourites().asLiveData()
@@ -97,6 +98,15 @@ class SpendsViewModel @Inject constructor(
     fun setBudget(newBudget: BigDecimal, newFinishDate: Date, start: LocalDate? = null) {
         viewModelScope.launch {
             spendsRepository.setBudget(newBudget, newFinishDate, start)
+
+            requireSetBudget.value = false
+            periodFinished.value = false
+        }
+    }
+
+    fun startTracking() {
+        viewModelScope.launch {
+            spendsRepository.startTracking()
 
             requireSetBudget.value = false
             periodFinished.value = false

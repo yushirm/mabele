@@ -41,6 +41,7 @@ import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.FINISH_DATE_SELECTOR_SHEET
+import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -180,5 +181,40 @@ class SetUpBudgetTest {
         settle()
 
         setUpTheBudget(pickDate = false)
+    }
+
+    @Test
+    fun withoutABudget() {
+        show(ON_BOARDING_SHEET)
+        // Nothing else watches it before the budget is opened
+        spendsViewModel.isJustTracking.observeForever { }
+        compose.onNodeWithText("Just track what I spend").performScrollTo().performClick()
+        for (attempt in 1..20) {
+            settle()
+            // The budget of nothing comes a moment after
+            if (spendsViewModel.isJustTracking.value == true && spendsViewModel.requireSetBudget.value == false) break
+        }
+        assertEquals(true, spendsViewModel.isJustTracking.value)
+        assertEquals(false, spendsViewModel.requireSetBudget.value)
+        assertEquals(BigDecimal("0.00"), spendsViewModel.budget.value)
+
+        appViewModel.openSheet(PathState(WALLET_SHEET))
+        settle()
+        compose.onNodeWithText("Make it a budget").assertIsDisplayed()
+        // There's nothing to divide
+        compose.onNodeWithText("Can I buy it?").assertDoesNotExist()
+
+        compose.onNodeWithText("Make it a budget").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed().performTextReplacement("2000")
+        settle()
+        // The end of the month is filled in
+        compose.onNodeWithText("Apply").performScrollTo().performClick()
+        for (attempt in 1..20) {
+            settle()
+            if (spendsViewModel.isJustTracking.value == false) break
+        }
+        assertEquals(false, spendsViewModel.isJustTracking.value)
+        assertEquals(BigDecimal("2000.00"), spendsViewModel.budget.value)
     }
 }

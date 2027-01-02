@@ -93,6 +93,9 @@ val favouritesStoreKey = stringPreferencesKey("favourites")
 /** How much more a Saturday or Sunday gets. Missing when every day gets the same. */
 val weekendShareStoreKey = stringPreferencesKey("weekendShare")
 
+/** Whether there's no budget, and the app only adds up. See [SpendsRepository.startTracking]. */
+val justTrackStoreKey = booleanPreferencesKey("justTrack")
+
 /** See [BankAccount]. Missing when it holds this budget and nothing else. */
 val bankAccountStoreKey = stringPreferencesKey("bankAccount")
 
@@ -643,9 +646,35 @@ class SpendsRepository @Inject constructor(
         val now = getCurrentDateUseCase()
         val isEarlier = start != null && start < now.toLocalDate()
 
+        stopTracking()
         startBudget(newBudget, newFinishDate, if (isEarlier) start!!.toDate() else now)
         if (isEarlier) setDailyBudget(whatBudgetForDay())
         updateRepeatDates(oldFinishDate)
+    }
+
+    fun isJustTracking() = context.budgetDataStore.data.map { it[justTrackStoreKey] ?: false }
+
+    /**
+     * A budget of nothing for the rest of the month, that starts again every month. Spends, tags and
+     * the past work like in any other, and every day gets nothing. Giving it an amount makes it a real one.
+     */
+    suspend fun startTracking() {
+        val today = getCurrentDateUseCase().toLocalDate()
+
+        // First, because the days are worked out while it starts
+        context.budgetDataStore.edit { it[justTrackStoreKey] = true }
+        setRepeat(Repeat.Monthly(1))
+        startBudget(BigDecimal.ZERO, today.withDayOfMonth(today.lengthOfMonth()).toDate(), getCurrentDateUseCase())
+    }
+
+    private suspend fun stopTracking() {
+        if (!isJustTracking().first()) return
+
+        context.budgetDataStore.edit {
+            it.remove(justTrackStoreKey)
+            // Nobody asked for the new budget to start again by itself
+            it.remove(repeatStoreKey)
+        }
     }
 
     /** [carriedOver] comes on top of [amount]. It's negative when the last budget was overspent. */
@@ -693,7 +722,12 @@ class SpendsRepository @Inject constructor(
 
         changeSetAside(
             add = getBills().first().toSetAside(startDate.toLocalDate(), newFinishDate.toLocalDate()) +
-                    listOfNotNull(getBuffer().first()?.let { Transaction(TransactionType.KEPT, it, startDate) }),
+                    listOfNotNull(
+                        getBuffer().first()
+                            // There's nothing to keep it from
+                            ?.takeIf { !isJustTracking().first() }
+                            ?.let { Transaction(TransactionType.KEPT, it, startDate) }
+                    ),
             drop = emptyList(),
         )
 
@@ -755,16 +789,17 @@ class SpendsRepository @Inject constructor(
 
         giveBackBuffer()
         val amount = amountToRepeat()
-        val rest = if (isRepeatWithRest().first()) howMuchBudgetRest() else BigDecimal.ZERO
+        val isTracking = isJustTracking().first()
+        val rest = if (isRepeatWithRest().first() && !isTracking) howMuchBudgetRest() else BigDecimal.ZERO
 
         // Nothing sensible to start with, so it's better to ask
-        if (amount.signum() <= 0 || (amount + rest).signum() <= 0) return false
+        if (!isTracking && (amount.signum() <= 0 || (amount + rest).signum() <= 0)) return false
 
         val start = generateSequence(finish.plusDays(1)) { repeat.lastDay(it).plusDays(1) }
             .first { repeat.lastDay(it) >= today }
 
         startBudget(
-            amount = amount,
+            amount = if (isTracking) BigDecimal.ZERO else amount,
             newFinishDate = repeat.lastDay(start).toDate(),
             startDate = if (start == today) getCurrentDateUseCase() else start.toDate(),
             carriedOver = rest,
@@ -778,6 +813,7 @@ class SpendsRepository @Inject constructor(
         val oldFinishDate = getFinishPeriodDate().first()
         val lastDay = (getFinishPeriodActualDate().first() ?: oldFinishDate)?.toLocalDate()
 
+        stopTracking()
         context.budgetDataStore.edit {
             it[budgetStoreKey] = newBudget.toString()
             it[lastChangeDailyBudgetDateStoreKey] = roundToDay(getCurrentDateUseCase()).time
@@ -910,6 +946,8 @@ class SpendsRepository @Inject constructor(
         notCommittedSpent: BigDecimal = BigDecimal.ZERO,
         day: Date = getCurrentDateUseCase(),
     ): BigDecimal {
+        if (isJustTracking().first()) return BigDecimal.ZERO
+
         val budget = getBudget().first()
         val spent = getSpent().first()
         val dailyBudget = getDailyBudget().first()
@@ -1123,7 +1161,7 @@ class SpendsRepository @Inject constructor(
         val lastChange = getLastChangeDailyBudgetDate().first() ?: return BigDecimal.ZERO
         val finishDate = getFinishPeriodDate().first() ?: return BigDecimal.ZERO
 
-        if (!isSameDay(lastChange, now)) return BigDecimal.ZERO
+        if (!isSameDay(lastChange, now) || isJustTracking().first()) return BigDecimal.ZERO
 
         return shareOf(amount, now.toLocalDate(), finishDate.toLocalDate(), getDayShares().first())
     }
@@ -1169,7 +1207,7 @@ class SpendsRepository @Inject constructor(
     /** For this budget too, when there is one. What was used already comes back in. */
     suspend fun setBuffer(amount: BigDecimal?) {
         changeText(bufferStoreKey) { amount?.toPlainString() }
-        if (!isBudgetRunning()) return
+        if (!isBudgetRunning() || isJustTracking().first()) return
 
         val before = transactionDao.getAllNow(TransactionType.KEPT)
         transactionDao.deleteAll(before.map { it.uid })
@@ -1231,7 +1269,7 @@ class SpendsRepository @Inject constructor(
 
         val shares = getDayShares().first()
 
-        if (newTransaction.isSpread) {
+        if (newTransaction.isSpread || isEarlierWhileTracking(newTransaction)) {
             spreadSpending(newTransaction.value)
             return
         }
@@ -1382,7 +1420,7 @@ class SpendsRepository @Inject constructor(
 
         val shares = getDayShares().first()
 
-        if (transactionForRemove.isSpread) {
+        if (transactionForRemove.isSpread || isEarlierWhileTracking(transactionForRemove)) {
             spreadSpending(transactionForRemove.value.negate())
             return
         }
@@ -1426,6 +1464,10 @@ class SpendsRepository @Inject constructor(
         }
     }
 
+    // There's no daily amount to take it off, and this knows that
+    private suspend fun isEarlierWhileTracking(spend: Transaction) =
+        isJustTracking().first() && !isSameDay(spend.date, getCurrentDateUseCase())
+
     private suspend fun isBudgetRunning(): Boolean {
         val now = getCurrentDateUseCase()
         val finish = getFinishPeriodActualDate().first() ?: getFinishPeriodDate().first()
@@ -1438,12 +1480,21 @@ class SpendsRepository @Inject constructor(
      * a new day isn't worked out. Null when there's no answer until the app is opened.
      */
     suspend fun leftToday(): BigDecimal? {
-        val workedOut = getLastChangeDailyBudgetDate().first() ?: return null
-
-        if (!isBudgetRunning() || !isSameDay(workedOut, getCurrentDateUseCase())) return null
+        if (!isTodayWorkedOut() || isJustTracking().first()) return null
 
         return getDailyBudget().first() - getSpentFromDailyBudget().first()
     }
+
+    /** Whether something can be logged without opening the app. */
+    suspend fun isTodayWorkedOut(): Boolean {
+        val workedOut = getLastChangeDailyBudgetDate().first() ?: return false
+
+        return isBudgetRunning() && isSameDay(workedOut, getCurrentDateUseCase())
+    }
+
+    /** Null when there's a budget, and when a new day has started without opening the app. */
+    suspend fun trackedToday(): BigDecimal? =
+        if (isTodayWorkedOut() && isJustTracking().first()) getSpentFromDailyBudget().first() else null
 
     /** Whether there's a budget running or about to start again, and no spend with today's date. */
     suspend fun nothingSpentToday(): Boolean {

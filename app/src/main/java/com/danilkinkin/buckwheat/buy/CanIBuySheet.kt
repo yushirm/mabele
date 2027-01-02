@@ -64,7 +64,7 @@ import java.time.LocalDate
 
 const val CAN_I_BUY_SHEET = "canIBuy"
 
-/** Null until everything is loaded, and when today isn't worked out or the budget is over. */
+/** Null until everything is loaded, and when there's no budget, it's over or today isn't worked out. */
 @Composable
 fun SpendsViewModel.moneyNow(): MoneyNow? {
     val budget by this.budget.observeAsState()
@@ -75,9 +75,10 @@ fun SpendsViewModel.moneyNow(): MoneyNow? {
     val finish by finishPeriodDate.observeAsState()
     val endedEarly by finishPeriodActualDate.observeAsState()
     val shares by dayShares.observeAsState(DayShares())
+    val isTracking by isJustTracking.observeAsState(false)
     val today = LocalDate.now()
 
-    if (endedEarly != null || workedOut?.let { isToday(it) } != true) return null
+    if (isTracking || endedEarly != null || workedOut?.let { isToday(it) } != true) return null
 
     return MoneyNow(
         left = (budget ?: return null) - (spent ?: return null) - (spentToday ?: return null),
