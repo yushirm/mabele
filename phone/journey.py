@@ -735,7 +735,7 @@ def no_spend_days():
     scroll_to("How many days")
     typed("How many days", "4")
     tap("Save", exact=True, last=True)
-    back()
+    time.sleep(1)
     shot("no_spend")
     open_app()
     wallet()
