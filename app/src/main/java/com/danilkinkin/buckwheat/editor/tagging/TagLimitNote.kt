@@ -18,9 +18,11 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.TagLimits
+import com.danilkinkin.buckwheat.data.isInWeekOf
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.ui.colorOnEditor
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 
 /** What the limit of the picked tag leaves, with the amount being typed already taken off. */
@@ -39,18 +41,37 @@ fun TagLimitNote(
     val typed by editorViewModel.rawSpentValue.observeAsState("")
     val addends by editorViewModel.addends.observeAsState(emptyList())
 
+    val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
+    val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val today = dayNow()
+
     val limit = limits[tag]
-    if (limit == null || isMoneyIn || isCalories) return
+    val weekLimit = weekLimits[tag]
+    if ((limit == null && weekLimit == null) || isMoneyIn || isCalories) return
 
     val typing = remember(typed, addends, tag) { editorViewModel.currentSpent }
     // The spend being changed is in the list already
     val others = spends.filter { it.uid != editorViewModel.editedTransaction?.uid }
-    val left = limit - others.spentOn(tag) - typing
+    val ofTheBudget = limit?.let { it - others.spentOn(tag) - typing }
+    // A week can start in the budget before this one
+    val ofTheWeek = weekLimit?.let {
+        val thisWeek = (others + closed.filter { past -> past.currency == currency }.flatMap { past -> past.spends })
+            .filter { spend -> isInWeekOf(today, spend) }
+        it - thisWeek.spentOn(tag) - typing
+    }
+    // The one that's tighter
+    val isForWeek = ofTheWeek != null && (ofTheBudget == null || ofTheWeek < ofTheBudget)
+    val left = (if (isForWeek) ofTheWeek else ofTheBudget)!!
     val amount = numberFormat(LocalContext.current, left.abs(), currency).trim()
 
     Text(
         text = stringResource(
-            if (left.signum() < 0) R.string.tag_limit_over else R.string.tag_limit_left, amount, tag,
+            when {
+                left.signum() < 0 -> if (isForWeek) R.string.tag_limit_over_week else R.string.tag_limit_over
+                else -> if (isForWeek) R.string.tag_limit_left_week else R.string.tag_limit_left
+            },
+            amount,
+            tag,
         ),
         style = MaterialTheme.typography.bodyMedium,
         color = if (left.signum() < 0) MaterialTheme.colorScheme.error else colorOnEditor.copy(alpha = 0.7f),

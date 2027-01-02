@@ -2,6 +2,7 @@ package com.danilkinkin.buckwheat.base.datePicker.model
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.getNumberWeeks
 import com.danilkinkin.buckwheat.util.toLocalDate
 import java.time.LocalDate
@@ -26,8 +27,8 @@ class CalendarState(
     )
     val listMonths: List<Month>
 
-    private val calendarStartDate: LocalDate = LocalDate.now().withDayOfMonth(1)
-    private val calendarEndDate: LocalDate = LocalDate.now().plusYears(2)
+    private val calendarStartDate: LocalDate = dayNow().withDayOfMonth(1)
+    private val calendarEndDate: LocalDate = dayNow().plusYears(2)
         .withMonth(12).withDayOfMonth(31)
 
     private val periodBetweenCalendarStartEnd: Period = Period.between(
@@ -61,7 +62,7 @@ class CalendarState(
 
     fun setSelectedDay(newDate: LocalDate) {
         if (calendarUiState.value.selectionMode == CalendarSelectionMode.RANGE) {
-            calendarUiState.value = calendarUiState.value.setDates(LocalDate.now(), newDate)
+            calendarUiState.value = calendarUiState.value.setDates(dayNow(), newDate)
         } else {
             calendarUiState.value = calendarUiState.value.setDate(newDate)
         }

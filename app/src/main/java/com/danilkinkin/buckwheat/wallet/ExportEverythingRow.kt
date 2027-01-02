@@ -19,6 +19,7 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
 import kotlinx.coroutines.flow.first
@@ -81,7 +82,7 @@ fun ExportEverythingRow(
         }
         val waiting = spendsViewModel.parkedBudgets.asFlow().first().map {
             BudgetToExport(
-                it.period.startDate.toLocalDate(), it.period.currency, it.history + it.bills.wentOff(LocalDate.now()),
+                it.period.startDate.toLocalDate(), it.period.currency, it.history + it.bills.wentOff(dayNow()),
             )
         }
         val current = spendsViewModel.startPeriodDate.asFlow().first()?.let {
@@ -89,7 +90,7 @@ fun ExportEverythingRow(
                 it.toLocalDate(),
                 spendsViewModel.currency.asFlow().first().value,
                 spendsViewModel.history.asFlow().first() +
-                        spendsViewModel.setAside.asFlow().first().wentOff(LocalDate.now()),
+                        spendsViewModel.setAside.asFlow().first().wentOff(dayNow()),
             )
         }
 
@@ -110,7 +111,7 @@ fun ExportEverythingRow(
         text = stringResource(R.string.export_everything),
         description = stringResource(R.string.export_everything_description),
         onClick = {
-            runCatching { saver.launch("mabele-${LocalDate.now()}.csv") }.onFailure { tell(worked = false) }
+            runCatching { saver.launch("mabele-${dayNow()}.csv") }.onFailure { tell(worked = false) }
         },
     )
 }

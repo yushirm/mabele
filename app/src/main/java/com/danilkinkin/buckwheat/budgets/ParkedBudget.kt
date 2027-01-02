@@ -22,6 +22,7 @@ import com.danilkinkin.buckwheat.di.repeatWithRestStoreKey
 import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.spentStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
+import com.danilkinkin.buckwheat.di.swappedStoreKey
 import com.danilkinkin.buckwheat.util.readList
 import com.danilkinkin.buckwheat.util.writeList
 import org.json.JSONObject
@@ -32,6 +33,7 @@ import java.util.Date
 private val MONEY = listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXTS = MONEY + listOf(
     currencyStoreKey, repeatStoreKey, billsStoreKey, bufferStoreKey, bankAccountStoreKey, noSpendTargetStoreKey,
+    swappedStoreKey,
 )
 private val DATES = listOf(
     lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey, finishPeriodActualDateStoreKey,

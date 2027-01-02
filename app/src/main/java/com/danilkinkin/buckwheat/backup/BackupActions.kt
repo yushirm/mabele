@@ -23,8 +23,8 @@ import com.danilkinkin.buckwheat.base.WithResultsFrom
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.prettyDate
-import java.time.LocalDate
 
 class BackupActions(val save: () -> Unit, val restore: () -> Unit)
 
@@ -97,7 +97,7 @@ fun rememberBackupActions(
 
         BackupActions(
             save = {
-                runCatching { saver.launch("mabele-backup-${LocalDate.now()}.json") }
+                runCatching { saver.launch("mabele-backup-${dayNow()}.json") }
                     .onFailure { problem(BackupProblem.FAILED) }
             },
             // Any type, because file apps disagree on what a .json file is. The content is checked.
@@ -105,6 +105,15 @@ fun rememberBackupActions(
                 runCatching { opener.launch(arrayOf("*/*")) }
                     .onFailure { problem(BackupProblem.FAILED) }
             },
+        )
+    }
+
+    val toUnlock by backupViewModel.toUnlock.observeAsState()
+    toUnlock?.let { file ->
+        UnlockDialog(
+            isWrong = file.isWrong,
+            onUnlock = { backupViewModel.load(file.uri, it, onProblem = problem) },
+            onClose = { backupViewModel.toUnlock.value = null },
         )
     }
 
@@ -154,5 +163,6 @@ fun BackupRows(activityResultRegistryOwner: ActivityResultRegistryOwner?) {
             text = stringResource(R.string.restore_backup),
             onClick = backup.restore,
         )
+        LockBackupsRow(hiltViewModel())
     }
 }

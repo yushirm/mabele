@@ -54,6 +54,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -82,6 +83,7 @@ fun FindSpends(
     val parked by spendsViewModel.parkedBudgets.observeAsState(emptyList())
     val pastBudgets = closed + parked
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
+    val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     var isRenaming by remember { mutableStateOf(false) }
@@ -103,6 +105,7 @@ fun FindSpends(
     val tags = remember(current, currency, pastBudgets, month) {
         tagTotals(current, currency, pastBudgets, month)
     }
+    val untaggedCount = remember(current, currency, pastBudgets) { untagged(current, currency, pastBudgets).size }
     val tag = tags.find { it.tag.equals(query.trim(), ignoreCase = true) }?.tag
     val spends = found.filter { it.transaction.type == TransactionType.SPENT }
 
@@ -222,6 +225,14 @@ fun FindSpends(
             }
             LazyColumn(Modifier.padding(bottom = LocalWindowInsets.current.calculateBottomPadding())) {
                 if (query.isBlank()) {
+                    if (untaggedCount > 0 && month == null) item("untagged") {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_label),
+                            text = stringResource(R.string.untagged),
+                            description = pluralStringResource(R.plurals.found_spends, untaggedCount, untaggedCount),
+                            onClick = { appViewModel.openSheet(PathState(UNTAGGED_SHEET)) },
+                        )
+                    }
                     if (tags.isNotEmpty()) item("tags") {
                         Text(
                             text = stringResource(R.string.all_tags),
@@ -300,11 +311,13 @@ fun FindSpends(
     if (isRenaming && tag != null) EditTagDialog(
         tag = tag,
         limit = limits[tag],
+        weekLimit = weekLimits[tag],
         currency = currency,
         otherTags = tags.map { it.tag } - tag,
-        onSave = save@{ newName, limit ->
+        onSave = save@{ newName, limit, weekLimit ->
             isRenaming = false
             if (limit != limits[tag]) spendsViewModel.setTagLimit(tag, limit)
+            if (weekLimit != weekLimits[tag]) spendsViewModel.setWeekLimit(tag, weekLimit)
             if (newName == tag) return@save
 
             query = newName

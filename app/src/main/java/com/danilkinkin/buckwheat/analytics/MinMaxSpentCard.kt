@@ -30,6 +30,7 @@ import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.colorMax
 import com.danilkinkin.buckwheat.ui.colorMin
 import com.danilkinkin.buckwheat.util.combineColors
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.harmonize
 import com.danilkinkin.buckwheat.util.isZero
 import com.danilkinkin.buckwheat.util.numberFormat
@@ -37,7 +38,6 @@ import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toPalette
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.util.Date
 
 @Composable
@@ -149,12 +149,12 @@ private fun PreviewMin() {
             isMin = true,
             currency = ExtendCurrency.none(),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(1).toDate()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(56), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(15), date = Date(), comment = "Comment of spent"),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = Date()),
@@ -172,12 +172,12 @@ private fun PreviewMax() {
             isMin = false,
             currency = ExtendCurrency.none(),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(1).toDate()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(56), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(15), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = Date()),
@@ -195,12 +195,12 @@ private fun PreviewMinNightMode() {
             isMin = true,
             currency = ExtendCurrency.none(),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(1).toDate()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(56), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(15), date = Date(), comment = "Relly looooooong comment of spent. Nisi ea mollit aute dolore sunt elit veniam"),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = Date()),
@@ -218,12 +218,12 @@ private fun PreviewMaxNightMode() {
             isMin = false,
             currency = ExtendCurrency.none(),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(1).toDate()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(56), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(15), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = Date()),
@@ -241,7 +241,7 @@ private fun PreviewWithSameSpends() {
             isMin = false,
             currency = ExtendCurrency.none(),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(1).toDate()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = Date()),
             ),
         )

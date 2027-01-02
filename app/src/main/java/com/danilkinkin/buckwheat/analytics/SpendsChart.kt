@@ -25,7 +25,6 @@ import com.danilkinkin.buckwheat.ui.isNightMode
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.LocalDate
 import java.util.*
 import kotlin.math.abs
 
@@ -201,12 +200,12 @@ private fun PreviewChart() {
         SpendsChart(
             modifier = Modifier.size(100.dp),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(2).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(2).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(52), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(72), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = dayNow().minusDays(1).toDate()),
                 markedTransaction,
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(15), date = Date()),
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(42), date = Date()),
@@ -227,8 +226,8 @@ private fun PreviewChartWithSameSpends() {
         SpendsChart(
             modifier = Modifier.size(100.dp),
             spends = listOf(
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(30), date = LocalDate.now().minusDays(1).toDate()),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(30), date = LocalDate.now().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(30), date = dayNow().minusDays(1).toDate()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(30), date = dayNow().minusDays(1).toDate()),
                 markedTransaction,
                 Transaction(type = TransactionType.SPENT, value = BigDecimal(30), date = Date()),
             ),

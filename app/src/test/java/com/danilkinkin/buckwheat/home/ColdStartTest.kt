@@ -114,7 +114,7 @@ class ColdStartTest {
             initializer { AiViewModel(context, repository) }
             initializer { RestBudgetPillViewModel(SavedStateHandle(), repository) }
             initializer { RecalcBudgetViewModel(SavedStateHandle(), repository) }
-            initializer { BackupViewModel(backup) }
+            initializer { BackupViewModel(backup, settings) }
             initializer { AutoBackupViewModel(context, settings, AutoBackup(context, backup, settings)) }
         })
         // Made here because hiltViewModel can't, but nothing waits for what's in them

@@ -14,6 +14,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -30,7 +31,7 @@ fun Total(
     /** Already off [budget] too. */
     keptBack: BigDecimal = BigDecimal.ZERO,
     shares: DayShares = DayShares(),
-    lastDay: LocalDate = LocalDate.now(),
+    lastDay: LocalDate = dayNow(),
 ) {
     val context = LocalContext.current
     val textColor = LocalContentColor.current
@@ -84,7 +85,7 @@ fun Total(
                     ),
                 ) else {
                     val weekday = budget.divide(
-                        shares.between(LocalDate.now(), lastDay).coerceAtLeast(BigDecimal.ONE), 4, RoundingMode.HALF_EVEN,
+                        shares.between(dayNow(), lastDay).coerceAtLeast(BigDecimal.ONE), 4, RoundingMode.HALF_EVEN,
                     )
                     fun money(amount: BigDecimal) =
                         numberFormat(context, amount.setScale(0, RoundingMode.FLOOR), currency).trim()

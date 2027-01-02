@@ -18,8 +18,8 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.analytics.RestAndSpentBudgetCard
 import com.danilkinkin.buckwheat.analytics.WholeBudgetCard
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.toLocalDate
-import java.time.LocalDate
 
 @Composable
 fun BudgetSummary(
@@ -33,7 +33,7 @@ fun BudgetSummary(
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
 
     if (isTracking) {
-        val today = LocalDate.now()
+        val today = dayNow()
         val spends by spendsViewModel.spends.observeAsState(emptyList())
         val setAside by spendsViewModel.setAside.observeAsState(emptyList())
 

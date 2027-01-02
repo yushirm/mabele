@@ -50,12 +50,15 @@ import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
+import com.danilkinkin.buckwheat.data.isInWeekOf
+import com.danilkinkin.buckwheat.groups.GroupsCard
+import com.danilkinkin.buckwheat.groups.totalsOf
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DaysLeftCard
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 const val ANALYTICS_SHEET = "finishPeriod"
@@ -81,7 +84,9 @@ fun Analytics(
     val parked by spendsViewModel.parked.observeAsState(emptyList())
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     val noSpendTarget by spendsViewModel.noSpendTarget.observeAsState()
+    val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
+    val groups by spendsViewModel.tagGroups.observeAsState(emptyList())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
 
@@ -118,10 +123,10 @@ fun Analytics(
                     }
                     Column(Modifier.fillMaxWidth()) {
                         if (isTracking) TrackingCard(
-                            spent = allSpends.total() + setAside.wentOff(LocalDate.now()).total(),
+                            spent = allSpends.total() + setAside.wentOff(dayNow()).total(),
                             cameIn = topUps.total(),
                             start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
-                            until = minOf(LocalDate.now(), spendsViewModel.finishPeriodDate.value!!.toLocalDate()),
+                            until = minOf(dayNow(), spendsViewModel.finishPeriodDate.value!!.toLocalDate()),
                             currency = spendsViewModel.currency.value!!,
                         ) else WholeBudgetCard(
                             budget = wholeBudget,
@@ -136,7 +141,7 @@ fun Analytics(
                             BillsCard(
                                 setAside = setAside,
                                 currency = spendsViewModel.currency.value!!,
-                                today = LocalDate.now(),
+                                today = dayNow(),
                                 onClick = if (periodFinished) null else ({ appViewModel.openSheet(PathState(BILLS_SHEET)) }),
                             )
                             Spacer(modifier = Modifier.height(16.dp))
@@ -159,7 +164,7 @@ fun Analytics(
                                 }
                             }
                             val (spread, daily) = spends.partition { it.isSpread }
-                            val (today, before) = daily.partition { it.date.toLocalDate() >= LocalDate.now() }
+                            val (today, before) = daily.partition { it.date.toLocalDate() >= dayNow() }
                             val pace = if (periodFinished || isTracking) null else paceOf(
                                 // The bills and what was spread have their own money, whatever the other days cost
                                 budget = wholeBudget - setAside.total() - kept.total() - spread.total(),
@@ -167,7 +172,7 @@ fun Analytics(
                                 spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
                                 finish = spendsViewModel.finishPeriodDate.value!!.toLocalDate(),
-                                today = LocalDate.now(),
+                                today = dayNow(),
                             )
                             if (pace != null) {
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -182,7 +187,7 @@ fun Analytics(
                                         spends = spends,
                                         start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
                                         lastDay = lastDay,
-                                        today = if (periodFinished) lastDay.plusDays(1) else LocalDate.now(),
+                                        today = if (periodFinished) lastDay.plusDays(1) else dayNow(),
                                     )
                                 )
                             }
@@ -190,7 +195,7 @@ fun Analytics(
                                 spends = spends,
                                 currency = spendsViewModel.currency.value!!,
                                 start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
-                                until = if (periodFinished) lastDay.plusDays(1) else LocalDate.now(),
+                                until = if (periodFinished) lastDay.plusDays(1) else dayNow(),
                                 pastBudgets = pastBudgets,
                                 transactions = transactions,
                             )
@@ -199,7 +204,7 @@ fun Analytics(
                                 HabitsCard(habits, spendsViewModel.currency.value!!)
                             }
                             val start = spendsViewModel.startPeriodDate.value!!.toLocalDate()
-                            val until = if (periodFinished) lastDay.plusDays(1) else LocalDate.now()
+                            val until = if (periodFinished) lastDay.plusDays(1) else dayNow()
                             val tagsNextTo = remember(spends, pastBudgets, until) {
                                 tagsNextTo(
                                     now = spends.filter { it.date.toLocalDate() < until },
@@ -211,6 +216,11 @@ fun Analytics(
                             if (tagsNextTo.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(16.dp))
                                 TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!)
+                            }
+                            val inGroups = remember(groups, spends) { totalsOf(groups, spends) }
+                            if (inGroups.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                GroupsCard(inGroups, spendsViewModel.currency.value!!)
                             }
                             val partsOfDay = remember(spends, pastBudgets) {
                                 partsOfDay(
@@ -227,6 +237,17 @@ fun Analytics(
                             if (usedLimits.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(16.dp))
                                 LimitsCard(usedLimits, spendsViewModel.currency.value!!)
+                            }
+                            val thisWeek = remember(weekLimits, allSpends, pastBudgets) {
+                                val sameCurrency = pastBudgets.filter { it.currency == spendsViewModel.currency.value!! }
+                                usedLimits(
+                                    weekLimits,
+                                    (sameCurrency.flatMap { it.spends } + allSpends).filter { isInWeekOf(dayNow(), it) },
+                                )
+                            }
+                            if (thisWeek.isNotEmpty() && !periodFinished) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                LimitsCard(thisWeek, spendsViewModel.currency.value!!, title = R.string.your_limits_week)
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(
@@ -286,6 +307,11 @@ fun Analytics(
                         activityResultRegistryOwner = activityResultRegistryOwner
                     )
 
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_photo),
+                        text = stringResource(R.string.picture),
+                        onClick = { appViewModel.openSheet(PathState(SUMMARY_PICTURE_SHEET)) },
+                    )
                     ButtonRow(
                         icon = painterResource(R.drawable.ic_file_download),
                         text = stringResource(R.string.export_to_csv),

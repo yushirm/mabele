@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the photo being taken. The ones that are kept are never shared. -->
+<!-- The photo being taken, and what someone shares. The photos that are kept are never shared. -->
 <paths>
     <cache-path name="new_slip" path="new_slip/" />
+    <cache-path name="shared" path="shared/" />
 </paths>

@@ -119,12 +119,17 @@ fun SpentAMonthCard(months: List<SpentAMonth>, currency: ExtendCurrency, modifie
 }
 
 @Composable
-fun LimitsCard(limits: List<UsedLimit>, currency: ExtendCurrency, modifier: Modifier = Modifier) {
+fun LimitsCard(
+    limits: List<UsedLimit>,
+    currency: ExtendCurrency,
+    modifier: Modifier = Modifier,
+    title: Int = R.string.your_limits,
+) {
     val context = LocalContext.current
     fun money(value: BigDecimal) = numberFormat(context, value, currency).trim()
 
     BarsCard(
-        title = stringResource(R.string.your_limits),
+        title = stringResource(title),
         bars = limits.map {
             Bar(
                 label = it.tag,

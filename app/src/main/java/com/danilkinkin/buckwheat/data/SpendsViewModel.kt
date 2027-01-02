@@ -1,6 +1,7 @@
 package com.danilkinkin.buckwheat.data
 
 import android.content.res.Resources
+import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
@@ -15,13 +16,20 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.groups.TagGroup
+import com.danilkinkin.buckwheat.history.Binned
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.quick.isSameAs
 import com.danilkinkin.buckwheat.quick.with
+import com.danilkinkin.buckwheat.shop.BasketItem
+import com.danilkinkin.buckwheat.swap.Swap
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
+import com.danilkinkin.buckwheat.util.timeNow
+import com.danilkinkin.buckwheat.util.toDate
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -74,10 +82,15 @@ class SpendsViewModel @Inject constructor(
     val bankAccount = spendsRepository.getBankAccount().asLiveData()
     val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
     val favourites = spendsRepository.getFavourites().asLiveData()
+    val tagGroups = spendsRepository.getTagGroups().asLiveData()
     val shopTags = spendsRepository.getShopTags().asLiveData()
     val goals = spendsRepository.getGoals().asLiveData()
     val debts = spendsRepository.getDebts().asLiveData()
     val wishes = spendsRepository.getWishes().asLiveData()
+    val weekLimits = spendsRepository.getWeekLimits().asLiveData()
+    val shoppingList = spendsRepository.getShoppingList().asLiveData()
+    val prices = spendsRepository.getPrices().asLiveData()
+    val bin = spendsRepository.getBin().asLiveData()
     val tagLimits = spendsRepository.getTagLimits().asLiveData()
 
     var requireDistributionRestedBudget = MutableLiveData(false)
@@ -105,6 +118,39 @@ class SpendsViewModel @Inject constructor(
             requireSetBudget.value = false
             periodFinished.value = false
         }
+    }
+
+    fun startPayday(
+        amount: BigDecimal, lastDay: LocalDate, buffer: BigDecimal?, goals: List<Pair<Goal, BigDecimal>>, onDone: () -> Unit,
+    ) = switchBudget(onDone) { spendsRepository.startPayday(amount, lastDay.toDate(), buffer, goals) }
+
+    fun writeSwap(onDone: (String) -> Unit) {
+        viewModelScope.launch { onDone(spendsRepository.writeSwap()) }
+    }
+
+    fun readSwap(uri: Uri, onRead: (Swap) -> Unit, onProblem: (isOtherCurrency: Boolean) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val swap = spendsRepository.compareSwap(spendsRepository.readSwapFile(uri))
+                if (swap == null) onProblem(true) else onRead(swap)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onProblem(false)
+            }
+        }
+    }
+
+    fun addSwap(swap: Swap, onAdded: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val added = spendsRepository.addSwap(swap)
+
+            onAdded { viewModelScope.launch { spendsRepository.undoSwap(swap, added) } }
+        }
+    }
+
+    fun changeTagGroups(change: (List<TagGroup>) -> List<TagGroup>) {
+        viewModelScope.launch { spendsRepository.changeTagGroups(change) }
     }
 
     fun addBudget(name: String, amount: BigDecimal, lastDay: Date, onDone: () -> Unit) =
@@ -147,7 +193,7 @@ class SpendsViewModel @Inject constructor(
 
     fun finishBudget() {
         viewModelScope.launch {
-            spendsRepository.finishBudget(Date())
+            spendsRepository.finishBudget(timeNow())
 
             requireSetBudget.value = false
             periodFinished.value = true
@@ -212,13 +258,23 @@ class SpendsViewModel @Inject constructor(
     fun removeMany(uids: Set<Int>, onDone: (undo: () -> Unit) -> Unit) {
         viewModelScope.launch {
             val removed = spendsRepository.removeMany(uids)
+            spendsRepository.putInBin(removed)
 
-            onDone { viewModelScope.launch { spendsRepository.addAll(removed) } }
+            onDone {
+                viewModelScope.launch {
+                    spendsRepository.takeOutOfBin(uids)
+                    spendsRepository.addAll(removed)
+                }
+            }
         }
     }
 
     fun setBankAccount(account: BankAccount) {
         viewModelScope.launch { spendsRepository.setBankAccount(account) }
+    }
+
+    fun putBack(binned: Binned, onDone: (worked: Boolean) -> Unit) {
+        viewModelScope.launch { onDone(spendsRepository.putBack(binned)) }
     }
 
     fun setNoSpendTarget(days: Int?) {
@@ -230,6 +286,7 @@ class SpendsViewModel @Inject constructor(
             spendsRepository.removeSpent(transactionForRemove)
 
             if (!silent) {
+                spendsRepository.putInBin(listOf(transactionForRemove))
                 lastRemovedTransaction.value = transactionForRemove
             }
         }
@@ -250,6 +307,7 @@ class SpendsViewModel @Inject constructor(
     fun undoRemoveSpent() {
         viewModelScope.launch {
             lastRemovedTransaction.value?.let {
+                spendsRepository.takeOutOfBin(setOf(it.uid))
                 spendsRepository.addSpent(it)
             }
         }
@@ -360,6 +418,18 @@ class SpendsViewModel @Inject constructor(
 
     fun undoSkipBill(row: Transaction) {
         viewModelScope.launch { spendsRepository.setAside(listOf(row)) }
+    }
+
+    fun setWeekLimit(tag: String, limit: BigDecimal?) {
+        viewModelScope.launch { spendsRepository.setWeekLimit(tag, limit) }
+    }
+
+    fun changeShoppingList(change: (List<String>) -> List<String>) {
+        viewModelScope.launch { spendsRepository.changeShoppingList(change) }
+    }
+
+    fun rememberPrices(items: List<BasketItem>) {
+        viewModelScope.launch { spendsRepository.rememberPrices(items) }
     }
 
     fun setTagLimit(tag: String, limit: BigDecimal?) {
@@ -473,9 +543,9 @@ class SpendsViewModel @Inject constructor(
 
             val finishTimeReached = if (finishPeriodActualDate === null) {
                 finishPeriodDate !== null
-                        && finishPeriodDate.time <= Date().time
+                        && finishPeriodDate.time <= timeNow().time
             } else {
-                finishPeriodActualDate.time <= Date().time
+                finishPeriodActualDate.time <= timeNow().time
             }
 
             when {
@@ -527,7 +597,7 @@ class SpendsViewModel @Inject constructor(
     }
 
     private fun runScheduledDetectChangeDayTask() {
-        var currentDay = Date()
+        var currentDay = timeNow()
 
         viewModelScope.launch {
             while (true) {
@@ -535,7 +605,7 @@ class SpendsViewModel @Inject constructor(
 
                 if (isToday(currentDay)) continue
 
-                currentDay = Date()
+                currentDay = timeNow()
                 runChangeDayAction()
             }
         }

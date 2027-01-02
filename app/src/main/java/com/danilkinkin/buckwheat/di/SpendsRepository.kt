@@ -1,6 +1,7 @@
 package com.danilkinkin.buckwheat.di
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -38,6 +39,7 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.data.isInWeekOf
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.details.SlipPhotos
 import com.danilkinkin.buckwheat.goals.Goal
@@ -45,6 +47,15 @@ import com.danilkinkin.buckwheat.goals.GoalProgress
 import com.danilkinkin.buckwheat.goals.progressOf
 import com.danilkinkin.buckwheat.goals.readGoals
 import com.danilkinkin.buckwheat.goals.writeGoals
+import com.danilkinkin.buckwheat.groups.TagGroup
+import com.danilkinkin.buckwheat.groups.readGroups
+import com.danilkinkin.buckwheat.groups.renamed
+import com.danilkinkin.buckwheat.groups.writeGroups
+import com.danilkinkin.buckwheat.history.Binned
+import com.danilkinkin.buckwheat.history.readBin
+import com.danilkinkin.buckwheat.history.stillThere
+import com.danilkinkin.buckwheat.history.without
+import com.danilkinkin.buckwheat.history.writeBin
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.owed.PaidBack
 import com.danilkinkin.buckwheat.owed.minus
@@ -55,6 +66,20 @@ import com.danilkinkin.buckwheat.quick.readFavourites
 import com.danilkinkin.buckwheat.quick.readShopTags
 import com.danilkinkin.buckwheat.quick.writeFavourites
 import com.danilkinkin.buckwheat.quick.writeShopTags
+import com.danilkinkin.buckwheat.shop.BasketItem
+import com.danilkinkin.buckwheat.shop.after
+import com.danilkinkin.buckwheat.shop.readPrices
+import com.danilkinkin.buckwheat.shop.readThings
+import com.danilkinkin.buckwheat.shop.writePrices
+import com.danilkinkin.buckwheat.shop.writeThings
+import com.danilkinkin.buckwheat.swap.NotASwapFileException
+import com.danilkinkin.buckwheat.swap.Swap
+import com.danilkinkin.buckwheat.swap.SwapFile
+import com.danilkinkin.buckwheat.swap.compare
+import com.danilkinkin.buckwheat.swap.keyOf
+import com.danilkinkin.buckwheat.swap.readSwap
+import com.danilkinkin.buckwheat.swap.since
+import com.danilkinkin.buckwheat.swap.writeSwap
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -112,6 +137,24 @@ val budgetNameStoreKey = stringPreferencesKey("budgetName")
 /** Between the DataStore and the database, while going from one budget to another: the ids of the rows. */
 private val switchingStoreKey = stringPreferencesKey("switching")
 
+/** What was deleted in the last weeks, as JSON. Missing when nothing was. */
+val binStoreKey = stringPreferencesKey("bin")
+
+/** What to buy, as JSON. Missing when there's nothing. */
+val shoppingListStoreKey = stringPreferencesKey("shoppingList")
+
+/** What things cost last time, as JSON. Missing until something with a name is paid for. */
+val pricesStoreKey = stringPreferencesKey("prices")
+
+/** What went from one phone to the other, as JSON. Missing until something is swapped. See [compare]. */
+val swappedStoreKey = stringPreferencesKey("swapped")
+
+/** See [com.danilkinkin.buckwheat.groups.TagGroup], as JSON. Missing when there are none. */
+val tagGroupsStoreKey = stringPreferencesKey("tagGroups")
+
+/** Limits per tag for a week, like [tagLimitsStoreKey]. */
+val weekLimitsStoreKey = stringPreferencesKey("weekLimits")
+
 /** Whether there's no budget, and the app only adds up. See [SpendsRepository.startTracking]. */
 val justTrackStoreKey = booleanPreferencesKey("justTrack")
 
@@ -154,6 +197,8 @@ data class RenamedTag(
     val limits: TagLimits,
     val shopTags: String?,
     val favourites: String?,
+    val weekLimits: TagLimits = TagLimits(),
+    val groups: String? = null,
 )
 
 class SpendsRepository @Inject constructor(
@@ -222,17 +267,52 @@ class SpendsRepository @Inject constructor(
             favourites = changeText(favouritesStoreKey) { text ->
                 writeFavourites(readFavourites(text).map { it.copy(comment = renamed(it.comment)) })
             },
+            weekLimits = changeTagLimits(weekLimitsStoreKey) { it.renamed(from, to) },
+            groups = changeText(tagGroupsStoreKey) { text ->
+                writeGroups(readGroups(text).renamed(from, to))
+            },
         )
     }
 
     suspend fun undoRename(renamed: RenamedTag) {
         transactionDao.setTags(renamed.tags)
         changeTagLimits { renamed.limits }
+        changeTagLimits(weekLimitsStoreKey) { renamed.weekLimits }
         changeText(shopTagsStoreKey) { renamed.shopTags }
         changeText(favouritesStoreKey) { renamed.favourites }
+        changeText(tagGroupsStoreKey) { renamed.groups }
+    }
+
+    fun getTagGroups() = context.budgetDataStore.data.map { readGroups(it[tagGroupsStoreKey]) }
+
+    suspend fun changeTagGroups(change: (List<TagGroup>) -> List<TagGroup>) {
+        changeText(tagGroupsStoreKey) { writeGroups(change(readGroups(it))) }
     }
 
     fun getTagLimits() = context.budgetDataStore.data.map { TagLimits.read(it[tagLimitsStoreKey]) }
+
+    fun getWeekLimits() = context.budgetDataStore.data.map { TagLimits.read(it[weekLimitsStoreKey]) }
+
+    /** From Monday to Sunday, whatever budget the days are in. Null takes it off. */
+    suspend fun setWeekLimit(tag: String, limit: BigDecimal?) {
+        changeTagLimits(weekLimitsStoreKey) { it.with(tag, limit) }
+    }
+
+    // In the shop
+
+    fun getShoppingList() = context.budgetDataStore.data.map { readThings(it[shoppingListStoreKey]) }
+
+    suspend fun changeShoppingList(change: (List<String>) -> List<String>) {
+        changeText(shoppingListStoreKey) { writeThings(change(readThings(it))) }
+    }
+
+    fun getPrices() = context.budgetDataStore.data.map { readPrices(it[pricesStoreKey]) }
+
+    suspend fun rememberPrices(items: List<BasketItem>) {
+        val today = getCurrentDateUseCase().toLocalDate()
+
+        changeText(pricesStoreKey) { writePrices(readPrices(it).after(items, today)) }
+    }
 
     fun getWishes() = context.budgetDataStore.data.map { readWishes(it[wishesStoreKey]) }
 
@@ -262,7 +342,11 @@ class SpendsRepository @Inject constructor(
     }
 
     suspend fun deleteUnusedPhotos() = withContext(Dispatchers.IO) {
-        SlipPhotos(context).deleteUnused(transactionDao.getAllFromAllBudgets().mapNotNull { it.photo }.toSet())
+        SlipPhotos(context).deleteUnused(
+            transactionDao.getAllFromAllBudgets().mapNotNull { it.photo }.toSet() +
+                    // They can still come back
+                    getBin().first().mapNotNull { it.transaction.photo }
+        )
     }
 
     // Logging faster
@@ -290,10 +374,60 @@ class SpendsRepository @Inject constructor(
 
     /** What's left of a tag's limit, if this spend is the one that got it past 80%, or past all of it. */
     suspend fun nearLimit(spend: Transaction): NearLimit? {
-        val limit = getTagLimits().first()[spend.comment] ?: return null
-        val spent = transactionDao.getAllNow(TransactionType.SPENT).spentOn(spend.comment)
+        val today = getCurrentDateUseCase().toLocalDate()
+        // The shortest one first, because that one is the most use today
+        val ofTheWeek = getWeekLimits().first()[spend.comment]?.takeIf { isInWeekOf(today, spend) }?.let { limit ->
+            val others = idsInOtherCurrencies()
+            NearLimit(
+                transactionDao.getAllFromAllBudgets()
+                    .filter { it.periodId !in others && isInWeekOf(today, it) }
+                    .spentOn(spend.comment),
+                limit,
+                isForWeek = true,
+            )
+        }
+        val ofTheBudget = getTagLimits().first()[spend.comment]?.let {
+            NearLimit(transactionDao.getAllNow(TransactionType.SPENT).spentOn(spend.comment), it)
+        }
 
-        return NearLimit(spent, limit).takeIf { it.isPassedBy(spend.value) }
+        return listOfNotNull(ofTheWeek, ofTheBudget).firstOrNull { it.isPassedBy(spend.value) }
+    }
+
+    // Deleted
+
+    fun getBin() = context.budgetDataStore.data.map { readBin(it[binStoreKey]).stillThere(getCurrentDateUseCase()) }
+
+    /** For what someone deleted, after it's gone. Not for changing a spend, which deletes the old one too. */
+    suspend fun putInBin(rows: List<Transaction>) {
+        val start = getStartPeriodDate().first()
+        val now = getCurrentDateUseCase()
+        val uids = rows.map { it.uid }.toSet()
+
+        changeText(binStoreKey) { text ->
+            writeBin((readBin(text).without(uids) + rows.map { Binned(it, now, start) }).stillThere(now))
+        }
+    }
+
+    /** It was put back some other way, like with Undo. */
+    suspend fun takeOutOfBin(uids: Set<Int>) {
+        changeText(binStoreKey) { writeBin(readBin(it).without(uids)) }
+    }
+
+    /** Back into the budget it came from. Returns false when that one is gone or waiting. */
+    suspend fun putBack(binned: Binned): Boolean {
+        val row = binned.transaction
+
+        if (binned.budgetStart == getStartPeriodDate().first()) {
+            addAll(listOf(row))
+        } else {
+            val period = withContext(Dispatchers.IO) { transactionDao.getAllPeriods() }
+                .find { it.startDate == binned.budgetStart } ?: return false
+            // What a past budget cost is added up from its rows
+            transactionDao.insertAll(listOf(row.copy(periodId = period.uid).also { it.uid = row.uid }))
+        }
+        takeOutOfBin(setOf(row.uid))
+
+        return true
     }
 
     // Several at once
@@ -536,13 +670,16 @@ class SpendsRepository @Inject constructor(
     }
 
     /** Reads and writes in one go, so two changes at once can't undo each other. Returns the old ones. */
-    private suspend fun changeTagLimits(change: (TagLimits) -> TagLimits): TagLimits {
+    private suspend fun changeTagLimits(
+        key: Preferences.Key<String> = tagLimitsStoreKey,
+        change: (TagLimits) -> TagLimits,
+    ): TagLimits {
         var before = TagLimits()
 
         context.budgetDataStore.edit {
-            before = TagLimits.read(it[tagLimitsStoreKey])
+            before = TagLimits.read(it[key])
             val text = change(before).write()
-            if (text == null) it.remove(tagLimitsStoreKey) else it[tagLimitsStoreKey] = text
+            if (text == null) it.remove(key) else it[key] = text
         }
 
         return before
@@ -662,6 +799,17 @@ class SpendsRepository @Inject constructor(
         startBudget(newBudget, newFinishDate, if (isEarlier) start!!.toDate() else now)
         if (isEarlier) setDailyBudget(whatBudgetForDay())
         updateRepeatDates(oldFinishDate)
+    }
+
+    /**
+     * Starts a budget the way it was planned. The bills set themselves aside, like for any new budget, and
+     * the [buffer] is what every budget keeps back from now on.
+     */
+    suspend fun startPayday(amount: BigDecimal, lastDay: Date, buffer: BigDecimal?, goals: List<Pair<Goal, BigDecimal>>) {
+        // First, so the new budget starts with it
+        changeText(bufferStoreKey) { buffer?.toPlainString() }
+        setBudget(amount, lastDay)
+        goals.forEach { (goal, forGoal) -> putInGoal(goal, forGoal) }
     }
 
     // More than one budget
@@ -1468,6 +1616,62 @@ class SpendsRepository @Inject constructor(
         if (share.signum() != 0) {
             updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
         }
+    }
+
+    // Two phones
+
+    private suspend fun rememberSwapped(spends: List<Transaction>) {
+        val start = getStartPeriodDate().first()
+
+        changeText(swappedStoreKey) { text ->
+            writeThings((readThings(text) + spends.map { keyOf(it) }).distinct().since(start))
+        }
+    }
+
+    /** The spends of this budget, for the other phone. */
+    suspend fun writeSwap(): String = withContext(Dispatchers.IO) {
+        val spends = transactionDao.getAllNow(TransactionType.SPENT)
+        rememberSwapped(spends)
+
+        writeSwap(SwapFile(getCurrency().first().value, spends))
+    }
+
+    /** Fails when it isn't one. */
+    suspend fun readSwapFile(uri: Uri): SwapFile = withContext(Dispatchers.IO) {
+        val stream = context.contentResolver.openInputStream(uri) ?: throw NotASwapFileException()
+
+        readSwap(stream.bufferedReader().use { it.readText() })
+    }
+
+    /** What's in the other phone's file that isn't here. Nothing changes yet. Null when it's in another currency. */
+    suspend fun compareSwap(file: SwapFile): Swap? = withContext(Dispatchers.IO) {
+        if (file.currency != getCurrency().first().value) return@withContext null
+
+        compare(
+            theirs = file.spends,
+            mine = transactionDao.getAllNow(TransactionType.SPENT),
+            seen = readThings(context.budgetDataStore.data.first()[swappedStoreKey]).toSet(),
+            start = getStartPeriodDate().first().toLocalDate(),
+            today = getCurrentDateUseCase().toLocalDate(),
+        )
+    }
+
+    /** Returns the uids of what was added. */
+    suspend fun addSwap(swap: Swap): List<Int> = withContext(Dispatchers.IO) {
+        val added = swap.new + swap.changed.map { (own, theirs) -> theirs.copy(photo = own.photo) }
+
+        removeAll(swap.changed.map { it.first.uid })
+        rememberSwapped(added)
+        addAll(added)
+    }
+
+    suspend fun undoSwap(swap: Swap, added: List<Int>) = withContext(Dispatchers.IO) {
+        removeAll(added)
+        addAll(swap.changed.map { it.first.copy() })
+        // Or they'd look deleted the next time
+        val keys = (swap.new + swap.changed.map { it.second }).map { keyOf(it) }.toSet()
+        changeText(swappedStoreKey) { text -> writeThings(readThings(text) - keys) }
+        Unit
     }
 
     /** Starts with the currency of the phone's region. Leaves a currency that was already chosen, or turned off. */

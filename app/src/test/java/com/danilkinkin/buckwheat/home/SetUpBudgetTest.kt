@@ -95,7 +95,7 @@ class SetUpBudgetTest {
             initializer { SpendsViewModel(SavedStateHandle(), repository) }
             initializer { AppViewModel(SavedStateHandle(), SettingsRepository(context)) }
             initializer { EditorViewModel(SavedStateHandle()) }
-            initializer { BackupViewModel(BackupRepository(context, dao)) }
+            initializer { BackupViewModel(BackupRepository(context, dao), SettingsRepository(context)) }
         })
         spendsViewModel = provider[SpendsViewModel::class.java]
         appViewModel = provider[AppViewModel::class.java]

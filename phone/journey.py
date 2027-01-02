@@ -4,7 +4,7 @@
 
 With an old APK, it sets up a budget in that one first and then updates it.
 """
-import sys, traceback
+import json, sys, traceback
 from datetime import timedelta
 from phone import *
 
@@ -514,6 +514,26 @@ def basket():
     equal("185", today())
 
 @step
+def shopping_list():
+    open_app()
+    wallet()
+    scroll_and_tap("Shopping basket")
+    typed("What is it?", "Milk")
+    # It was bought in the step before this one
+    find("Last time 30, on")
+    scroll_and_tap("Put it on the list for later")
+    back()
+    find("To buy")
+    shot("list")
+    print("SCREEN list", texts())
+    tap("Tap when it's in your basket")
+    tap("Add", exact=True)
+    find("1 item, 30")
+    assert not is_there("To buy"), "It's still on the list"
+    scroll_and_tap("Empty it")
+    open_app()
+
+@step
 def goals():
     open_app()
     wallet()
@@ -756,6 +776,50 @@ def change_several():
     settled("185")
 
 @step
+def recently_deleted():
+    open_app()
+    wallet()
+    scroll_and_tap("Recently deleted")
+    find("Put it back")
+    shot("bin")
+    print("SCREEN bin", texts())
+
+@step
+def tag_the_untagged():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    back()
+    tap("Without a tag")
+    find("What was this for?")
+    shot("untagged")
+    print("SCREEN untagged", texts())
+    tap("Lunch", exact=True)
+    tap(find("Undo"))
+    find("What was this for?")
+
+@step
+def pay_off_a_debt():
+    open_app()
+    wallet()
+    scroll_and_tap("Pay off a debt")
+    typed("What do you still owe?", "1000")
+    typed("Interest per year", "12")
+    typed("What you pay a month", "500")
+    typed("And if you paid this much more?", "600")
+    back()
+    scroll_to("With 600 more a month")
+    shot("pay_off")
+    print("SCREEN pay off", texts())
+    # 1000 + 10 - 500, + 5.10 - 500, + 0.15. And in one go it's only the first 10.
+    find("15.25 of interest")
+    find("That saves you 5.25")
+    open_app()
+    wallet()
+    scroll_and_tap("How long it lasts")
+    find("bought something three times")
+
+@step
 def no_spend_days():
     open_app()
     wallet()
@@ -834,6 +898,45 @@ def analytics():
     print("SCREEN analytics", texts())
     swipe(540, 1900, 540, 600)
     shot("analytics2")
+
+@step
+def groups_and_a_picture():
+    open_app()
+    wallet()
+    scroll_and_tap("Tag groups")
+    tap("Add a group")
+    typed("Name of the group", "Food")
+    # The keyboard is in the way of the tags
+    back()
+    tap("Lunch", exact=True)
+    shot("group")
+    tap("Save", exact=True)
+    find("Food", exact=True)
+    open_app()
+    wallet()
+    scroll_and_tap("View analytics")
+    time.sleep(1.5)
+    scroll_to("Everything else", tries=16)
+    shot("groups")
+    print("SCREEN groups", texts())
+    find("Food", exact=True)
+    scroll_to("Share as a picture", tries=20)
+    tap("Share as a picture")
+    time.sleep(1.5)
+    find("of the budget spent")
+    shot("picture")
+    tap("Show the amounts")
+    find("spent of")
+    shot("picture_amounts")
+    print("SCREEN picture", texts())
+    tap("Share", exact=True)
+    time.sleep(3)
+    shot("picture_shared")
+    print("SCREEN picture shared", texts())
+    # The phone's own window, with the picture in it
+    assert not is_there("Show the amounts"), "Nothing opened to share it with"
+    assert not is_there("couldn't be made"), "No picture"
+    back()
 
 @step
 def repeat():
@@ -929,6 +1032,59 @@ def back_up():
     tap("SAVE", last=True)
     find("Backup saved")
     print(shell("ls -la /sdcard/Download /sdcard/Documents", check=False))
+
+@step
+def two_phones():
+    other = {"app": "mabele", "kind": "swap", "format": 1, "currency": "ZAR", "spends": [{
+        "at": int(shell("date +%s").strip()) * 1000, "value": "10", "tag": "Petrol", "note": "", "refunded": "0",
+        "isSpread": False,
+    }]}
+    with open("mabele-other.json", "w") as file:
+        json.dump(other, file)
+    adb("push", "mabele-other.json", "/sdcard/Download/mabele-other.json")
+    open_app()
+    wallet()
+    scroll_and_tap("Two phones, one budget")
+    shot("swap")
+    tap("Send my spends")
+    time.sleep(3)
+    shot("swap_send")
+    print("SCREEN swap send", texts())
+    # The phone's own window for sending it
+    assert not is_there("Send my spends"), "Nothing opened to send it with"
+    back()
+    tap("Open the other phone's file")
+    time.sleep(3)
+    shot("swap_pick")
+    print("SCREEN swap pick", texts())
+    tap("mabele-other", where=lambda n: "Preview" not in n.description)
+    find("1 new spend.")
+    shot("swap_found")
+    print("SCREEN swap found", texts())
+    tap("Add", exact=True)
+    tap(find("Undo"))
+    open_app()
+    settled("185")
+
+@step
+def locked_backup():
+    open_app()
+    settings()
+    scroll_and_tap("Lock backups with a password")
+    typed("Password", "correcthorse", exact=True)
+    typed("The same again", "correcthorse")
+    shot("lock_backups")
+    tap("Save", exact=True)
+    time.sleep(1)
+    scroll_and_tap("Back up", exact=True)
+    time.sleep(3)
+    tap("SAVE", last=True)
+    find("Backup saved", timeout=30)
+    newest = shell("ls -t /sdcard/Download/mabele-backup* /sdcard/Documents/mabele-backup*", check=False).split("\n")[0]
+    text = shell(f"cat '{newest}'")
+    assert '"locked"' in text and "Lunch" not in text, f"{newest} can be read by anyone"
+    # Off again, so the next steps can read theirs
+    scroll_and_tap("Lock backups with a password")
 
 @step
 def automatic_backups():
@@ -1299,6 +1455,28 @@ def just_track():
     shell("cmd statusbar collapse")
 
 @step
+def payday():
+    open_app()
+    tap("Spent today")
+    find("Make it a budget")
+    scroll_and_tap("Payday plan")
+    # The text above it has the same words
+    typed("What came in", "3100", exact=True)
+    typed("Keep back for surprises", "100", exact=True)
+    back()
+    # 3100 - 100
+    scroll_to("is for the days")
+    shot("payday")
+    print("SCREEN payday", texts())
+    find("3000 is for the days")
+    scroll_and_tap("Start this budget")
+    time.sleep(3)
+    # It's a real budget now, and what was tracked is in the past budgets
+    find("For today", exact=True)
+    shot("payday_started")
+    print("SCREEN payday started", texts())
+
+@step
 def start_over_and_restore():
     home()
     shell(f"pm clear {APP}")
@@ -1318,6 +1496,31 @@ def start_over_and_restore():
     find("Get 429")
     tap("Split over the days left")
     settled("429")
+
+@step
+def day_ends_later():
+    open_app()
+    settings()
+    scroll_and_tap("The day ends at")
+    time.sleep(1)
+    shot("day_end")
+    print("SCREEN day end", texts())
+    tap("3:00")
+    # Half past one at night, and it's still the same day
+    set_clock((now() + timedelta(days=1)).replace(hour=1, minute=30))
+    open_app()
+    settled("429")
+    spend("29")
+    settled("400")
+    shot("night")
+    print("SCREEN night", texts())
+    # And now it isn't
+    set_clock(now().replace(hour=3, minute=5))
+    open_app()
+    tap("Split over the days left")
+    # 3000 - 29, over 6 days
+    settled("495")
+    shot("morning")
 
 print("PHONE DONE", "all good" if not failed else f"failed: {failed}")
 sys.exit(1 if failed else 0)

@@ -79,6 +79,7 @@ fun Settings(
                 })
                 ReminderRow(activityResultRegistryOwner)
                 RecapRow(activityResultRegistryOwner)
+                DayEndRow()
                 LockRow()
                 HideRow()
                 ButtonRow(

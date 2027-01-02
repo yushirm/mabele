@@ -54,11 +54,13 @@ import com.danilkinkin.buckwheat.ui.colorEditor
 import com.danilkinkin.buckwheat.ui.colorGood
 import com.danilkinkin.buckwheat.ui.colorNotGood
 import com.danilkinkin.buckwheat.util.combineColors
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.getWeek
 import com.danilkinkin.buckwheat.util.harmonize
 import com.danilkinkin.buckwheat.util.isZero
 import com.danilkinkin.buckwheat.util.prettyWeekDay
 import com.danilkinkin.buckwheat.util.prettyYearMonth
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toPalette
@@ -130,7 +132,7 @@ fun SpendsCalendar(
             CalendarState(
                 context = context,
                 disableBeforeDate = startDate,
-                disableAfterDate = (actualFinishDate ?: finishDate).coerceAtMost(Date()),
+                disableAfterDate = (actualFinishDate ?: finishDate).coerceAtMost(timeNow()),
             )
         )
     }
@@ -428,98 +430,98 @@ private fun PreviewDefault() {
                 Transaction(
                     type = TransactionType.INCOME,
                     value = BigDecimal(800),
-                    date = LocalDate.now().minusDays(5).toDate()
+                    date = dayNow().minusDays(5).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(8),
-                    date = LocalDate.now().minusDays(4).toDate()
+                    date = dayNow().minusDays(4).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(10),
-                    date = LocalDate.now().minusDays(2).toDate()
+                    date = dayNow().minusDays(2).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(3),
-                    date = LocalDate.now().minusDays(2).toDate()
+                    date = dayNow().minusDays(2).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(10),
-                    date = LocalDate.now().minusDays(1).toDate()
+                    date = dayNow().minusDays(1).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(5),
-                    date = LocalDate.now().minusDays(1).toDate()
+                    date = dayNow().minusDays(1).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(15),
-                    date = LocalDate.now().toDate()
+                    date = dayNow().toDate()
                 ),
-                Transaction(type = TransactionType.SPENT, value = BigDecimal(8), date = Date()),
+                Transaction(type = TransactionType.SPENT, value = BigDecimal(8), date = timeNow()),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(12),
-                    date = LocalDate.now().plusDays(1).toDate()
+                    date = dayNow().plusDays(1).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(6),
-                    date = LocalDate.now().plusDays(1).toDate()
+                    date = dayNow().plusDays(1).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(12),
-                    date = LocalDate.now().plusDays(1).toDate()
+                    date = dayNow().plusDays(1).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(8),
-                    date = LocalDate.now().plusDays(2).toDate()
+                    date = dayNow().plusDays(2).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(10),
-                    date = LocalDate.now().plusDays(2).toDate()
+                    date = dayNow().plusDays(2).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(12),
-                    date = LocalDate.now().plusDays(2).toDate()
+                    date = dayNow().plusDays(2).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(9),
-                    date = LocalDate.now().plusDays(5).toDate()
+                    date = dayNow().plusDays(5).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(8),
-                    date = LocalDate.now().plusDays(5).toDate()
+                    date = dayNow().plusDays(5).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(14),
-                    date = LocalDate.now().plusDays(7).toDate()
+                    date = dayNow().plusDays(7).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SPENT,
                     value = BigDecimal(82),
-                    date = LocalDate.now().plusDays(11).toDate()
+                    date = dayNow().plusDays(11).toDate()
                 ),
                 Transaction(
                     type = TransactionType.SET_DAILY_BUDGET,
                     value = BigDecimal(14),
-                    date = LocalDate.now().plusDays(7).toDate()
+                    date = dayNow().plusDays(7).toDate()
                 ),
             ),
             currency = ExtendCurrency.none(),
-            startDate = LocalDate.now().minusDays(7).toDate(),
-            finishDate = LocalDate.now().plusDays(27).toDate(),
+            startDate = dayNow().minusDays(7).toDate(),
+            finishDate = dayNow().plusDays(27).toDate(),
         )
     }
 }

@@ -92,4 +92,15 @@ class CanIBuyTest {
         assertEquals(money("50.00"), answer.perDayAfter)
         assertEquals(friday.plusDays(2), (now.canIBuy(money("301")) as CanIBuy.Later).fitsFrom)
     }
+
+    @Test
+    fun asksAgainAfterAMonth() {
+        val wish = Wish("Headphones", money("900"), since = LocalDate.of(2027, 1, 1))
+
+        assertEquals(listOf(wish), readWishes(writeWishes(listOf(wish))))
+        assertEquals(null, wish.daysWaiting(LocalDate.of(2027, 1, 30)))
+        assertEquals(30, wish.daysWaiting(LocalDate.of(2027, 1, 31)))
+        // Nobody knows for the ones from before
+        assertEquals(null, wish.copy(since = null).daysWaiting(LocalDate.of(2030, 1, 1)))
+    }
 }

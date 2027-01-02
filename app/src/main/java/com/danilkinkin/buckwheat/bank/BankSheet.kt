@@ -42,10 +42,10 @@ import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.goals.progressOf
 import com.danilkinkin.buckwheat.history.AMOUNT
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
-import java.time.LocalDate
 
 const val BANK_SHEET = "bank"
 
@@ -56,7 +56,7 @@ fun BankSheet(
     editorViewModel: EditorViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = dayNow()
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val budget by spendsViewModel.budget.observeAsState(BigDecimal.ZERO)
     val spent by spendsViewModel.spent.observeAsState(BigDecimal.ZERO)

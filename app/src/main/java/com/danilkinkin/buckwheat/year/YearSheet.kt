@@ -35,6 +35,7 @@ import com.danilkinkin.buckwheat.analytics.BarsCard
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -63,7 +64,7 @@ fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
 
     val end = (endedEarly ?: finish)?.toLocalDate()
     val all = remember(current, setAside, pastBudgets, currency, start, end) {
-        everySpend(current, setAside, currency, start?.toLocalDate(), end, pastBudgets, LocalDate.now())
+        everySpend(current, setAside, currency, start?.toLocalDate(), end, pastBudgets, dayNow())
     }
     val year = picked ?: all.years.firstOrNull()
     val inMoney = remember(all, year) { year?.let { yearInMoney(it, all) } }

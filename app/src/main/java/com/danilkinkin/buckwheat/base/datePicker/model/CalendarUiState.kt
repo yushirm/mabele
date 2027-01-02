@@ -1,8 +1,10 @@
 package com.danilkinkin.buckwheat.base.datePicker.model
 
 import androidx.compose.runtime.Composable
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.prettyDate
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.toDate
 import java.time.LocalDate
 import java.time.YearMonth
@@ -45,7 +47,7 @@ data class CalendarUiState(
     val selectionMode: CalendarSelectionMode = CalendarSelectionMode.RANGE,
     val selectedStartDate: LocalDate? = null,
     val selectedEndDate: LocalDate? = null,
-    val disabledBefore: LocalDate? = LocalDate.now(),
+    val disabledBefore: LocalDate? = dayNow(),
     val disabledAfter: LocalDate? = null,
 ) {
 
@@ -77,7 +79,7 @@ data class CalendarUiState(
     fun isCurrentDay(date: LocalDate): Boolean {
         return isSameDay(
             date.toDate().time,
-            Date().time,
+            timeNow().time,
         )
     }
 

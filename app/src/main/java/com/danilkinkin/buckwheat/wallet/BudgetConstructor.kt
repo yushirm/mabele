@@ -40,7 +40,6 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.LocalDate
 import java.util.*
 
 
@@ -110,7 +109,7 @@ fun BudgetConstructor(
         } else {
             0
         }
-        val finishDate = LocalDate.now().plusDays(length.toLong() - 1).toDate()
+        val finishDate = dayNow().plusDays(length.toLong() - 1).toDate()
 
         val useDate = length != 0
                 && (finishPeriodDate == null || !isSameDay(
@@ -146,7 +145,7 @@ fun BudgetConstructor(
                     finishPeriodDate!!,
                     startPeriodDate,
                 )
-                val finishDate = LocalDate.now().plusDays(length.toLong() - 1).toDate()
+                val finishDate = dayNow().plusDays(length.toLong() - 1).toDate()
 
                 dateToValue.value = finishDate
 

@@ -5,6 +5,7 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.util.join
+import com.danilkinkin.buckwheat.util.timeNow
 import com.danilkinkin.buckwheat.util.tryConvertStringToNumber
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigDecimal
@@ -41,7 +42,7 @@ class EditorViewModel @Inject constructor(
     val photo = MutableLiveData<String?>(null)
 
     var editedTransaction: Transaction? = null
-    var currentDate: Date = Date()
+    var currentDate: Date = timeNow()
     var currentSpent: BigDecimal = BigDecimal.ZERO
     var currentComment = MutableLiveData("")
     var rawSpentValue = MutableLiveData("")
@@ -126,7 +127,7 @@ class EditorViewModel @Inject constructor(
     fun dateOfNewSpend(): Date = spendDay.value
         ?.atTime(LocalTime.now())
         ?.let { Date.from(it.atZone(ZoneId.systemDefault()).toInstant()) }
-        ?: Date()
+        ?: timeNow()
 
     /** Clears the amount, but keeps the day and the kind of entry: fixing a typo must not turn money in into a spend. */
     fun clearAmount() {
@@ -152,7 +153,7 @@ class EditorViewModel @Inject constructor(
         isCalories.value = false
         isRefund.value = false
         spendDay.value = null
-        currentDate = Date()
+        currentDate = timeNow()
         isSpread.value = false
         note.value = ""
         photo.value = null

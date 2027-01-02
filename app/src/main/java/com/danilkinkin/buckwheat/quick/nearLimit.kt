@@ -7,7 +7,10 @@ import com.danilkinkin.buckwheat.data.NearLimit
 import com.danilkinkin.buckwheat.util.numberFormat
 
 fun NearLimit.message(context: Context, tag: String, currency: ExtendCurrency): String = context.getString(
-    if (left.signum() >= 0) R.string.near_limit else R.string.over_limit,
+    when {
+        left.signum() >= 0 -> if (isForWeek) R.string.near_limit_week else R.string.near_limit
+        else -> if (isForWeek) R.string.over_limit_week else R.string.over_limit
+    },
     numberFormat(context, left.abs(), currency).trim(),
     tag,
 )

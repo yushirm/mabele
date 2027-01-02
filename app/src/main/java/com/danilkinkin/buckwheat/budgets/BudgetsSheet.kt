@@ -41,12 +41,12 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.util.Date
 
 const val BUDGETS_SHEET = "budgets"
@@ -181,7 +181,7 @@ private fun AddBudgetDialog(
 ) {
     var name by remember { mutableStateOf("") }
     var amountText by remember { mutableStateOf("") }
-    var lastDay by remember { mutableStateOf(LocalDate.now().plusDays(6)) }
+    var lastDay by remember { mutableStateOf(dayNow().plusDays(6)) }
     var isPickingDay by remember { mutableStateOf(false) }
     val amount = readLimit(amountText)
     val isTaken = taken.any { it.equals(name.trim(), ignoreCase = true) }
@@ -230,7 +230,7 @@ private fun AddBudgetDialog(
 
     if (isPickingDay) DatePickerDialog(
         initDate = lastDay,
-        disableBeforeDate = LocalDate.now(),
+        disableBeforeDate = dayNow(),
         onSelect = {
             lastDay = it
             isPickingDay = false

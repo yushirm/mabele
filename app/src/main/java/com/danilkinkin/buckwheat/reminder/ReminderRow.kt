@@ -25,10 +25,10 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.TimePickerDialog
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.toDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 
@@ -90,7 +90,7 @@ fun ReminderRow(
         text = stringResource(R.string.reminder),
         description = stringResource(R.string.reminder_description),
         endCaption = time?.let {
-            DateFormat.getTimeFormat(context).format(LocalDate.now().atTime(it).toDate())
+            DateFormat.getTimeFormat(context).format(dayNow().atTime(it).toDate())
         },
         endContent = {
             Switch(

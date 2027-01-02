@@ -27,8 +27,8 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.countDays
 import com.danilkinkin.buckwheat.util.countDaysToToday
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.toDate
-import java.time.LocalDate
 import java.util.*
 
 @Composable
@@ -145,8 +145,8 @@ private fun Preview() {
                 .width(900.dp)
         ) {
             DaysLeftCard(
-                startDate = LocalDate.now().minusDays(18).toDate(),
-                finishDate = LocalDate.now().plusDays(10).toDate(),
+                startDate = dayNow().minusDays(18).toDate(),
+                finishDate = dayNow().plusDays(10).toDate(),
             )
         }
     }

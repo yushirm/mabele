@@ -18,8 +18,10 @@ import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.Calories
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.di.backupPasswordStoreKey
 import com.danilkinkin.buckwheat.di.bankAccountStoreKey
 import com.danilkinkin.buckwheat.di.billsStoreKey
+import com.danilkinkin.buckwheat.di.binStoreKey
 import com.danilkinkin.buckwheat.di.budgetIdStoreKey
 import com.danilkinkin.buckwheat.di.budgetNameStoreKey
 import com.danilkinkin.buckwheat.di.budgetStoreKey
@@ -37,20 +39,30 @@ import com.danilkinkin.buckwheat.di.justTrackStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.noSpendTargetStoreKey
 import com.danilkinkin.buckwheat.di.parkedStoreKey
+import com.danilkinkin.buckwheat.di.pricesStoreKey
 import com.danilkinkin.buckwheat.di.repeatStoreKey
 import com.danilkinkin.buckwheat.di.repeatWithRestStoreKey
 import com.danilkinkin.buckwheat.di.restedBudgetDistributionMethodStoreKey
 import com.danilkinkin.buckwheat.di.shopTagsStoreKey
+import com.danilkinkin.buckwheat.di.shoppingListStoreKey
 import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.spentStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
+import com.danilkinkin.buckwheat.di.swappedStoreKey
+import com.danilkinkin.buckwheat.di.tagGroupsStoreKey
 import com.danilkinkin.buckwheat.di.tagLimitsStoreKey
+import com.danilkinkin.buckwheat.di.weekLimitsStoreKey
 import com.danilkinkin.buckwheat.di.weekendShareStoreKey
 import com.danilkinkin.buckwheat.di.wishesStoreKey
 import com.danilkinkin.buckwheat.goals.readGoals
+import com.danilkinkin.buckwheat.groups.readGroups
+import com.danilkinkin.buckwheat.history.readBin
 import com.danilkinkin.buckwheat.owed.readDebts
 import com.danilkinkin.buckwheat.quick.readFavourites
 import com.danilkinkin.buckwheat.quick.readShopTags
+import com.danilkinkin.buckwheat.settingsDataStore
+import com.danilkinkin.buckwheat.shop.readPrices
+import com.danilkinkin.buckwheat.shop.readThings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -62,7 +74,7 @@ import java.io.IOException
 import java.util.Date
 import javax.inject.Inject
 
-private const val APP = "mabele"
+internal const val APP = "mabele"
 
 /** Raise this when an older app couldn't read the file correctly any more. */
 private const val FORMAT = 5
@@ -72,7 +84,8 @@ private val MONEY_KEYS =
 private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
         shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey, bankAccountStoreKey,
-        parkedStoreKey, budgetNameStoreKey)
+        parkedStoreKey, budgetNameStoreKey, shoppingListStoreKey, pricesStoreKey, weekLimitsStoreKey, binStoreKey, tagGroupsStoreKey,
+        swappedStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -109,7 +122,9 @@ class BackupRepository @Inject constructor(
     private val transactionDao: TransactionDao,
 ) {
     suspend fun save(uri: Uri, backup: Backup? = null) = withContext(Dispatchers.IO) {
-        val text = write(backup ?: current())
+        val open = write(backup ?: current())
+        val password = password()
+        val text = if (password == null) open else lockBackup(open, password)
 
         // "wt" empties the file first, or saving over a longer backup would leave its end behind
         val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
@@ -119,11 +134,17 @@ class BackupRepository @Inject constructor(
         load(uri)
     }
 
-    /** Reads and checks a backup, without changing anything. */
-    suspend fun load(uri: Uri): Backup = withContext(Dispatchers.IO) {
-        val stream = context.contentResolver.openInputStream(uri) ?: throw IOException()
+    private suspend fun password() = context.settingsDataStore.data.first()[backupPasswordStoreKey]
 
-        read(stream.bufferedReader().use { it.readText() })
+    /**
+     * Reads and checks a backup, without changing anything. A locked one is tried with the password this
+     * phone uses itself, unless there's another [password].
+     */
+    suspend fun load(uri: Uri, password: String? = null): Backup = withContext(Dispatchers.IO) {
+        val stream = context.contentResolver.openInputStream(uri) ?: throw IOException()
+        val text = stream.bufferedReader().use { it.readText() }
+
+        read(unlockBackup(text, password ?: password()))
     }
 
     /** Replaces everything with [backup]. Returns what was there before, so it can be undone. */
@@ -277,6 +298,12 @@ class BackupRepository @Inject constructor(
         }
         Repeat.parse(budget[repeatStoreKey] as String?)
         TagLimits.read(budget[tagLimitsStoreKey] as String?)
+        TagLimits.read(budget[weekLimitsStoreKey] as String?)
+        readThings(budget[shoppingListStoreKey] as String?)
+        readBin(budget[binStoreKey] as String?)
+        readPrices(budget[pricesStoreKey] as String?)
+        readGroups(budget[tagGroupsStoreKey] as String?)
+        readThings(budget[swappedStoreKey] as String?)
         readWishes(budget[wishesStoreKey] as String?)
         readBills(budget[billsStoreKey] as String?)
         readGoals(budget[goalsStoreKey] as String?)

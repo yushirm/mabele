@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.prettyYearMonth
-import java.time.LocalDate
 import java.time.YearMonth
 
 @Composable
@@ -31,7 +31,7 @@ internal fun MonthHeader(modifier: Modifier = Modifier, yearMonth: YearMonth) {
 fun PreviewMonthHeader() {
     BuckwheatTheme {
         MonthHeader(
-            yearMonth = YearMonth.from(LocalDate.now().withDayOfMonth(1)),
+            yearMonth = YearMonth.from(dayNow().withDayOfMonth(1)),
         )
     }
 }

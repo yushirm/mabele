@@ -23,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.ai.AI_SHEET
+import com.danilkinkin.buckwheat.analytics.LASTS_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
@@ -47,9 +48,14 @@ import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
+import com.danilkinkin.buckwheat.groups.GROUPS_SHEET
+import com.danilkinkin.buckwheat.history.BIN_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
+import com.danilkinkin.buckwheat.payday.PAYDAY_SHEET
+import com.danilkinkin.buckwheat.payoff.PAY_OFF_SHEET
 import com.danilkinkin.buckwheat.shop.BASKET_SHEET
+import com.danilkinkin.buckwheat.swap.SWAP_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
@@ -100,6 +106,7 @@ fun Wallet(
     val kept by spendsViewModel.kept.observeAsState(emptyList())
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     val finishPeriodActualDate by spendsViewModel.finishPeriodActualDate.observeAsState()
+    val bin by spendsViewModel.bin.observeAsState(emptyList())
     val parked by spendsViewModel.parked.observeAsState(emptyList())
     val budgetName by spendsViewModel.budgetName.observeAsState("")
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
@@ -287,8 +294,8 @@ fun Wallet(
                     // Two budgets can't have the same day
                     val firstFreeDay = if (!forceChange) startPeriodDate.toLocalDate() else
                         (finishPeriodActualDate ?: finishPeriodDate)?.toLocalDate()?.plusDays(1)
-                            ?: LocalDate.now().minusDays(MOST_DAYS_AGO)
-                    if (isEdit && forceChange && firstFreeDay < LocalDate.now()) ButtonRow(
+                            ?: dayNow().minusDays(MOST_DAYS_AGO)
+                    if (isEdit && forceChange && firstFreeDay < dayNow()) ButtonRow(
                         icon = painterResource(R.drawable.ic_arrow_right),
                         text = stringResource(R.string.starts_on),
                         onClick = { isPickingStart = true },
@@ -297,11 +304,11 @@ fun Wallet(
                         } ?: stringResource(R.string.today),
                     )
                     if (isPickingStart) DatePickerDialog(
-                        initDate = startsOn ?: LocalDate.now(),
-                        disableBeforeDate = maxOf(firstFreeDay, LocalDate.now().minusDays(MOST_DAYS_AGO)),
-                        disableAfterDate = LocalDate.now(),
+                        initDate = startsOn ?: dayNow(),
+                        disableBeforeDate = maxOf(firstFreeDay, dayNow().minusDays(MOST_DAYS_AGO)),
+                        disableAfterDate = dayNow(),
                         onSelect = {
-                            startsOn = it.takeIf { day -> day < LocalDate.now() }
+                            startsOn = it.takeIf { day -> day < dayNow() }
                             isPickingStart = false
                         },
                         onClose = { isPickingStart = false },
@@ -377,11 +384,17 @@ fun Wallet(
                                 MenuGroup(
                                     R.string.menu_aside,
                                     listOf(
+                                        MenuRow(R.drawable.ic_money, R.string.payday, R.string.payday_words) {
+                                            open(PAYDAY_SHEET)
+                                        },
                                         MenuRow(
                                             R.drawable.ic_bill, R.string.bills, R.string.bills_words, money(setAside.total()),
                                         ) { open(BILLS_SHEET) },
                                         MenuRow(R.drawable.ic_goal, R.string.goals) { open(GOALS_SHEET) },
                                         MenuRow(R.drawable.ic_people, R.string.owed, R.string.owed_words) { open(OWED_SHEET) },
+                                        MenuRow(R.drawable.ic_arrow_down, R.string.pay_off, R.string.pay_off_words) {
+                                            open(PAY_OFF_SHEET)
+                                        },
                                     ),
                                 ),
                                 MenuGroup(
@@ -394,9 +407,18 @@ fun Wallet(
                                         MenuRow(R.drawable.ic_search, R.string.find_spends, R.string.find_spends_words) {
                                             open(FIND_SPENDS_SHEET)
                                         }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
-                                        MenuRow(R.drawable.ic_clock, R.string.past_budgets, R.string.past_budgets_words) {
+                                        MenuRow(R.drawable.ic_label, R.string.groups, R.string.groups_words) {
+                                            open(GROUPS_SHEET)
+                                        },
+                                        MenuRow(R.drawable.ic_clock, R.string.lasts, R.string.lasts_words) {
+                                            open(LASTS_SHEET)
+                                        }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
+                                        MenuRow(R.drawable.ic_calendar, R.string.past_budgets, R.string.past_budgets_words) {
                                             open(PAST_BUDGETS_SHEET)
                                         }.takeIf { pastBudgets.isNotEmpty() },
+                                        MenuRow(R.drawable.ic_delete_forever, R.string.bin, R.string.bin_words) {
+                                            open(BIN_SHEET)
+                                        }.takeIf { bin.isNotEmpty() },
                                     ),
                                 ),
                                 MenuGroup(
@@ -428,6 +450,7 @@ fun Wallet(
                                         MenuRow(R.drawable.ic_file_download, R.string.export_to_csv, R.string.export_words) {
                                             exportCSVLaunch()
                                         },
+                                        MenuRow(R.drawable.ic_people, R.string.swap, R.string.swap_words) { open(SWAP_SHEET) },
                                         MenuRow(R.drawable.ic_ai, R.string.ai, R.string.ai_words) { open(AI_SHEET) },
                                     ),
                                 ),
@@ -464,9 +487,9 @@ fun Wallet(
                 ) {
                     Column {
                         Divider()
-                        val lastDay = dateToValue.value?.toLocalDate() ?: LocalDate.now()
+                        val lastDay = dateToValue.value?.toLocalDate() ?: dayNow()
                         val billChanges = if (isNewBudget) {
-                            BillChanges(add = bills.toSetAside(startsOn ?: LocalDate.now(), lastDay), drop = emptyList())
+                            BillChanges(add = bills.toSetAside(startsOn ?: dayNow(), lastDay), drop = emptyList())
                         } else {
                             billsForNewLastDay(
                                 bills, setAside, (finishPeriodDate ?: Date()).toLocalDate(), lastDay,

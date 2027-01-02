@@ -53,6 +53,7 @@ import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.isToday
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
@@ -60,7 +61,6 @@ import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
-import java.time.LocalDate
 
 const val CAN_I_BUY_SHEET = "canIBuy"
 
@@ -76,7 +76,7 @@ fun SpendsViewModel.moneyNow(): MoneyNow? {
     val endedEarly by finishPeriodActualDate.observeAsState()
     val shares by dayShares.observeAsState(DayShares())
     val isTracking by isJustTracking.observeAsState(false)
-    val today = LocalDate.now()
+    val today = dayNow()
 
     if (isTracking || endedEarly != null || workedOut?.let { isToday(it) } != true) return null
 
@@ -175,7 +175,7 @@ fun CanIBuySheet(
                     // Without a name, nobody knows later what it was
                     enabled = name.isNotBlank(),
                     onClick = {
-                        spendsViewModel.addWish(Wish(name.trim(), price))
+                        spendsViewModel.addWish(Wish(name.trim(), price, dayNow()))
                         priceText = ""
                         name = ""
                     },
@@ -189,7 +189,10 @@ fun CanIBuySheet(
             wishes.forEach { wish ->
                 ButtonRow(
                     text = wish.name,
-                    description = now?.let { shortAnswer(it.canIBuy(wish.price)) },
+                    description = listOfNotNull(
+                        now?.let { shortAnswer(it.canIBuy(wish.price)) },
+                        wish.daysWaiting(dayNow())?.let { stringResource(R.string.wish_still, it) },
+                    ).joinToString("\n").ifEmpty { null },
                     iconInset = false,
                     endCaption = money(wish.price),
                     endContent = {

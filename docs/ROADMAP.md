@@ -9,25 +9,7 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 Yushir approved all of these on 2 January 2027, also the ones that change the daily amount or what's stored. Those stay off until someone uses them, so nobody's numbers move by themselves.
 
 
-**Agreed, third batch**
-
-- Payday plan: divide what came in over bills, goals, a buffer and every day.
-- Found a subscription: the same amount every month can become a bill.
-- Pay off a debt, with interest, and what paying more would save.
-- How long it lasts: prepaid electricity, petrol, dog food.
-- A limit per week for a tag.
-- A shopping list that becomes the basket.
-- Price memory: what something cost last time.
-- Still want it? Ask about things on the buy later list after 30 days.
-- Tag the untagged, one tap each.
-- Tag groups.
-- A bin: removed spends stay for 30 days.
-- The day ends later, so a midnight snack counts for the evening before.
-- Backups with a password.
-- Two phones, one budget, by swapping a file.
-- A picture of the summary.
-
-**Agreed, fourth batch.**
+**Agreed, fourth batch**
 
 - Pick your summary: which cards, and in what order.
 - What's new, after an update.
@@ -46,6 +28,21 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **The day ends later** (0.55.0). In Settings, up to five in the morning. What you log before then counts for the evening before.
+- **Two phones, one budget** (0.55.0). In the budget. Send each other a file with your spends, and what you don't have yet is added. Nothing is counted twice, a change there is a change here, and what you deleted stays away. No account and no server.
+- **Payday plan** (0.54.0). In the budget. Type what came in, and it takes off the bills, your goals and what you keep back, and says what's left for each day. Then it starts the budget like that.
+- **Tag groups** (0.54.0). Put lunch and groceries together in Food, and the summary adds them up. The tags stay as they are.
+- **The summary as a picture** (0.54.0). To send to someone. With percents only, unless you turn the amounts on.
+- **Recently deleted** (0.53.0). Deleted spends stay for 30 days, and go back into the budget they came from, also when that one is over.
+- **Backups with a password** (0.53.0). In Settings. Locks the ones you make and the automatic ones, so nobody else can read them. Without the password, nobody can.
+- **A limit for each week** (0.52.0). Next to the one for the whole budget, or instead of it. From Monday to Sunday, also when a new budget starts halfway.
+- **A shopping list** (0.52.0). In the shopping basket. Put things on it at home, and tap them when they're in the basket.
+- **What it cost last time** (0.52.0). The basket remembers prices once you've logged it, and says when something got dearer or cheaper.
+- **Found a subscription** (0.51.0). The same amount, about the same day, three months in a row: Bills and subscriptions asks whether it's one, and makes it a bill if you like.
+- **Pay off a debt** (0.51.0). When it's gone, what the interest comes to, and what paying a bit more saves.
+- **How long it lasts** (0.51.0). Electricity, petrol, dog food. From how often you buy it again, it says how long it lasts, what it costs a day and when it runs out.
+- **Tag the untagged** (0.51.0). In Find a spend. One at a time, with a tag in one tap. It starts with tags that cost exactly the same before.
+- **Still want it?** (0.51.0). Things on the list for later say so after 30 days.
 - **A tidier budget screen** (0.50.0). Everything you can do with a budget, in groups, with a search on top that also knows other words: type rent, and it finds the bills.
 - **More than one budget** (0.49.0). In the budget, Your budgets. Add one for a holiday or a party, and go back and forth. Each has its own days, currency, bills and repeat, and waits just as it is. Close it when it's over, and it goes to the past budgets. Search, goals and exports look at all of them.
 - **Just track** (0.48.0). No budget, only what you spend. Pick it on the first screen, or when a budget is over. The pill, the tile and the widget say what you spent today, and it starts again every month. Make it a budget whenever you like, and what you spent so far counts.

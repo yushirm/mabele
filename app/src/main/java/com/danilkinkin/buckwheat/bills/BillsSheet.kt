@@ -52,6 +52,7 @@ import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
 import com.danilkinkin.buckwheat.reminder.BillReminderRow
+import com.danilkinkin.buckwheat.util.dayNow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -70,13 +71,20 @@ fun BillsSheet(
     activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
 ) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = dayNow()
     val bills by spendsViewModel.bills.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     // One that went off once and is over has nothing left to change
     val active = bills.mapNotNull { bill -> bill.next(today)?.let { bill to it } }.sortedBy { it.second }
     var isAdding by remember { mutableStateOf(false) }
+    val spends by spendsViewModel.spends.observeAsState(emptyList())
+    val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val found = remember(spends, closed, bills, currency, today) {
+        findSubscriptions(closed.filter { it.currency == currency }.flatMap { it.spends } + spends, bills, today)
+    }
+    // One that was found, and is on its way to becoming a bill
+    var adding by remember { mutableStateOf<Bill?>(null) }
     var editing by remember { mutableStateOf<Bill?>(null) }
     val undo = stringResource(R.string.remove_spent_undo)
     val givenBack = stringResource(R.string.bill_given_back)
@@ -116,6 +124,24 @@ fun BillsSheet(
             ) { Text(stringResource(R.string.bill_add)) }
             if (active.isNotEmpty()) {
                 BillReminderRow(activityResultRegistryOwner, appViewModel = appViewModel)
+            }
+
+            if (found.isNotEmpty()) {
+                Heading(stringResource(R.string.bills_found))
+                Text(
+                    text = stringResource(R.string.bills_found_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                )
+            }
+            found.forEach {
+                ButtonRow(
+                    text = it.name,
+                    description = stringResource(R.string.bills_found_add),
+                    iconInset = false,
+                    endCaption = money(it.amount),
+                    onClick = { adding = it },
+                )
             }
 
             if (setAside.isNotEmpty()) {
@@ -189,6 +215,20 @@ fun BillsSheet(
         },
         onClose = { isAdding = false },
     )
+
+    adding?.let { suggestion ->
+        BillDialog(
+            bill = null,
+            suggestion = suggestion,
+            taken = active.map { it.first.name },
+            currency = currency,
+            onSave = {
+                adding = null
+                spendsViewModel.addBill(it)
+            },
+            onClose = { adding = null },
+        )
+    }
 
     editing?.let { bill ->
         BillDialog(
@@ -282,13 +322,13 @@ fun BillDialog(
     /** What a new one starts with. */
     suggestion: Bill? = null,
 ) {
-    val today = LocalDate.now()
+    val today = dayNow()
     val start = bill ?: suggestion
     var name by remember { mutableStateOf(start?.name.orEmpty()) }
     var amountText by remember {
         mutableStateOf(start?.amount?.takeIf { it.signum() > 0 }?.stripTrailingZeros()?.toPlainString().orEmpty())
     }
-    val nextUp = bill?.next(today) ?: today.plusDays(1)
+    val nextUp = start?.next(today) ?: today.plusDays(1)
     var day by remember { mutableStateOf(nextUp) }
     var howOften by remember { mutableStateOf(bill?.howOften ?: HowOften.MONTH) }
     var isPickingDay by remember { mutableStateOf(false) }

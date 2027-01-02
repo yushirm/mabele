@@ -35,7 +35,7 @@ fun Date.toLocalDateTime(): LocalDateTime = this.toInstant()
     .toLocalDateTime()
 
 fun countDaysToToday(fromDate: Date): Int {
-    return countDays(fromDate, Date())
+    return countDays(fromDate, timeNow())
 }
 
 fun countDays(toDate: Date, fromDate: Date): Int {
@@ -49,7 +49,7 @@ fun countDays(toDate: Date, fromDate: Date): Int {
 }
 
 fun isToday(date: Date): Boolean {
-    return isSameDay(date.time, Date().time)
+    return isSameDay(date.time, timeNow().time)
 }
 
 fun isSameDay(timestampA: Long, timestampB: Long): Boolean {
@@ -85,7 +85,7 @@ fun prettyDate(
     val locale = LocalConfiguration.current.locales[0]
 
     val dateWithMonthAndYearFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", locale)
-    val currentFullDate = dateWithMonthAndYearFormatter.format(LocalDate.now())
+    val currentFullDate = dateWithMonthAndYearFormatter.format(dayNow())
     val convertedFullDate = dateWithMonthAndYearFormatter.format(date.toLocalDateTime())
 
     var final = ""
@@ -129,8 +129,8 @@ fun prettyDate(
     }
 
 
-    val currentFullDate = dateWithMonthAndYearFormatter.format(LocalDate.now())
-    val currentYear = yearOnlyFormatter.format(LocalDate.now())
+    val currentFullDate = dateWithMonthAndYearFormatter.format(dayNow())
+    val currentYear = yearOnlyFormatter.format(dayNow())
 
     val convertedFullDate = dateWithMonthAndYearFormatter.format(date.toLocalDate())
     val convertedYear = yearOnlyFormatter.format(date.toLocalDate())
@@ -168,7 +168,7 @@ fun prettyYearMonth(yearMonth: YearMonth): String {
     val monthFormatter = DateTimeFormatter.ofPattern("LLLL", locale)
     val monthWithYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
 
-    return if (yearMonth.year.toString() == yearOnlyFormatter.format(LocalDate.now())) {
+    return if (yearMonth.year.toString() == yearOnlyFormatter.format(dayNow())) {
         yearMonth.format(monthFormatter)
     } else {
         yearMonth.format(monthWithYearFormatter)
