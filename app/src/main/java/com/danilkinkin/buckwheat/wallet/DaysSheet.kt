@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -123,6 +124,7 @@ fun DaysSheet(
             }
 
             Part(stringResource(R.string.no_spend), stringResource(R.string.no_spend_description))
+            val daysFocus = LocalFocusManager.current
             var daysText by remember(noSpendTarget) { mutableStateOf(noSpendTarget?.toString().orEmpty()) }
             Row(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -140,7 +142,10 @@ fun DaysSheet(
                 val days = daysText.toIntOrNull()?.takeIf { it > 0 }
                 Button(
                     enabled = days != noSpendTarget,
-                    onClick = { spendsViewModel.setNoSpendTarget(days) },
+                    onClick = {
+                        spendsViewModel.setNoSpendTarget(days)
+                        daysFocus.clearFocus()
+                    },
                 ) { Text(stringResource(R.string.save)) }
             }
         }
@@ -171,6 +176,7 @@ private fun AmountRow(
     canSave: (BigDecimal?) -> Boolean,
     onSave: (BigDecimal?) -> Unit,
 ) {
+    val focus = LocalFocusManager.current
     var text by remember(start) { mutableStateOf(start?.stripTrailingZeros()?.toPlainString().orEmpty()) }
     val amount = readLimit(text)
 
@@ -190,6 +196,8 @@ private fun AmountRow(
         )
         Button(enabled = canSave(amount), onClick = {
             onSave(amount)
+            // The keyboard covers what it did
+            focus.clearFocus()
             if (start == null) text = ""
         }) { Text(button) }
     }
