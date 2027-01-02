@@ -32,6 +32,9 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.taglook.LocalTagLooks
+import com.danilkinkin.buckwheat.taglook.of
+import com.danilkinkin.buckwheat.taglook.withEmoji
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.isNightMode
 import com.danilkinkin.buckwheat.util.HarmonizedColorPalette
@@ -99,9 +102,9 @@ fun CategoriesChartCard(
         main = if (isNightMode) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFCCCCCC),
     )
 
-    var offsetColor = 0
+    val looks = LocalTagLooks.current
 
-    val tags by remember {
+    val tags by remember(spends, looks) {
         // Convert to TagUsage, group by tag and sum amounts
         var result = spends
             .map { it.copy(comment = it.comment.ifEmpty { labelWithoutTag }) }
@@ -126,11 +129,13 @@ fun CategoriesChartCard(
         }
 
         // Set colors
-        result.subList(0, result.size.coerceAtMost(maxDisplay)).forEachIndexed { index, tagUsage ->
-            tagUsage.color = if (tagUsage.name == labelWithoutTag) {
-                offsetColor++
-                restColor
-            } else colors.getOrNull(index - offsetColor) ?: colors.last()
+        // The ones that were picked first, so nothing else gets those
+        val shown = result.subList(0, result.size.coerceAtMost(maxDisplay))
+        fun picked(usage: TagUsage) = looks.of(usage.name)?.color?.takeIf { it in colors.indices }
+        val free = (colors.indices - shown.mapNotNull { picked(it) }.toSet()).iterator()
+        shown.forEach { tagUsage ->
+            tagUsage.color = if (tagUsage.name == labelWithoutTag) restColor else
+                picked(tagUsage)?.let { colors[it] } ?: if (free.hasNext()) colors[free.next()] else colors.last()
         }
 
         // Combine rest tags to one
@@ -211,7 +216,7 @@ fun CategoriesChartCard(
                 tags.forEach { tag ->
                     TagAmount(
                         modifier = Modifier.padding(4.dp, 4.dp),
-                        value = tag.name,
+                        value = withEmoji(tag.name),
                         amount = tag.amount,
                         palette = tag.color,
                         isSpecial = tag.isSpecial,

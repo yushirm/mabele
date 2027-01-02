@@ -7,6 +7,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.danilkinkin.buckwheat.analytics.ALL_CARDS
+import com.danilkinkin.buckwheat.analytics.PickedCard
+import com.danilkinkin.buckwheat.analytics.readCards
+import com.danilkinkin.buckwheat.analytics.writeCards
 import com.danilkinkin.buckwheat.settingsDataStore
 import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.shop.readBasket
@@ -39,6 +43,9 @@ val basketStoreKey = stringPreferencesKey("basket")
 
 /** What an hour of work brings in, as it was typed. Only on this phone, and not in a backup. */
 val hourlyPayStoreKey = stringPreferencesKey("hourlyPay")
+
+/** See [readCards]. Missing when the summary is as it always was. */
+val summaryCardsStoreKey = stringPreferencesKey("summaryCards")
 
 /** Saving a spend from this amount asks first. Missing when it never does. */
 val askFirstStoreKey = stringPreferencesKey("askFirst")
@@ -139,6 +146,14 @@ class SettingsRepository @Inject constructor(
     suspend fun setHourlyPay(pay: BigDecimal?) {
         context.settingsDataStore.edit {
             if (pay == null) it.remove(hourlyPayStoreKey) else it[hourlyPayStoreKey] = pay.toPlainString()
+        }
+    }
+
+    fun getSummaryCards() = context.settingsDataStore.data.map { readCards(it[summaryCardsStoreKey]) }
+
+    suspend fun setSummaryCards(cards: List<PickedCard>) {
+        context.settingsDataStore.edit {
+            if (cards == ALL_CARDS) it.remove(summaryCardsStoreKey) else it[summaryCardsStoreKey] = writeCards(cards)
         }
     }
 

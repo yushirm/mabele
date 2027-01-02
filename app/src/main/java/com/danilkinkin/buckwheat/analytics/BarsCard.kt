@@ -26,6 +26,7 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.spentOn
+import com.danilkinkin.buckwheat.taglook.withEmoji
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toLocalDate
 import java.math.BigDecimal
@@ -138,7 +139,7 @@ fun LimitsCard(
         title = stringResource(title),
         bars = limits.map {
             Bar(
-                label = it.tag,
+                label = withEmoji(it.tag),
                 value = stringResource(R.string.spent_of, money(it.spent), money(it.limit)),
                 share = it.share,
                 isOver = it.spent > it.limit,

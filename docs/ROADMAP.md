@@ -11,15 +11,15 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 **Agreed, fourth batch**
 
-- Pick your summary: which cards, and in what order.
 - What's new, after an update.
-- Colours and emoji for tags.
-- Favourites as icons on the home screen.
 - A small 2 by 2 widget.
 - Sideways and tablet layout.
 
 ## Done
 
+- **Pick your summary** (0.58.0). Which cards it has, and in what order. At the bottom of the summary.
+- **Emoji and colours for tags** (0.58.0). In Find a spend, Change this tag. The emoji shows wherever the tag does, and the colour is for the chart.
+- **Favourites on your home screen** (0.58.0). In Settings, Logging faster. The icon opens Mabele with the spend filled in, and nothing is logged before you tap Save.
 - **What if?** (0.57.0). In the budget. Drag what a day costs, and see what's left at the end, or the day it runs out.
 - **Pay in parts** (0.57.0). A bill can stop after a number of times, so instalments fit too. From Can I buy it?, one tap makes three parts of the price.
 - **Ask me first** (0.57.0). In Settings. Above an amount you pick, Mabele asks before it logs a spend.

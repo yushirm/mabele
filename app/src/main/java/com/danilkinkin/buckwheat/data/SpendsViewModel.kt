@@ -24,6 +24,7 @@ import com.danilkinkin.buckwheat.quick.isSameAs
 import com.danilkinkin.buckwheat.quick.with
 import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.swap.Swap
+import com.danilkinkin.buckwheat.taglook.TagLook
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
 import com.danilkinkin.buckwheat.util.timeNow
@@ -82,6 +83,7 @@ class SpendsViewModel @Inject constructor(
     val bankAccount = spendsRepository.getBankAccount().asLiveData()
     val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
     val favourites = spendsRepository.getFavourites().asLiveData()
+    val tagLooks = spendsRepository.getTagLooks().asLiveData()
     val tagGroups = spendsRepository.getTagGroups().asLiveData()
     val shopTags = spendsRepository.getShopTags().asLiveData()
     val goals = spendsRepository.getGoals().asLiveData()
@@ -147,6 +149,10 @@ class SpendsViewModel @Inject constructor(
 
             onAdded { viewModelScope.launch { spendsRepository.undoSwap(swap, added) } }
         }
+    }
+
+    fun setTagLook(look: TagLook) {
+        viewModelScope.launch { spendsRepository.setTagLook(look) }
     }
 
     fun changeTagGroups(change: (List<TagGroup>) -> List<TagGroup>) {

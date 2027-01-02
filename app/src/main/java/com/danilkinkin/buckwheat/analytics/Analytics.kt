@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -101,6 +102,7 @@ fun Analytics(
     val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val groups by spendsViewModel.tagGroups.observeAsState(emptyList())
+    val cards by appViewModel.summaryCards.observeAsState(ALL_CARDS)
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
 
@@ -188,149 +190,178 @@ fun Analytics(
                                     )
                                 }
                             }
-                            val (spread, daily) = spends.partition { it.isSpread }
-                            val (today, before) = daily.partition { it.date.toLocalDate() >= dayNow() }
-                            val pace = if (periodFinished || isTracking) null else paceOf(
-                                // The bills and what was spread have their own money, whatever the other days cost
-                                budget = wholeBudget - setAside.total() - kept.total() - spread.total(),
-                                spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
-                                spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
-                                start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
-                                finish = spendsViewModel.finishPeriodDate.value!!.toLocalDate(),
-                                today = dayNow(),
-                            )
-                            if (pace != null) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                PaceCard(pace, spendsViewModel.currency.value!!)
-                            }
-                            val lastDay = (finishPeriodActualDate ?: spendsViewModel.finishPeriodDate.value!!).toLocalDate()
-                            noSpendTarget?.let {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                NoSpendCard(
-                                    noSpendDays(
-                                        target = it,
-                                        spends = spends,
-                                        start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
-                                        lastDay = lastDay,
-                                        today = if (periodFinished) lastDay.plusDays(1) else dayNow(),
-                                    )
-                                )
-                            }
-                            val habits = habitsOf(
-                                spends = spends,
-                                currency = spendsViewModel.currency.value!!,
-                                start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
-                                until = if (periodFinished) lastDay.plusDays(1) else dayNow(),
-                                pastBudgets = pastBudgets,
-                                transactions = transactions,
-                            )
-                            if (!habits.isEmpty) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                HabitsCard(habits, spendsViewModel.currency.value!!)
-                            }
                             val start = spendsViewModel.startPeriodDate.value!!.toLocalDate()
+                            val lastDay = (finishPeriodActualDate ?: spendsViewModel.finishPeriodDate.value!!).toLocalDate()
                             val until = if (periodFinished) lastDay.plusDays(1) else dayNow()
-                            val tagsNextTo = remember(spends, pastBudgets, until) {
-                                tagsNextTo(
-                                    now = spends.filter { it.date.toLocalDate() < until },
-                                    before = spendsLastTime(
-                                        pastBudgets, spendsViewModel.currency.value!!, ChronoUnit.DAYS.between(start, until),
-                                    ).orEmpty(),
-                                )
-                            }
-                            if (tagsNextTo.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!, onOpen = { openTag(it) })
-                            }
-                            val inGroups = remember(groups, spends) { totalsOf(groups, spends) }
-                            if (inGroups.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                GroupsCard(inGroups, spendsViewModel.currency.value!!) { name ->
-                                    val group = groups.find { it.name == name }
 
-                                    appViewModel.openSpendsIn(
-                                        name ?: withoutGroup,
-                                        spends.filter { if (group != null) it.comment in group else groups.none { other -> it.comment in other } },
-                                    )
+                            cards.filter { it.isShown }.forEach {
+                                key(it.card) {
+                                    when (it.card) {
+                                        SummaryCard.PACE -> {
+                                            val (spread, daily) = spends.partition { it.isSpread }
+                                            val (today, before) = daily.partition { it.date.toLocalDate() >= dayNow() }
+                                            val pace = if (periodFinished || isTracking) null else paceOf(
+                                                // The bills and what was spread have their own money, whatever the other days cost
+                                                budget = wholeBudget - setAside.total() - kept.total() - spread.total(),
+                                                spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
+                                                spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
+                                                start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                                                finish = spendsViewModel.finishPeriodDate.value!!.toLocalDate(),
+                                                today = dayNow(),
+                                            )
+                                            if (pace != null) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                PaceCard(pace, spendsViewModel.currency.value!!)
+                                            }
+                                        }
+                                        SummaryCard.NO_SPEND -> {
+                                            noSpendTarget?.let {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                NoSpendCard(
+                                                    noSpendDays(
+                                                        target = it,
+                                                        spends = spends,
+                                                        start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                                                        lastDay = lastDay,
+                                                        today = if (periodFinished) lastDay.plusDays(1) else dayNow(),
+                                                    )
+                                                )
+                                            }
+                                        }
+                                        SummaryCard.HABITS -> {
+                                            val habits = habitsOf(
+                                                spends = spends,
+                                                currency = spendsViewModel.currency.value!!,
+                                                start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                                                until = if (periodFinished) lastDay.plusDays(1) else dayNow(),
+                                                pastBudgets = pastBudgets,
+                                                transactions = transactions,
+                                            )
+                                            if (!habits.isEmpty) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                HabitsCard(habits, spendsViewModel.currency.value!!)
+                                            }
+                                        }
+                                        SummaryCard.TAGS_LAST_TIME -> {
+                                            val tagsNextTo = remember(spends, pastBudgets, until) {
+                                                tagsNextTo(
+                                                    now = spends.filter { it.date.toLocalDate() < until },
+                                                    before = spendsLastTime(
+                                                        pastBudgets, spendsViewModel.currency.value!!, ChronoUnit.DAYS.between(start, until),
+                                                    ).orEmpty(),
+                                                )
+                                            }
+                                            if (tagsNextTo.isNotEmpty()) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!, onOpen = { openTag(it) })
+                                            }
+                                        }
+                                        SummaryCard.GROUPS -> {
+                                            val inGroups = remember(groups, spends) { totalsOf(groups, spends) }
+                                            if (inGroups.isNotEmpty()) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                GroupsCard(inGroups, spendsViewModel.currency.value!!) { name ->
+                                                    val group = groups.find { it.name == name }
+
+                                                    appViewModel.openSpendsIn(
+                                                        name ?: withoutGroup,
+                                                        spends.filter { if (group != null) it.comment in group else groups.none { other -> it.comment in other } },
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        SummaryCard.PARTS_OF_DAY -> {
+                                            val partsOfDay = remember(spends, pastBudgets) {
+                                                partsOfDay(
+                                                    spends + pastBudgets
+                                                        .filter { it.currency == spendsViewModel.currency.value!! }
+                                                        .flatMap { it.spends }
+                                                )
+                                            }
+                                            if (partsOfDay.isNotEmpty()) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                PartsOfDayCard(partsOfDay)
+                                            }
+                                        }
+                                        SummaryCard.LIMITS -> {
+                                            val usedLimits = remember(limits, allSpends) { usedLimits(limits, allSpends) }
+                                            if (usedLimits.isNotEmpty()) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                LimitsCard(usedLimits, spendsViewModel.currency.value!!, onOpen = { openTag(it) })
+                                            }
+                                            val spendsThisWeek = remember(allSpends, pastBudgets) {
+                                                val sameCurrency = pastBudgets.filter { it.currency == spendsViewModel.currency.value!! }
+                                                (sameCurrency.flatMap { it.spends } + allSpends).filter { isInWeekOf(dayNow(), it) }
+                                            }
+                                            val thisWeek = remember(weekLimits, spendsThisWeek) { usedLimits(weekLimits, spendsThisWeek) }
+                                            if (thisWeek.isNotEmpty() && !periodFinished) {
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                                LimitsCard(
+                                                    thisWeek, spendsViewModel.currency.value!!, title = R.string.your_limits_week,
+                                                    onOpen = { openTag(it, spendsThisWeek) },
+                                                )
+                                            }
+                                        }
+                                        SummaryCard.SMALLEST_AND_BIGGEST -> {
+                                            Spacer(modifier = Modifier.height(16.dp))
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(IntrinsicSize.Min),
+                                            ) {
+                                                MinMaxSpentCard(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxHeight(),
+                                                    isMin = true,
+                                                    spends = spends,
+                                                    currency = spendsViewModel.currency.value!!,
+                                                )
+                                                Spacer(modifier = Modifier.width(16.dp))
+                                                MinMaxSpentCard(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxHeight(),
+                                                    isMin = false,
+                                                    spends = spends,
+                                                    currency = spendsViewModel.currency.value!!,
+                                                )
+                                            }
+                                        }
+                                        SummaryCard.COUNT -> {
+                                            Spacer(modifier = Modifier.height(16.dp))
+                                            SpendsCountCard(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                count = spends.size,
+                                                onClick = { appViewModel.openSheet(PathState(VIEWER_HISTORY_SHEET)) },
+                                            )
+                                        }
+                                        SummaryCard.DAYS -> {
+                                            if (!afterMigrationToTransactions.value && !isTracking) {
+                                                Spacer(modifier = Modifier.height(36.dp))
+                                                SpendsCalendar(
+                                                    modifier = Modifier.zIndex(-1f),
+                                                    budget = wholeBudget,
+                                                    transactions = transactions,
+                                                    startDate = spendsViewModel.startPeriodDate.value!!,
+                                                    finishDate = spendsViewModel.finishPeriodDate.value!!,
+                                                    actualFinishDate = finishPeriodActualDate,
+                                                    currency = spendsViewModel.currency.value!!,
+                                                )
+                                            }
+                                        }
+                                        SummaryCard.CHART -> {
+                                            Spacer(modifier = Modifier.height(36.dp))
+                                            CategoriesChartCard(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                spends = spends,
+                                                currency = spendsViewModel.currency.value!!,
+                                                onOpen = { openTag(it) },
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                            val partsOfDay = remember(spends, pastBudgets) {
-                                partsOfDay(
-                                    spends + pastBudgets
-                                        .filter { it.currency == spendsViewModel.currency.value!! }
-                                        .flatMap { it.spends }
-                                )
-                            }
-                            if (partsOfDay.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                PartsOfDayCard(partsOfDay)
-                            }
-                            val usedLimits = remember(limits, allSpends) { usedLimits(limits, allSpends) }
-                            if (usedLimits.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                LimitsCard(usedLimits, spendsViewModel.currency.value!!, onOpen = { openTag(it) })
-                            }
-                            val spendsThisWeek = remember(allSpends, pastBudgets) {
-                                val sameCurrency = pastBudgets.filter { it.currency == spendsViewModel.currency.value!! }
-                                (sameCurrency.flatMap { it.spends } + allSpends).filter { isInWeekOf(dayNow(), it) }
-                            }
-                            val thisWeek = remember(weekLimits, spendsThisWeek) { usedLimits(weekLimits, spendsThisWeek) }
-                            if (thisWeek.isNotEmpty() && !periodFinished) {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                LimitsCard(
-                                    thisWeek, spendsViewModel.currency.value!!, title = R.string.your_limits_week,
-                                    onOpen = { openTag(it, spendsThisWeek) },
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(IntrinsicSize.Min),
-                            ) {
-                                MinMaxSpentCard(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight(),
-                                    isMin = true,
-                                    spends = spends,
-                                    currency = spendsViewModel.currency.value!!,
-                                )
-                                Spacer(modifier = Modifier.width(16.dp))
-                                MinMaxSpentCard(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight(),
-                                    isMin = false,
-                                    spends = spends,
-                                    currency = spendsViewModel.currency.value!!,
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
-                            SpendsCountCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                count = spends.size,
-                                onClick = { appViewModel.openSheet(PathState(VIEWER_HISTORY_SHEET)) },
-                            )
-                            if (!afterMigrationToTransactions.value && !isTracking) {
-                                Spacer(modifier = Modifier.height(36.dp))
-                                SpendsCalendar(
-                                    modifier = Modifier.zIndex(-1f),
-                                    budget = wholeBudget,
-                                    transactions = transactions,
-                                    startDate = spendsViewModel.startPeriodDate.value!!,
-                                    finishDate = spendsViewModel.finishPeriodDate.value!!,
-                                    actualFinishDate = finishPeriodActualDate,
-                                    currency = spendsViewModel.currency.value!!,
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(36.dp))
-                            CategoriesChartCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                spends = spends,
-                                currency = spendsViewModel.currency.value!!,
-                                onOpen = { openTag(it) },
-                            )
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
@@ -345,6 +376,11 @@ fun Analytics(
                         icon = painterResource(R.drawable.ic_photo),
                         text = stringResource(R.string.picture),
                         onClick = { appViewModel.openSheet(PathState(SUMMARY_PICTURE_SHEET)) },
+                    )
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_edit),
+                        text = stringResource(R.string.summary_cards),
+                        onClick = { appViewModel.openSheet(PathState(SUMMARY_CARDS_SHEET)) },
                     )
                     ButtonRow(
                         icon = painterResource(R.drawable.ic_file_download),

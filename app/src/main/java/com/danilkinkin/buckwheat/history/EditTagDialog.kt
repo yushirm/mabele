@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.TYPING_DIALOG
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.taglook.TagLook
+import com.danilkinkin.buckwheat.taglook.TagLookFields
 import java.math.BigDecimal
 
 /** At most two decimals, with a dot or a comma. */
@@ -38,12 +41,14 @@ fun EditTagDialog(
     weekLimit: BigDecimal?,
     currency: ExtendCurrency,
     otherTags: List<String>,
-    onSave: (name: String, limit: BigDecimal?, weekLimit: BigDecimal?) -> Unit,
+    look: TagLook,
+    onSave: (name: String, limit: BigDecimal?, weekLimit: BigDecimal?, look: TagLook) -> Unit,
     onClose: () -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf(tag) }
     var limitText by rememberSaveable { mutableStateOf(limit?.stripTrailingZeros()?.toPlainString().orEmpty()) }
     var weekText by rememberSaveable { mutableStateOf(weekLimit?.stripTrailingZeros()?.toPlainString().orEmpty()) }
+    var newLook by remember { mutableStateOf(look) }
     // Joining takes the other tag's spelling, or there would be Food and food
     val other = otherTags.find { it.equals(name.trim(), ignoreCase = true) }
 
@@ -82,13 +87,14 @@ fun EditTagDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
+                TagLookFields(newLook) { newLook = it }
             }
         },
         confirmButton = {
             TextButton(
                 enabled = name.isNotBlank() && (name.trim() != tag ||
-                        readLimit(limitText) != limit || readLimit(weekText) != weekLimit),
-                onClick = { onSave(other ?: name.trim(), readLimit(limitText), readLimit(weekText)) },
+                        readLimit(limitText) != limit || readLimit(weekText) != weekLimit || newLook != look),
+                onClick = { onSave(other ?: name.trim(), readLimit(limitText), readLimit(weekText), newLook) },
             ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {

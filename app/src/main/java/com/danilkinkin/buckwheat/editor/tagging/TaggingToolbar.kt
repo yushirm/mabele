@@ -39,6 +39,7 @@ import com.danilkinkin.buckwheat.editor.EditStage
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.editor.FocusController
 import com.danilkinkin.buckwheat.quick.isSameAs
+import com.danilkinkin.buckwheat.taglook.withEmoji
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.observeLiveData
 
@@ -96,7 +97,7 @@ fun TaggingToolbar(
             // Before anything is typed
             if (isIdle && mode == EditMode.ADD && !isMoneyIn) usualSpends.forEach { usual ->
                 Tag(
-                    value = "${numberFormat(context, usual.value, currency).trim()} ${usual.comment}",
+                    value = "${numberFormat(context, usual.value, currency).trim()} ${withEmoji(usual.comment)}",
                     onClick = { editorViewModel.fillIn(usual) },
                 )
             }
@@ -126,7 +127,7 @@ fun TaggingToolbar(
                         )
                     ) { with(localDensity) { 30.dp.toPx().toInt() } },
                 ) {
-                    Tag(value = tag, onClick = {
+                    Tag(value = withEmoji(tag), onClick = {
                         editorViewModel.currentComment.value = tag
                     })
                 }
