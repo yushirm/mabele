@@ -789,6 +789,38 @@ def widget():
     print("NODES widget", nodes())
     print("WM", [l[-200:] for l in adb("logcat", "-d", "-t", "4000").split("\n") if "WM-" in l or "Glance" in l][-8:])
 
+def widget_page():
+    """Home can be the first page, and the widget may be on the second."""
+    home()
+    if not is_there("For today", timeout=4):
+        swipe(900, 1000, 150, 1000)
+
+@step
+def hide_amounts():
+    open_app()
+    settings()
+    scroll_and_tap("Hide amounts outside the app")
+    time.sleep(2)
+    widget_page()
+    try:
+        find("•••", timeout=60)
+        assert not is_there("185"), "The amount is still on the widget"
+    finally:
+        shot("hidden_widget")
+    shell("cmd statusbar expand-settings")
+    time.sleep(3)
+    shot("hidden_tile")
+    assert not is_there("left today"), "The amount is still on the tile"
+    shell("cmd statusbar collapse")
+    open_app()
+    # The app itself still shows it
+    equal("185", today())
+    settings()
+    scroll_and_tap("Hide amounts outside the app")
+    time.sleep(2)
+    widget_page()
+    find("185", timeout=60)
+
 @step
 def lock():
     shell("svc power stayon true")
@@ -888,11 +920,8 @@ def reminder_comes():
     find("296 left today")
     shot("replied")
     shell("cmd statusbar collapse")
-    home()
+    widget_page()
     try:
-        # Home can be the first page, and the widget may not fit on that one
-        if not is_there("For today"):
-            swipe(900, 1000, 150, 1000)
         # The widget was told too, without the app being opened
         find("296", timeout=60)
     finally:

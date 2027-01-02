@@ -8,12 +8,14 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.*
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.unit.ColorProvider
+import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.util.*
 import kotlinx.coroutines.CoroutineScope
@@ -61,6 +63,7 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
         val todayBudgetPreferenceKey = stringPreferencesKey("today-budget-key")
         val currencyPreferenceKey = stringPreferencesKey("currency-key")
         val stateBudgetPreferenceKey = stringPreferencesKey("state-budget-key")
+        val hideAmountPreferenceKey = booleanPreferencesKey("hide-amount-key")
         val spentPercentPreferenceKey = floatPreferencesKey("spent-percent-key")
 
         fun requestUpdateData(context: Context, receiverClass: Class<*>) {
@@ -75,6 +78,9 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
 
     @Inject
     lateinit var databaseRepository: SpendsRepository
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
 
     override fun onUpdate(
         context: Context,
@@ -120,6 +126,7 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
             val spentFromDailyBudget = databaseRepository.getSpentFromDailyBudget().first()
             val dailyBudget = databaseRepository.getDailyBudget().first()
             val currency = databaseRepository.getCurrency().first()
+            val isHidden = settingsRepository.isHidingAmounts().first()
 
             val finishDateReached = finishDate !== null && finishDate.time <= Date().time
             val earlyFinishDateReached =
@@ -194,6 +201,7 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
                         preferences.toMutablePreferences()
                             .apply {
                                 this[todayBudgetPreferenceKey] = finalBudgetValue.toString()
+                                this[hideAmountPreferenceKey] = isHidden
                                 this[currencyPreferenceKey] = currency.value.toString()
                                 this[stateBudgetPreferenceKey] =
                                     if (newBudget >= BigDecimal.ZERO) {

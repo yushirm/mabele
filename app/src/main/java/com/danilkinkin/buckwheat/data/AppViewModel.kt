@@ -113,6 +113,15 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setExchangeRate(rate) }
     }
 
+    val isHidingAmounts = settingsRepository.isHidingAmounts().asLiveData()
+
+    fun setHidingAmounts(on: Boolean, onSaved: () -> Unit) {
+        viewModelScope.launch {
+            settingsRepository.setHidingAmounts(on)
+            onSaved()
+        }
+    }
+
     val basket = settingsRepository.getBasket().asLiveData()
 
     fun changeBasket(change: (List<BasketItem>) -> List<BasketItem>) {

@@ -10,6 +10,7 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Hide amounts outside the app** (0.43.0). Off by default, next to the app lock. The widget shows dots, the tile only says Mabele, and the list of recent apps stays blank on Android 13 and up.
 - **Your year** (0.42.0). In Past budgets. What you spent, where most of it went, the biggest spend, the most expensive day and what each month cost.
 - **One tag over time** (0.42.0). Search for a tag, and see what went to it each month.
 - **Tag by tag** (0.42.0). The summary puts each tag next to the same point last time, and a past budget next to the one before it.

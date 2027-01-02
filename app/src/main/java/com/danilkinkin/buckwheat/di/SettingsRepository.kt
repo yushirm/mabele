@@ -40,6 +40,9 @@ val hourlyPayStoreKey = stringPreferencesKey("hourlyPay")
 val weekRecapStoreKey = booleanPreferencesKey("weekRecap")
 val billReminderStoreKey = booleanPreferencesKey("billReminder")
 
+/** No amounts on the widget, the tile and in the list of recent apps. */
+val hideAmountsStoreKey = booleanPreferencesKey("hideAmounts")
+
 val appLockStoreKey = booleanPreferencesKey("appLock")
 
 enum class TUTORIAL_STAGE {
@@ -131,6 +134,12 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setWeekRecap(on: Boolean) {
         context.settingsDataStore.edit { it[weekRecapStoreKey] = on }
+    }
+
+    fun isHidingAmounts() = context.settingsDataStore.data.map { it[hideAmountsStoreKey] ?: false }
+
+    suspend fun setHidingAmounts(on: Boolean) {
+        context.settingsDataStore.edit { it[hideAmountsStoreKey] = on }
     }
 
     fun isAppLockOn() = context.settingsDataStore.data.map { it[appLockStoreKey] ?: false }

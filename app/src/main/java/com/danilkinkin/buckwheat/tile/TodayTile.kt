@@ -10,6 +10,7 @@ import com.danilkinkin.buckwheat.MainActivity
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.util.numberFormat
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,7 +25,8 @@ import java.math.BigDecimal
 import javax.inject.Inject
 
 /** What the tile says. [left] is null when the app has to work out the day first. */
-fun tileText(context: Context, left: BigDecimal?, currency: ExtendCurrency): String {
+fun tileText(context: Context, left: BigDecimal?, currency: ExtendCurrency, isHidden: Boolean = false): String {
+    if (isHidden) return context.getString(R.string.app_name)
     if (left == null) return context.getString(R.string.tile_open_app)
 
     val amount = numberFormat(context, left.abs(), currency).trim()
@@ -40,6 +42,9 @@ fun tileText(context: Context, left: BigDecimal?, currency: ExtendCurrency): Str
 class TodayTile : TileService() {
     @Inject
     lateinit var spendsRepository: SpendsRepository
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var showing: Job? = null
@@ -58,10 +63,12 @@ class TodayTile : TileService() {
             // Again after every change, because a spend can be logged from a notification in the same panel
             budgetDataStore.data.collect {
                 val left = spendsRepository.leftToday()
+                val isHidden = settingsRepository.isHidingAmounts().first()
 
                 show(
-                    tileText(this@TodayTile, left, spendsRepository.getCurrency().first()),
-                    hasMoney = left != null && left.signum() > 0,
+                    tileText(this@TodayTile, left, spendsRepository.getCurrency().first(), isHidden),
+                    // Whether it's lit says something too
+                    hasMoney = !isHidden && left != null && left.signum() > 0,
                 )
             }
         }
