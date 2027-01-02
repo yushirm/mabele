@@ -33,6 +33,10 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.util.PreUpPostDownNestedScrollConnection
 import com.danilkinkin.buckwheat.util.SwipeableState
 import com.danilkinkin.buckwheat.util.swipeable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -91,7 +95,20 @@ class ModalBottomSheetState(
 
     suspend fun hide(result: Map<String, Any?>) {
         callback(result)
-        animateTo(ModalBottomSheetValue.Hidden)
+
+        // What's in it can get another height on the way, like a summary that goes on to the next budget.
+        // That stops the animation, and would leave the sheet open.
+        repeat(5) {
+            try {
+                animateTo(ModalBottomSheetValue.Hidden)
+            } catch (e: CancellationException) {
+                // Only the animation was stopped, unless whoever asked is gone too
+                currentCoroutineContext().ensureActive()
+            }
+            if (!isVisible) return
+            delay(50)
+        }
+        snapTo(ModalBottomSheetValue.Hidden)
     }
 
     suspend fun hide() {
