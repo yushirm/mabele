@@ -23,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.ai.AI_SHEET
+import com.danilkinkin.buckwheat.analytics.LASTS_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
@@ -49,6 +50,7 @@ import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
+import com.danilkinkin.buckwheat.payoff.PAY_OFF_SHEET
 import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
@@ -382,6 +384,9 @@ fun Wallet(
                                         ) { open(BILLS_SHEET) },
                                         MenuRow(R.drawable.ic_goal, R.string.goals) { open(GOALS_SHEET) },
                                         MenuRow(R.drawable.ic_people, R.string.owed, R.string.owed_words) { open(OWED_SHEET) },
+                                        MenuRow(R.drawable.ic_arrow_down, R.string.pay_off, R.string.pay_off_words) {
+                                            open(PAY_OFF_SHEET)
+                                        },
                                     ),
                                 ),
                                 MenuGroup(
@@ -394,7 +399,10 @@ fun Wallet(
                                         MenuRow(R.drawable.ic_search, R.string.find_spends, R.string.find_spends_words) {
                                             open(FIND_SPENDS_SHEET)
                                         }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
-                                        MenuRow(R.drawable.ic_clock, R.string.past_budgets, R.string.past_budgets_words) {
+                                        MenuRow(R.drawable.ic_clock, R.string.lasts, R.string.lasts_words) {
+                                            open(LASTS_SHEET)
+                                        }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
+                                        MenuRow(R.drawable.ic_calendar, R.string.past_budgets, R.string.past_budgets_words) {
                                             open(PAST_BUDGETS_SHEET)
                                         }.takeIf { pastBudgets.isNotEmpty() },
                                     ),

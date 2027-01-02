@@ -175,7 +175,7 @@ fun CanIBuySheet(
                     // Without a name, nobody knows later what it was
                     enabled = name.isNotBlank(),
                     onClick = {
-                        spendsViewModel.addWish(Wish(name.trim(), price))
+                        spendsViewModel.addWish(Wish(name.trim(), price, LocalDate.now()))
                         priceText = ""
                         name = ""
                     },
@@ -189,7 +189,10 @@ fun CanIBuySheet(
             wishes.forEach { wish ->
                 ButtonRow(
                     text = wish.name,
-                    description = now?.let { shortAnswer(it.canIBuy(wish.price)) },
+                    description = listOfNotNull(
+                        now?.let { shortAnswer(it.canIBuy(wish.price)) },
+                        wish.daysWaiting(LocalDate.now())?.let { stringResource(R.string.wish_still, it) },
+                    ).joinToString("\n").ifEmpty { null },
                     iconInset = false,
                     endCaption = money(wish.price),
                     endContent = {

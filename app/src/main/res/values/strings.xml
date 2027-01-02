@@ -642,6 +642,44 @@
   <string name="budgets_words">second holiday trip switch another</string>
   <string name="export_words">spreadsheet excel save file</string>
   <string name="ai_words">claude chatgpt statement import bank</string>
+  <string name="wish_still">On the list for %1$d days. Still want it?</string>
+  <string name="untagged">Without a tag</string>
+  <string name="untagged_none">Everything has a tag</string>
+  <plurals name="untagged_left">
+    <item quantity="one">%d left. What was this for?</item>
+    <item quantity="other">%d left. What was this for?</item>
+  </plurals>
+  <string name="untagged_skip">Skip this one</string>
+  <string name="bills_found">Is this a subscription?</string>
+  <string name="bills_found_description">The same amount, about the same day, three months in a row.</string>
+  <string name="bills_found_add">Tap to make it a bill</string>
+  <string name="pay_off">Pay off a debt</string>
+  <string name="pay_off_words">loan credit card interest extra</string>
+  <string name="pay_off_debt">What do you still owe?</string>
+  <string name="pay_off_rate">Interest per year</string>
+  <string name="pay_off_month">What you pay a month</string>
+  <string name="pay_off_extra">And if you paid this much more?</string>
+  <string name="pay_off_with_extra">With %1$s more a month</string>
+  <string name="pay_off_done">Done in %1$s</string>
+  <plurals name="pay_off_times">
+    <item quantity="one">After %d payment</item>
+    <item quantity="other">After %d payments</item>
+  </plurals>
+  <string name="pay_off_interest">%1$s of interest until then</string>
+  <string name="pay_off_saves">That saves you %1$s</string>
+  <string name="pay_off_never">It never gets paid off like this. The interest is as much as what you pay.</string>
+  <string name="pay_off_hint">Interest is added once a month here, and fees aren\'t in it. So your lender\'s number can be a little different.</string>
+  <string name="lasts">How long it lasts</string>
+  <string name="lasts_words">electricity petrol fuel dog food again run out</string>
+  <string name="lasts_description">From how often you buy it again. What you bought last isn\'t finished yet, so it isn\'t in the cost.</string>
+  <string name="lasts_none">Once you\'ve bought something three times with the same tag, like electricity or petrol, you\'ll see here how long it lasts.</string>
+  <plurals name="lasts_days">
+    <item quantity="one">Lasts about %d day</item>
+    <item quantity="other">Lasts about %d days</item>
+  </plurals>
+  <string name="lasts_until">Until about %1$s</string>
+  <string name="lasts_was">Should be finished since %1$s</string>
+  <string name="lasts_per_day">%1$s a day</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

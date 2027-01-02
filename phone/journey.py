@@ -756,6 +756,41 @@ def change_several():
     settled("185")
 
 @step
+def tag_the_untagged():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    back()
+    tap("Without a tag")
+    find("What was this for?")
+    shot("untagged")
+    print("SCREEN untagged", texts())
+    tap("Lunch", exact=True)
+    tap(find("Undo"))
+    find("What was this for?")
+
+@step
+def pay_off_a_debt():
+    open_app()
+    wallet()
+    scroll_and_tap("Pay off a debt")
+    typed("What do you still owe?", "1000")
+    typed("Interest per year", "12")
+    typed("What you pay a month", "500")
+    typed("And if you paid this much more?", "600")
+    back()
+    scroll_to("With 600 more a month")
+    shot("pay_off")
+    print("SCREEN pay off", texts())
+    # 1000 + 10 - 500, + 5.10 - 500, + 0.15. And in one go it's only the first 10.
+    find("15.25 of interest")
+    find("That saves you 5.25")
+    open_app()
+    wallet()
+    scroll_and_tap("How long it lasts")
+    find("bought something three times")
+
+@step
 def no_spend_days():
     open_app()
     wallet()

@@ -54,6 +54,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
+import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -103,6 +104,7 @@ fun FindSpends(
     val tags = remember(current, currency, pastBudgets, month) {
         tagTotals(current, currency, pastBudgets, month)
     }
+    val untaggedCount = remember(current, currency, pastBudgets) { untagged(current, currency, pastBudgets).size }
     val tag = tags.find { it.tag.equals(query.trim(), ignoreCase = true) }?.tag
     val spends = found.filter { it.transaction.type == TransactionType.SPENT }
 
@@ -222,6 +224,14 @@ fun FindSpends(
             }
             LazyColumn(Modifier.padding(bottom = LocalWindowInsets.current.calculateBottomPadding())) {
                 if (query.isBlank()) {
+                    if (untaggedCount > 0 && month == null) item("untagged") {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_label),
+                            text = stringResource(R.string.untagged),
+                            description = pluralStringResource(R.plurals.found_spends, untaggedCount, untaggedCount),
+                            onClick = { appViewModel.openSheet(PathState(UNTAGGED_SHEET)) },
+                        )
+                    }
                     if (tags.isNotEmpty()) item("tags") {
                         Text(
                             text = stringResource(R.string.all_tags),

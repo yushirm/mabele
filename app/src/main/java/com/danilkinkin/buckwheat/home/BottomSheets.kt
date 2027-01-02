@@ -12,6 +12,8 @@ import com.danilkinkin.buckwheat.ai.AI_SHEET
 import com.danilkinkin.buckwheat.ai.AiSheet
 import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
 import com.danilkinkin.buckwheat.ai.CheckListSheet
+import com.danilkinkin.buckwheat.analytics.LASTS_SHEET
+import com.danilkinkin.buckwheat.analytics.LastsSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
@@ -49,10 +51,14 @@ import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.goals.GoalsSheet
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.history.FindSpends
+import com.danilkinkin.buckwheat.history.UNTAGGED_SHEET
+import com.danilkinkin.buckwheat.history.UntaggedSheet
 import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.onboarding.Onboarding
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.owed.OwedSheet
+import com.danilkinkin.buckwheat.payoff.PAY_OFF_SHEET
+import com.danilkinkin.buckwheat.payoff.PayOffSheet
 import com.danilkinkin.buckwheat.quick.QUICK_SHEET
 import com.danilkinkin.buckwheat.quick.QuickSheet
 import com.danilkinkin.buckwheat.recalcBudget.RECALCULATE_DAILY_BUDGET_SHEET
@@ -181,6 +187,19 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = FIND_SPENDS_SHEET) {
         FindSpends(spendsViewModel = spendsViewModel)
+    }
+
+    // Opens from finding a spend, so it comes after it
+    BottomSheetWrapper(name = UNTAGGED_SHEET) {
+        UntaggedSheet(spendsViewModel, appViewModel)
+    }
+
+    BottomSheetWrapper(name = PAY_OFF_SHEET) {
+        PayOffSheet(spendsViewModel)
+    }
+
+    BottomSheetWrapper(name = LASTS_SHEET) {
+        LastsSheet(spendsViewModel)
     }
 
     BottomSheetWrapper(name = WHOLE_PERIOD_SHEET) {
