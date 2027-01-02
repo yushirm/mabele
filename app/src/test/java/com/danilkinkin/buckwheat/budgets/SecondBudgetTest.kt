@@ -3,6 +3,7 @@ package com.danilkinkin.buckwheat.budgets
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.lifecycle.asLiveData
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.await
@@ -161,7 +162,7 @@ class SecondBudgetTest {
         repository.addBudget("Holiday", BigDecimal(2000), today.plusDays(3).toDate())
         spend(150, "Lunch")
 
-        val everyday = repository.getParkedBudgets().first().single()
+        val everyday = repository.getParkedBudgets().asLiveData().await().single()
         assertEquals(listOf("Lunch"), everyday.spends.map { it.comment })
         assertEquals(0, everyday.period.amount.compareTo(BigDecimal(1000)))
         // What was put in a goal counts, whichever budget it came from
