@@ -77,6 +77,7 @@ private fun WorkOutButton(
 @Composable
 private fun SpeakButton(appViewModel: AppViewModel, spendsViewModel: SpendsViewModel): Boolean {
     val tags by spendsViewModel.tags.observeAsState(emptyList())
+    val shops by spendsViewModel.shopTags.observeAsState(emptyList())
     val context = LocalContext.current
     val listen = remember {
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -87,7 +88,7 @@ private fun SpeakButton(appViewModel: AppViewModel, spendsViewModel: SpendsViewM
     val listener = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) {
             val said = it.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
-            val spend = readSaid(said, tags)
+            val spend = readSaid(said, tags, shops)
 
             if (spend == null) appViewModel.showSnackbar(context.getString(R.string.speak_no_amount, said))
             else appViewModel.spendLink.value = spend

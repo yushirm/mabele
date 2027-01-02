@@ -36,6 +36,11 @@ import com.danilkinkin.buckwheat.owed.PaidBack
 import com.danilkinkin.buckwheat.owed.minus
 import com.danilkinkin.buckwheat.owed.readDebts
 import com.danilkinkin.buckwheat.owed.writeDebts
+import com.danilkinkin.buckwheat.quick.ShopTag
+import com.danilkinkin.buckwheat.quick.readFavourites
+import com.danilkinkin.buckwheat.quick.readShopTags
+import com.danilkinkin.buckwheat.quick.writeFavourites
+import com.danilkinkin.buckwheat.quick.writeShopTags
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -59,6 +64,7 @@ import javax.inject.Inject
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 val currencyStoreKey = stringPreferencesKey("currency")
 val restedBudgetDistributionMethodStoreKey = stringPreferencesKey("restedBudgetDistributionMethod")
@@ -70,6 +76,12 @@ val tagLimitsStoreKey = stringPreferencesKey("tagLimits")
 
 /** What to buy later. Missing when there's nothing. */
 val wishesStoreKey = stringPreferencesKey("wishes")
+
+/** Which shop goes with which tag, as JSON. Missing when there are none. */
+val shopTagsStoreKey = stringPreferencesKey("shopTags")
+
+/** What's always above the keypad, as JSON. Missing when there's nothing. */
+val favouritesStoreKey = stringPreferencesKey("favourites")
 
 /** What to save for, as JSON. Missing when there's nothing. */
 val goalsStoreKey = stringPreferencesKey("goals")
@@ -90,10 +102,18 @@ val startPeriodDateStoreKey = longPreferencesKey("startPeriodDate")
 val finishPeriodDateStoreKey = longPreferencesKey("finishPeriodDate")
 val finishPeriodActualDateStoreKey = longPreferencesKey("finishPeriodActualDate")
 
+/** Long enough for a second tap, and for forgetting that you did it already. */
+private const val JUST_NOW = 5 * 60 * 1000L
+
 private const val HOUR = 60 * 60 * 1000L
 
-/** The old tags by uid, and the old limits. */
-data class RenamedTag(val tags: Map<Int, String>, val limits: TagLimits)
+/** The old tags by uid, the old limits, and everything else that had the tag in it. */
+data class RenamedTag(
+    val tags: Map<Int, String>,
+    val limits: TagLimits,
+    val shopTags: String?,
+    val favourites: String?,
+)
 
 class SpendsRepository @Inject constructor(
     @ApplicationContext val context: Context,
@@ -154,12 +174,25 @@ class SpendsRepository @Inject constructor(
             .associate { it.uid to it.comment }
         transactionDao.setTags(old.mapValues { to.trim() })
 
-        return RenamedTag(old, changeTagLimits { it.renamed(from, to) })
+        fun renamed(tag: String) = if (tag.trim().equals(from.trim(), ignoreCase = true)) to.trim() else tag
+
+        return RenamedTag(
+            tags = old,
+            limits = changeTagLimits { it.renamed(from, to) },
+            shopTags = changeText(shopTagsStoreKey) { text ->
+                writeShopTags(readShopTags(text).map { it.copy(tag = renamed(it.tag)) })
+            },
+            favourites = changeText(favouritesStoreKey) { text ->
+                writeFavourites(readFavourites(text).map { it.copy(comment = renamed(it.comment)) })
+            },
+        )
     }
 
     suspend fun undoRename(renamed: RenamedTag) {
         transactionDao.setTags(renamed.tags)
         changeTagLimits { renamed.limits }
+        changeText(shopTagsStoreKey) { renamed.shopTags }
+        changeText(favouritesStoreKey) { renamed.favourites }
     }
 
     fun getTagLimits() = context.budgetDataStore.data.map { TagLimits.read(it[tagLimitsStoreKey]) }
@@ -171,23 +204,56 @@ class SpendsRepository @Inject constructor(
     /** Only one of them, if it's in there twice. */
     suspend fun removeWish(wish: Wish) = changeWishes { it - wish }
 
-    private suspend fun changeWishes(change: (List<Wish>) -> List<Wish>) =
+    private suspend fun changeWishes(change: (List<Wish>) -> List<Wish>) {
         changeText(wishesStoreKey) { writeWishes(change(readWishes(it))) }
+    }
 
-    /** Reads and writes in one go, so two changes at once can't undo each other. Null takes it out. */
-    private suspend fun changeText(key: Preferences.Key<String>, change: (String?) -> String?) {
+    /**
+     * Reads and writes in one go, so two changes at once can't undo each other. Null takes it out.
+     * Returns what was there before.
+     */
+    private suspend fun changeText(key: Preferences.Key<String>, change: (String?) -> String?): String? {
+        var before: String? = null
+
         context.budgetDataStore.edit {
-            val text = change(it[key])
+            before = it[key]
+            val text = change(before)
             if (text == null) it.remove(key) else it[key] = text
         }
+
+        return before
     }
+
+    // Logging faster
+
+    fun getShopTags() = context.budgetDataStore.data.map { readShopTags(it[shopTagsStoreKey]) }
+
+    suspend fun changeShopTags(change: (List<ShopTag>) -> List<ShopTag>) {
+        changeText(shopTagsStoreKey) { writeShopTags(change(readShopTags(it))) }
+    }
+
+    fun getFavourites() = context.budgetDataStore.data.map { readFavourites(it[favouritesStoreKey]) }
+
+    suspend fun changeFavourites(change: (List<UsualSpend>) -> List<UsualSpend>) {
+        changeText(favouritesStoreKey) { writeFavourites(change(readFavourites(it))) }
+    }
+
+    /** The newest spend with the same amount and tag, logged within a few minutes of this one. */
+    fun findTwin(spend: Transaction): Transaction? = transactionDao.getAllNow(TransactionType.SPENT)
+        .filter {
+            it.value.compareTo(spend.value) == 0 &&
+                    it.comment.trim().equals(spend.comment.trim(), ignoreCase = true) &&
+                    abs(it.date.time - spend.date.time) <= JUST_NOW
+        }
+        .maxByOrNull { it.uid }
 
     // Goals
 
     fun getGoals() = context.budgetDataStore.data.map { readGoals(it[goalsStoreKey]) }
 
-    suspend fun changeGoals(change: (List<Goal>) -> List<Goal>) =
+    suspend fun changeGoals(change: (List<Goal>) -> List<Goal>) {
         changeText(goalsStoreKey) { writeGoals(change(readGoals(it))) }
+    }
 
     /**
      * Sets money aside for a goal. It comes off every day left and not off today, like a bill that
@@ -207,8 +273,9 @@ class SpendsRepository @Inject constructor(
 
     fun getDebts() = context.budgetDataStore.data.map { readDebts(it[debtsStoreKey]) }
 
-    suspend fun changeDebts(change: (List<Debt>) -> List<Debt>) =
+    suspend fun changeDebts(change: (List<Debt>) -> List<Debt>) {
         changeText(debtsStoreKey) { writeDebts(change(readDebts(it))) }
+    }
 
     /** Pays back all or a part. With [log], the budget gets the money, or spends it. Null when it's gone already. */
     suspend fun payBack(debt: Debt, amount: BigDecimal, log: Boolean): PaidBack? {
@@ -259,8 +326,9 @@ class SpendsRepository @Inject constructor(
                 getBills().first().toSetAside(maxOf(from, finish.plusDays(1)), to)
     }
 
-    private suspend fun changeBills(change: (List<Bill>) -> List<Bill>) =
+    private suspend fun changeBills(change: (List<Bill>) -> List<Bill>) {
         changeText(billsStoreKey) { writeBills(change(readBills(it))) }
+    }
 
     /**
      * Keeps the bill for this budget and the ones after it. What it costs from today up to the end

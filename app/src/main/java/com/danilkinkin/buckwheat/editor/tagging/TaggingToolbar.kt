@@ -38,6 +38,7 @@ import com.danilkinkin.buckwheat.editor.EditMode
 import com.danilkinkin.buckwheat.editor.EditStage
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.editor.FocusController
+import com.danilkinkin.buckwheat.quick.isSameAs
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.observeLiveData
 
@@ -60,7 +61,10 @@ fun TaggingToolbar(
     val context = LocalContext.current
     val calories by caloriesViewModel.lastMonth.observeAsState(emptyList())
     val spends by spendsViewModel.usualSpends.observeAsState(emptyList())
-    val usualSpends = if (isCalories) usualCalories(calories) else spends
+    val favourites by spendsViewModel.favourites.observeAsState(emptyList())
+    // The last one is next to the keypad, so your own are
+    val usualSpends = if (isCalories) usualCalories(calories) else
+        spends.filter { spend -> favourites.none { it.isSameAs(spend) } } + favourites
     val moneyCurrency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val currency = if (isCalories) CALORIES_UNIT else moneyCurrency
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)

@@ -52,6 +52,7 @@ fun Keyboard(
     val mode by editorViewModel.mode.observeAsState(EditMode.ADD)
     val isRefund by editorViewModel.isRefund.observeAsState(false)
     val refundSaved = stringResource(R.string.refund_saved)
+    val loggedTwice = stringResource(R.string.logged_twice)
     val refundTooBig = stringResource(R.string.refund_too_big)
     val undo = stringResource(R.string.remove_spent_undo)
     val currentRawSpent by editorViewModel.rawSpentValue.observeAsState("")
@@ -378,8 +379,17 @@ fun Keyboard(
                                             )
                                             spendsViewModel.addSpent(newVersionOfSpent)
                                         } else {
-                                            spendsViewModel.addSpent(
-                                                Transaction(
+                                            spendsViewModel.logSpent(
+                                                onTwice = { undoSpend ->
+                                                    appViewModel.showSnackbar(
+                                                        message = loggedTwice,
+                                                        actionLabel = undo,
+                                                        duration = SnackbarDuration.Long,
+                                                    ) {
+                                                        if (it == SnackbarResult.ActionPerformed) undoSpend()
+                                                    }
+                                                },
+                                                spend = Transaction(
                                                     type = if (editorViewModel.isMoneyIn.value == true) {
                                                         TransactionType.MONEY_IN
                                                     } else {

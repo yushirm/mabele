@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.quick.tagFor
 import com.danilkinkin.buckwheat.util.toLocalDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -80,6 +81,7 @@ class AiViewModel @Inject constructor(
             statementInstructions(
                 currency = spendsRepository.getCurrency().first().value,
                 tags = spendsRepository.getAllTags().asFlow().first(),
+                shops = spendsRepository.getShopTags().first(),
                 start = start.toLocalDate(),
                 today = LocalDate.now(),
             )
@@ -120,9 +122,10 @@ class AiViewModel @Inject constructor(
 
         val start = spendsRepository.getStartPeriodDate().first()!!.toLocalDate()
         val tags = spendsRepository.getAllTags().asFlow().first()
+        val shops = spendsRepository.getShopTags().first()
         val inside = list.spends.within(start, LocalDate.now()).map { spend ->
             // Coffee and coffee would be two tags
-            spend.copy(tag = tags.find { it.trim().equals(spend.tag, ignoreCase = true) } ?: spend.tag)
+            spend.copy(tag = shops.tagFor(spend.tag) ?: tags.find { it.trim().equals(spend.tag, ignoreCase = true) } ?: spend.tag)
         }
         val checked = checkSpends(
             inside,

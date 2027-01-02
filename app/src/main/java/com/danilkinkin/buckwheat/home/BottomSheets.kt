@@ -49,6 +49,8 @@ import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.onboarding.Onboarding
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.owed.OwedSheet
+import com.danilkinkin.buckwheat.quick.QUICK_SHEET
+import com.danilkinkin.buckwheat.quick.QuickSheet
 import com.danilkinkin.buckwheat.recalcBudget.RECALCULATE_DAILY_BUDGET_SHEET
 import com.danilkinkin.buckwheat.recalcBudget.RecalcBudget
 import com.danilkinkin.buckwheat.settings.*
@@ -181,6 +183,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = BILLS_SHEET) {
         BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
+    }
+
+    BottomSheetWrapper(name = QUICK_SHEET) {
+        QuickSheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = GOALS_SHEET) {

@@ -181,7 +181,11 @@ class Reminder @Inject constructor(
 
     /** Logs the reply, or says why it couldn't. */
     suspend fun log(text: String) {
-        val said = readSaid(text, spendsRepository.spendsInThisCurrency().map { it.comment }.distinct())
+        val said = readSaid(
+            text = text,
+            tags = spendsRepository.spendsInThisCurrency().map { it.comment }.distinct(),
+            shops = spendsRepository.getShopTags().first(),
+        )
         val title = when {
             said == null -> context.getString(R.string.reply_no_amount)
             spendsRepository.leftToday() == null -> context.getString(R.string.reply_open_first)
