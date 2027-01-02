@@ -1,0 +1,10 @@
+* More than one budget, like for a holiday
+* Just track what you spend, without a budget
+* Does it match your bank?
+* Weekends can get more, and a buffer for surprises
+* Spread a big spend, add a note or a photo, divide a slip over tags
+* Change several spends at once
+* Says when a tag is nearly at its limit
+* No-spend days, and bills that went up
+* A widget for what's coming up
+* A tidier budget screen, with a search
