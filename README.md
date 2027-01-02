@@ -36,6 +36,9 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Set money aside for bills and subscriptions
 - [x] Save for something, and see what to put in each month
 - [x] Keep track of who owes whom
+- [x] Add up a shopping basket, and see what that leaves before paying
+- [x] Keep favourites above the keypad, and give every shop its own tag
+- [x] Look back at a whole year
 - [x] Ask an AI about the budget, and let it turn a bank statement into spends
 
 ## With an AI
