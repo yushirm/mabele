@@ -362,20 +362,20 @@ class SheetsTest {
     fun payingInParts() {
         show(CAN_I_BUY_SHEET)
         val (price, name) = compose.onAllNodes(hasSetTextAction()).let { it[0] to it[1] }
-        price.performTextReplacement("100")
+        price.performTextReplacement("89.99")
         name.performTextReplacement("Shoes")
         settle()
 
         scrollTo("Pay for it in parts").performClick()
         settle()
-        // 100 / 3 = 33.34, three times
-        compose.onNodeWithText("That's R100.02 in all").assertExists()
+        // 89.99 / 3, rounded up, three times
+        compose.onNodeWithText("That's R90 in all").assertExists()
         compose.onNodeWithText("Save").performClick()
 
         spendsViewModel.bills.observeForever { }
         settleUntil {
             spendsViewModel.bills.value ==
-                    listOf(Bill("Shoes", BigDecimal("33.34"), LocalDate.now(), HowOften.MONTH, times = 3))
+                    listOf(Bill("Shoes", BigDecimal("30.00"), LocalDate.now(), HowOften.MONTH, times = 3))
         }
     }
 
