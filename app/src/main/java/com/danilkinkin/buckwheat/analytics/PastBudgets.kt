@@ -46,6 +46,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.bills.BillsCard
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
@@ -72,8 +73,15 @@ fun PastBudgets(
     val context = LocalContext.current
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
 
+    val current by spendsViewModel.spends.observeAsState(emptyList())
+    val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+
     PastBudgetsLayout(title = stringResource(R.string.past_budgets), onClose = onClose) {
         val spentADay = remember(pastBudgets) { spentADay(pastBudgets) }
+        val spentAMonth = remember(current, currency, pastBudgets) { spentAMonth(current, currency, pastBudgets) }
+        if (spentAMonth.isNotEmpty()) {
+            SpentAMonthCard(spentAMonth, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
         if (spentADay.isNotEmpty()) SpentADayCard(spentADay, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 
         pastBudgets.forEach { budget ->

@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import com.danilkinkin.buckwheat.MainActivity
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.SettingsRepository
@@ -206,6 +207,7 @@ class Reminder @Inject constructor(
 
         val recap = weekRecap(spendsRepository.spendsInThisCurrency(), LocalDate.now()) ?: return
         val currency = spendsRepository.getCurrency().first()
+        val bills = spendsRepository.billsBetween(LocalDate.now(), LocalDate.now().plusDays(6))
         fun money(amount: BigDecimal) =
             numberFormat(context, amount.setScale(0, RoundingMode.HALF_EVEN), currency).trim()
 
@@ -223,6 +225,9 @@ class Reminder @Inject constructor(
                     }
                 },
                 recap.topTag?.let { context.getString(R.string.recap_most, it) },
+                if (bills.isEmpty()) null else context.getString(
+                    R.string.recap_bills, bills.joinToString { it.comment }, money(bills.total()),
+                ),
             ).joinToString(" ").ifEmpty {
                 context.resources.getQuantityString(R.plurals.found_spends, recap.count, recap.count)
             },

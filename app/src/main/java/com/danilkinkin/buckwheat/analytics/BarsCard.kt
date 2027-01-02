@@ -29,6 +29,8 @@ import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toLocalDate
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 private const val MOST_BUDGETS = 6
@@ -70,6 +72,47 @@ fun spentADay(pastBudgets: List<PastBudget>): List<SpentADay> {
         }
         .takeIf { it.size > 1 }
         .orEmpty()
+}
+
+data class SpentAMonth(val month: YearMonth, val total: BigDecimal)
+
+/**
+ * What the last months cost without the bills, whatever budgets they were in. The newest first, and
+ * only in [currency]. Empty with less than two, because there's nothing to compare.
+ */
+fun spentAMonth(
+    current: List<Transaction>,
+    currency: ExtendCurrency,
+    pastBudgets: List<PastBudget>,
+): List<SpentAMonth> =
+    (current.filter { it.type == TransactionType.SPENT } + pastBudgets.filter { it.currency == currency }.flatMap { it.spends })
+        .groupBy { YearMonth.from(it.date.toLocalDate()) }
+        .map { (month, spends) -> SpentAMonth(month, spends.total()) }
+        .filter { it.total.signum() > 0 }
+        .sortedByDescending { it.month }
+        .take(MOST_BUDGETS)
+        .takeIf { it.size > 1 }
+        .orEmpty()
+
+/** January 2027 */
+fun nameOf(month: YearMonth): String = month.format(DateTimeFormatter.ofPattern("LLLL yyyy"))
+
+@Composable
+fun SpentAMonthCard(months: List<SpentAMonth>, currency: ExtendCurrency, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val most = months.maxOf { it.total }
+
+    BarsCard(
+        title = stringResource(R.string.spent_a_month),
+        bars = months.map {
+            Bar(
+                label = nameOf(it.month),
+                value = numberFormat(context, it.total.setScale(0, RoundingMode.HALF_EVEN), currency).trim(),
+                share = it.total.divide(most, 4, RoundingMode.HALF_EVEN).toFloat(),
+            )
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable

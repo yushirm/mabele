@@ -148,6 +148,12 @@ fun BillsSheet(
             }
 
             if (active.isNotEmpty()) Heading(stringResource(R.string.bills_all))
+            val perMonth = active.map { it.first }.perMonth()
+            if (active.size > 1 && perMonth.signum() > 0) Text(
+                text = stringResource(R.string.bills_per_month, money(perMonth), money(perMonth * BigDecimal(12))),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            )
             active.forEach { (bill, next) ->
                 ButtonRow(
                     text = bill.name,

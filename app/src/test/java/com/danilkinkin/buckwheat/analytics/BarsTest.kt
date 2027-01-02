@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.analytics
 
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.PastBudget
@@ -49,4 +50,29 @@ class BarsTest {
 
     @Test
     fun oneIsNothingToCompare() = assertEquals(0, spentADay(listOf(budget(1, 10, 500), budget(11, 20, 0))).size)
+
+    @Test
+    fun monthsGoThroughBudgets() {
+        fun spend(amount: Int, month: Int, day: Int) =
+            Transaction(TransactionType.SPENT, BigDecimal(amount), LocalDate.of(2026, month, day).toDate())
+
+        fun past(vararg spends: Transaction, currency: String = "ZAR") =
+            PastBudget(BudgetPeriod(BigDecimal(1000), currency, day(1), day(2), null), spends.toList())
+
+        val rand = ExtendCurrency.getInstance("ZAR")
+        val months = spentAMonth(
+            current = listOf(spend(40, 7, 1), spend(5, 7, 31)),
+            currency = rand,
+            pastBudgets = listOf(
+                past(spend(100, 6, 30), spend(60, 7, 1)),
+                past(spend(7, 7, 2), currency = "EUR"),
+                // Bills aren't in it
+                past(spend(50, 6, 1), spend(900, 6, 1).copy(type = TransactionType.BILL)),
+            ),
+        )
+
+        // 40 + 5 + 60, and 100 + 50
+        assertEquals(listOf("2026-07 105", "2026-06 150"), months.map { "${it.month} ${it.total}" })
+        assertEquals(0, spentAMonth(listOf(spend(40, 7, 1)), rand, emptyList()).size)
+    }
 }

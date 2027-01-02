@@ -169,6 +169,15 @@ class SpendsRepository @Inject constructor(
     /** What the current budget set aside for bills, one for every time a bill goes off. */
     fun getSetAside(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.BILL)
 
+    /** What goes off in these days, this budget and what comes after it. */
+    suspend fun billsBetween(from: LocalDate, to: LocalDate): List<Transaction> = withContext(Dispatchers.IO) {
+        val finish = getFinishPeriodDate().first()?.toLocalDate()?.takeIf { isBudgetRunning() } ?: from.minusDays(1)
+
+        // In this budget, one may be skipped
+        transactionDao.getAllNow(TransactionType.BILL).filter { it.date.toLocalDate() in from..minOf(to, finish) } +
+                getBills().first().toSetAside(maxOf(from, finish.plusDays(1)), to)
+    }
+
     private suspend fun changeBills(change: (List<Bill>) -> List<Bill>) {
         context.budgetDataStore.edit {
             val text = writeBills(change(readBills(it[billsStoreKey])))

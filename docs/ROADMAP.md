@@ -10,6 +10,8 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Look at one month** (0.37.0). In Find a spend, pick a month and see what went to each tag, or search in it. Past budgets show what each month cost, whatever budgets it was in.
+- **What your bills come to** (0.37.0). In an average month and in a year. The Monday look back also says which bills go off that week.
 - **Bills and subscriptions** (0.36.0). Tell it about rent, insurance and streaming once. Their money is set aside when a budget starts, so today's amount is really yours to spend, and there's nothing to log when they go off. Not this time gives the money back for once.
 - **The widgets work again** (0.35.1). Since 0.30.0 they only showed the loading picture, because building with the newer tools left out something Android needs to draw them. The phone check now reads the amount on the widget, and so can a screen reader.
 - **Answer the reminder** (0.35.0). Tap Log it on the evening reminder and type 45 lunch. It's logged without opening the app, and the notification says what it did.
