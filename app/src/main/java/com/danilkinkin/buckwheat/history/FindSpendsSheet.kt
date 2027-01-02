@@ -61,6 +61,9 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.taglook.TagLook
+import com.danilkinkin.buckwheat.taglook.of
+import com.danilkinkin.buckwheat.taglook.withEmoji
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.shareText
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -82,6 +85,7 @@ fun FindSpends(
     val closed by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val parked by spendsViewModel.parkedBudgets.observeAsState(emptyList())
     val pastBudgets = closed + parked
+    val looks by spendsViewModel.tagLooks.observeAsState(emptyList())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     var query by rememberSaveable { mutableStateOf("") }
@@ -243,7 +247,7 @@ fun FindSpends(
                     items(tags) {
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_label),
-                            text = it.tag,
+                            text = withEmoji(it.tag),
                             description = limits[it.tag]?.takeIf { _ -> it.currency == currency && month == null }?.let { limit ->
                                 stringResource(
                                     R.string.tag_limit_used,
@@ -314,10 +318,13 @@ fun FindSpends(
         weekLimit = weekLimits[tag],
         currency = currency,
         otherTags = tags.map { it.tag } - tag,
-        onSave = save@{ newName, limit, weekLimit ->
+        look = looks.of(tag) ?: TagLook(tag),
+        onSave = save@{ newName, limit, weekLimit, look ->
             isRenaming = false
             if (limit != limits[tag]) spendsViewModel.setTagLimit(tag, limit)
             if (weekLimit != weekLimits[tag]) spendsViewModel.setWeekLimit(tag, weekLimit)
+            // Before the new name, because the look goes along with that
+            if (look != (looks.of(tag) ?: TagLook(tag))) spendsViewModel.setTagLook(look)
             if (newName == tag) return@save
 
             query = newName

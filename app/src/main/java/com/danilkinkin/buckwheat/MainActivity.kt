@@ -29,6 +29,7 @@ import androidx.lifecycle.lifecycleScope
 import com.danilkinkin.buckwheat.backup.AutoBackup
 import com.danilkinkin.buckwheat.base.balloon.BalloonProvider
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.dao.StorageDao
 import com.danilkinkin.buckwheat.di.migrateToDataStore
 import com.danilkinkin.buckwheat.home.MainScreen
@@ -39,6 +40,7 @@ import com.danilkinkin.buckwheat.lock.LockScreen
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.share.sharedText
 import com.danilkinkin.buckwheat.share.spendLink
+import com.danilkinkin.buckwheat.taglook.LocalTagLooks
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.ThemeMode
 import com.danilkinkin.buckwheat.ui.syncTheme
@@ -79,6 +81,7 @@ class MainActivity : ComponentActivity() {
     lateinit var lock: AppLock
 
     private val appViewModel: AppViewModel by viewModels()
+    private val spendsViewModel: SpendsViewModel by viewModels()
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -160,9 +163,13 @@ class MainActivity : ComponentActivity() {
                 BuckwheatTheme {
                     OverrideLocalize {
                         BalloonProvider {
+                            // Not before everything is ready, because making this one starts looking at the day
+                            val tagLooks by spendsViewModel.tagLooks.observeAsState(emptyList())
+
                             CompositionLocalProvider(
                                 LocalWindowSize provides widthSizeClass,
                                 LocalWindowInsets provides windowInsets,
+                                LocalTagLooks provides tagLooks,
                             ) {
                                 // Instead of the app and not over it, because dialogs would be on top
                                 if (lock.isLocked) {

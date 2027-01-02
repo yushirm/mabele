@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -40,8 +41,11 @@ import com.danilkinkin.buckwheat.ai.AI_SHEET
 import com.danilkinkin.buckwheat.ai.AiViewModel
 import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
 import com.danilkinkin.buckwheat.ai.ListProblem
+import com.danilkinkin.buckwheat.analytics.ALL_CARDS
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
+import com.danilkinkin.buckwheat.analytics.SUMMARY_CARDS_SHEET
 import com.danilkinkin.buckwheat.analytics.SUMMARY_PICTURE_SHEET
+import com.danilkinkin.buckwheat.analytics.SummaryCard
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.backup.AutoBackup
@@ -95,6 +99,7 @@ import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.swap.SWAP_SHEET
+import com.danilkinkin.buckwheat.taglook.TagLook
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -377,6 +382,38 @@ class SheetsTest {
             spendsViewModel.bills.value ==
                     listOf(Bill("Shoes", BigDecimal("33.34"), LocalDate.now(), HowOften.MONTH, times = 3))
         }
+    }
+
+    @Test
+    fun pickingTheSummary() {
+        show(SUMMARY_CARDS_SHEET)
+        appViewModel.summaryCards.observeForever { }
+
+        compose.onNodeWithContentDescription("Move Habits up").performClick()
+        settleUntil { appViewModel.summaryCards.value!![1].card == SummaryCard.HABITS }
+        compose.onAllNodes(isToggleable()).onFirst().performClick()
+        settleUntil { !appViewModel.summaryCards.value!!.first().isShown }
+
+        scrollTo("Put it back as it was").performClick()
+        settleUntil { appViewModel.summaryCards.value == ALL_CARDS }
+    }
+
+    @Test
+    fun emojiForATag() {
+        show(FIND_SPENDS_SHEET)
+        compose.onNodeWithText("Lunch").performClick()
+        settle()
+        compose.onNodeWithContentDescription("Change this tag").performClick()
+        settle()
+
+        // The name, two limits and then this
+        compose.onAllNodes(hasSetTextAction())[4].performTextReplacement("\uD83C\uDF54")
+        compose.onNodeWithContentDescription("Colour 3").performClick()
+        settle()
+        compose.onNodeWithText("Save").performClick()
+
+        spendsViewModel.tagLooks.observeForever { }
+        settleUntil { spendsViewModel.tagLooks.value == listOf(TagLook("Lunch", "\uD83C\uDF54", 2)) }
     }
 
     @Test

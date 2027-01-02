@@ -17,8 +17,10 @@ import com.danilkinkin.buckwheat.analytics.LastsSheet
 import com.danilkinkin.buckwheat.analytics.SPENDS_IN_SHEET
 import com.danilkinkin.buckwheat.analytics.SPENDS_IN_SPENDS
 import com.danilkinkin.buckwheat.analytics.SPENDS_IN_TITLE
+import com.danilkinkin.buckwheat.analytics.SUMMARY_CARDS_SHEET
 import com.danilkinkin.buckwheat.analytics.SUMMARY_PICTURE_SHEET
 import com.danilkinkin.buckwheat.analytics.SpendsIn
+import com.danilkinkin.buckwheat.analytics.SummaryCardsSheet
 import com.danilkinkin.buckwheat.analytics.SummaryPictureSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
@@ -205,7 +207,11 @@ fun BottomSheets(
         )
     }
 
-    // Opens from the summary
+    // These open from the summary
+    BottomSheetWrapper(name = SUMMARY_CARDS_SHEET) {
+        SummaryCardsSheet(appViewModel)
+    }
+
     BottomSheetWrapper(name = SUMMARY_PICTURE_SHEET) {
         SummaryPictureSheet(spendsViewModel)
     }

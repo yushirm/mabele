@@ -448,6 +448,13 @@ def favourites_and_shops():
     tap("Save", exact=True)
     find("KAUAI")
     shot("quick")
+    tap("Put it on your home screen")
+    time.sleep(2)
+    shot("home_icon")
+    print("SCREEN home icon", texts())
+    # The phone's own question
+    find("Add to home screen")
+    tap("Cancel", exact=True)
     open_app()
     tap("12 Coffee")
     time.sleep(1)
@@ -971,6 +978,33 @@ def calendar():
     shot("what_is_in_it")
     print("SCREEN in it", texts())
     find("spend")
+
+@step
+def pick_the_summary():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    tap("Lunch", exact=True)
+    tap("Change this tag")
+    scroll_to("Colour 3")
+    tap("Colour 3")
+    shot("tag_look")
+    tap("Save", exact=True)
+    open_app()
+    wallet()
+    scroll_and_tap("View analytics")
+    time.sleep(1.5)
+    scroll_to("Pick what's in the summary", tries=20)
+    shot("tag_color")
+    tap("Pick what's in the summary")
+    time.sleep(1)
+    for _ in range(3):
+        tap("Move Habits up") if is_there("Move Habits up") else None
+    shot("summary_cards")
+    print("SCREEN summary cards", texts())
+    scroll_and_tap("Put it back as it was")
+    time.sleep(1)
+    assert not is_there("Put it back as it was"), "It isn't as it was"
 
 @step
 def groups_and_a_picture():

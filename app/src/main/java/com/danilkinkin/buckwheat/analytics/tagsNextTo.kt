@@ -9,6 +9,7 @@ import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.taglook.withEmoji
 import com.danilkinkin.buckwheat.util.numberFormat
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -61,7 +62,7 @@ fun TagsNextToCard(
         title = stringResource(title),
         bars = tags.map {
             Bar(
-                label = it.tag,
+                label = withEmoji(it.tag),
                 value = stringResource(R.string.tag_was, money(it.now), money(it.before)),
                 share = it.now.divide(most, 4, RoundingMode.HALF_EVEN).toFloat(),
                 // Only from last time, and then there's nothing in it now

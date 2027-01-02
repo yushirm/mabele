@@ -51,6 +51,7 @@ import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.swappedStoreKey
 import com.danilkinkin.buckwheat.di.tagGroupsStoreKey
 import com.danilkinkin.buckwheat.di.tagLimitsStoreKey
+import com.danilkinkin.buckwheat.di.tagLooksStoreKey
 import com.danilkinkin.buckwheat.di.weekLimitsStoreKey
 import com.danilkinkin.buckwheat.di.weekendShareStoreKey
 import com.danilkinkin.buckwheat.di.wishesStoreKey
@@ -63,6 +64,7 @@ import com.danilkinkin.buckwheat.quick.readShopTags
 import com.danilkinkin.buckwheat.settingsDataStore
 import com.danilkinkin.buckwheat.shop.readPrices
 import com.danilkinkin.buckwheat.shop.readThings
+import com.danilkinkin.buckwheat.taglook.readTagLooks
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -85,7 +87,7 @@ private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
         shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey, bankAccountStoreKey,
         parkedStoreKey, budgetNameStoreKey, shoppingListStoreKey, pricesStoreKey, weekLimitsStoreKey, binStoreKey, tagGroupsStoreKey,
-        swappedStoreKey)
+        swappedStoreKey, tagLooksStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -303,6 +305,7 @@ class BackupRepository @Inject constructor(
         readBin(budget[binStoreKey] as String?)
         readPrices(budget[pricesStoreKey] as String?)
         readGroups(budget[tagGroupsStoreKey] as String?)
+        readTagLooks(budget[tagLooksStoreKey] as String?)
         readThings(budget[swappedStoreKey] as String?)
         readWishes(budget[wishesStoreKey] as String?)
         readBills(budget[billsStoreKey] as String?)

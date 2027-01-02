@@ -11,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.danilkinkin.buckwheat.analytics.PickedCard
 import com.danilkinkin.buckwheat.base.balloon.BalloonController
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.TUTORS
@@ -129,6 +130,12 @@ class AppViewModel @Inject constructor(
     }
 
     val hourlyPay = settingsRepository.getHourlyPay().asLiveData()
+
+    val summaryCards = settingsRepository.getSummaryCards().asLiveData()
+
+    fun setSummaryCards(cards: List<PickedCard>) {
+        viewModelScope.launch { settingsRepository.setSummaryCards(cards) }
+    }
 
     val askFirst = settingsRepository.getAskFirst().asLiveData()
 

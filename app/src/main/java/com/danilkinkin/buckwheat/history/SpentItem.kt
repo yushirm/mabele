@@ -16,6 +16,7 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.taglook.withEmoji
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.colorOnEditor
 import com.danilkinkin.buckwheat.util.*
@@ -73,7 +74,7 @@ fun SpentItem(
         if (transaction.comment.isNotEmpty()) {
             Text(
                 modifier = Modifier.padding( horizontal = 32.dp),
-                text = transaction.comment,
+                text = withEmoji(transaction.comment),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colorOnEditor.copy(alpha = 0.7f),
                 softWrap = true,

@@ -3,6 +3,7 @@ package com.danilkinkin.buckwheat.quick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,6 +47,7 @@ import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.taglook.of
 import com.danilkinkin.buckwheat.util.numberFormat
 
 const val QUICK_SHEET = "quick"
@@ -63,7 +65,9 @@ fun QuickSheet(
     val shops by spendsViewModel.shopTags.observeAsState(emptyList())
     var isAddingFavourite by remember { mutableStateOf(false) }
     var isAddingShop by remember { mutableStateOf(false) }
+    val looks by spendsViewModel.tagLooks.observeAsState(emptyList())
     val removed = stringResource(R.string.taken_off)
+    val noIcons = stringResource(R.string.put_on_home_screen_not)
     val undo = stringResource(R.string.remove_spent_undo)
 
     fun describe(spend: UsualSpend) =
@@ -105,7 +109,14 @@ fun QuickSheet(
                 }
             }
             favourites.forEach {
-                RemovableRow(text = describe(it)) {
+                val look = looks.of(it.comment)?.emoji?.takeIf { emoji -> emoji.isNotEmpty() }
+
+                RemovableRow(
+                    text = describe(it),
+                    onPutOnHomeScreen = {
+                        if (!putOnHomeScreen(context, it, describe(it), look)) appViewModel.showSnackbar(noIcons)
+                    },
+                ) {
                     spendsViewModel.removeFavourite(it)
                     offerUndo { spendsViewModel.addFavourite(it) }
                 }
@@ -164,17 +175,26 @@ private fun Part(title: Int, description: Int, add: Int, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun RemovableRow(text: String, tag: String? = null, onRemove: () -> Unit) = TextRow(
+private fun RemovableRow(text: String, tag: String? = null, onPutOnHomeScreen: (() -> Unit)? = null, onRemove: () -> Unit) = TextRow(
     text = text,
     iconInset = false,
     endCaption = tag,
     endContent = {
-        IconButton(onClick = onRemove) {
-            Icon(
-                painter = painterResource(R.drawable.ic_close),
-                contentDescription = stringResource(R.string.delete),
-                modifier = Modifier.size(18.dp),
-            )
+        Row {
+            if (onPutOnHomeScreen != null) IconButton(onClick = onPutOnHomeScreen) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_home),
+                    contentDescription = stringResource(R.string.put_on_home_screen),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            IconButton(onClick = onRemove) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.delete),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     },
 )

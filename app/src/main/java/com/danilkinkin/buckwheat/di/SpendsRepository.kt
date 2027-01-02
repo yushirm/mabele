@@ -81,6 +81,11 @@ import com.danilkinkin.buckwheat.swap.keyOf
 import com.danilkinkin.buckwheat.swap.readSwap
 import com.danilkinkin.buckwheat.swap.since
 import com.danilkinkin.buckwheat.swap.writeSwap
+import com.danilkinkin.buckwheat.taglook.TagLook
+import com.danilkinkin.buckwheat.taglook.readTagLooks
+import com.danilkinkin.buckwheat.taglook.renamed
+import com.danilkinkin.buckwheat.taglook.with
+import com.danilkinkin.buckwheat.taglook.writeTagLooks
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -150,6 +155,9 @@ val pricesStoreKey = stringPreferencesKey("prices")
 /** What went from one phone to the other, as JSON. Missing until something is swapped. See [compare]. */
 val swappedStoreKey = stringPreferencesKey("swapped")
 
+/** Emoji and colours, as JSON. Missing when every tag is plain. */
+val tagLooksStoreKey = stringPreferencesKey("tagLooks")
+
 /** See [com.danilkinkin.buckwheat.groups.TagGroup], as JSON. Missing when there are none. */
 val tagGroupsStoreKey = stringPreferencesKey("tagGroups")
 
@@ -200,6 +208,7 @@ data class RenamedTag(
     val favourites: String?,
     val weekLimits: TagLimits = TagLimits(),
     val groups: String? = null,
+    val looks: String? = null,
 )
 
 class SpendsRepository @Inject constructor(
@@ -272,6 +281,7 @@ class SpendsRepository @Inject constructor(
             groups = changeText(tagGroupsStoreKey) { text ->
                 writeGroups(readGroups(text).renamed(from, to))
             },
+            looks = changeText(tagLooksStoreKey) { text -> writeTagLooks(readTagLooks(text).renamed(from, to)) },
         )
     }
 
@@ -282,6 +292,13 @@ class SpendsRepository @Inject constructor(
         changeText(shopTagsStoreKey) { renamed.shopTags }
         changeText(favouritesStoreKey) { renamed.favourites }
         changeText(tagGroupsStoreKey) { renamed.groups }
+        changeText(tagLooksStoreKey) { renamed.looks }
+    }
+
+    fun getTagLooks() = context.budgetDataStore.data.map { readTagLooks(it[tagLooksStoreKey]) }
+
+    suspend fun setTagLook(look: TagLook) {
+        changeText(tagLooksStoreKey) { writeTagLooks(readTagLooks(it).with(look)) }
     }
 
     fun getTagGroups() = context.budgetDataStore.data.map { readGroups(it[tagGroupsStoreKey]) }
