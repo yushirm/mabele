@@ -682,7 +682,8 @@ class SheetsTest {
         compose.onNodeWithText("3 spends picked").assertIsDisplayed()
 
         compose.onNodeWithText("Delete").performClick()
-        settleUntil { spendsViewModel.spends.value!!.isEmpty() }
+        settleUntil { dao.getAllFromAllBudgets().none { it.type == TransactionType.SPENT } }
+        settle()
         compose.onNodeWithText("Nothing found").assertIsDisplayed()
     }
 }
