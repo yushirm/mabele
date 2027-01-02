@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.SpendsRepository
@@ -66,6 +67,7 @@ class AiViewModel @Inject constructor(
                     history = spendsRepository.getHistory().asFlow().first(),
                     limits = spendsRepository.getTagLimits().first(),
                     bills = spendsRepository.getSetAside().asFlow().first(),
+                    keptBack = spendsRepository.getKept().asFlow().first().total(),
                 ),
                 earlier = if (withEarlier) spendsRepository.getPastBudgets().asFlow().first() else emptyList(),
                 today = LocalDate.now(),

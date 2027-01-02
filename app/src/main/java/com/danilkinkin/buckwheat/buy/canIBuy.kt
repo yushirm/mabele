@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import com.danilkinkin.buckwheat.data.DayShares
 
 /** Where the budget stands right now. */
 data class MoneyNow(
@@ -14,13 +15,18 @@ data class MoneyNow(
     val today: LocalDate,
     /** The last day of the budget. */
     val finish: LocalDate,
+    val shares: DayShares = DayShares(),
 ) {
     val daysAfterToday get() = ChronoUnit.DAYS.between(today, finish).coerceAtLeast(0)
 
-    /** What every day after today gets, if today's amount is spent. */
+    private val sharesAfterToday get() = shares.between(today.plusDays(1), finish)
+
+    /** What every day after today gets, if today's amount is spent. With bigger weekends, what a weekday gets. */
     val perDay: BigDecimal
         get() = if (daysAfterToday == 0L) ZERO else
-            (left - leftToday.max(ZERO)).max(ZERO).divide(daysAfterToday.toBigDecimal(), 2, RoundingMode.HALF_EVEN)
+            perDay((left - leftToday.max(ZERO)).max(ZERO))
+
+    fun perDay(amount: BigDecimal): BigDecimal = amount.divide(sharesAfterToday, 2, RoundingMode.HALF_EVEN)
 }
 
 private val ZERO = BigDecimal("0.00")
@@ -49,12 +55,14 @@ fun MoneyNow.canIBuy(price: BigDecimal): CanIBuy {
     if (price <= forToday) return CanIBuy.Today(forToday - price)
 
     val saved = leftToday.max(ZERO)
-    val waiting = if (perDay.signum() == 0) null else
-        (price - saved).divide(perDay, 0, RoundingMode.CEILING).toLong().takeIf { it <= daysAfterToday }
+    // The first day on which the days before it, and the day itself, have enough together
+    val fitsFrom = if (perDay.signum() == 0) null else generateSequence(today.plusDays(1)) { it.plusDays(1) }
+        .takeWhile { it <= finish }
+        .firstOrNull { saved + perDay * shares.between(today.plusDays(1), it) >= price }
 
     return CanIBuy.Later(
         perDay = perDay,
-        perDayAfter = (left - price).divide(daysAfterToday.toBigDecimal(), 2, RoundingMode.HALF_EVEN),
-        fitsFrom = waiting?.let { today.plusDays(it) },
+        perDayAfter = perDay(left - price),
+        fitsFrom = fitsFrom,
     )
 }

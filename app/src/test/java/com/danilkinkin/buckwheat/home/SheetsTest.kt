@@ -49,6 +49,7 @@ import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
 import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.Repeat
@@ -81,6 +82,7 @@ import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.wallet.DAYS_SHEET
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import kotlinx.coroutines.runBlocking
@@ -621,5 +623,27 @@ class SheetsTest {
         compose.onNodeWithText("Your year").assertIsDisplayed()
         compose.onNodeWithText("Where most of it went").assertExists()
         compose.onNodeWithText("The biggest: R90, Lunch", substring = true).assertExists()
+    }
+
+    @Test
+    fun weekendsAndABuffer() {
+        show(DAYS_SHEET)
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("70")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.kept.value?.size == 1 }
+        settle()
+        scrollTo("R70 kept back now").assertIsDisplayed()
+
+        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("71")
+        settle()
+        compose.onNodeWithText("Use it").assertIsNotEnabled()
+        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("20")
+        settle()
+        scrollTo("Use it").performClick()
+        settleUntil { spendsViewModel.kept.value?.single()?.value?.compareTo(BigDecimal(50)) == 0 }
+
+        compose.onNodeWithText("2 times a weekday").performClick()
+        settleUntil { spendsViewModel.dayShares.value == DayShares(BigDecimal(2)) }
     }
 }

@@ -19,6 +19,7 @@ import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.buy.readWishes
 import com.danilkinkin.buckwheat.buy.writeWishes
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.TagLimits
@@ -83,6 +84,12 @@ val shopTagsStoreKey = stringPreferencesKey("shopTags")
 
 /** What's always above the keypad, as JSON. Missing when there's nothing. */
 val favouritesStoreKey = stringPreferencesKey("favourites")
+
+/** How much more a Saturday or Sunday gets. Missing when every day gets the same. */
+val weekendShareStoreKey = stringPreferencesKey("weekendShare")
+
+/** What every budget keeps back. Missing when nothing is. */
+val bufferStoreKey = stringPreferencesKey("buffer")
 
 /** What to save for, as JSON. Missing when there's nothing. */
 val goalsStoreKey = stringPreferencesKey("goals")
@@ -538,6 +545,8 @@ class SpendsRepository @Inject constructor(
             return
         }
 
+        giveBackBuffer()
+
         // Those bills are for the next budget
         if (!isFinished) dropBillsAfter(now)
 
@@ -558,10 +567,14 @@ class SpendsRepository @Inject constructor(
             .filter { it.date.toLocalDate() > day.toLocalDate() },
     )
 
-    suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date) {
+    /** [start] is for when the money came in some days ago. Those days are over, so what's left is for today and on. */
+    suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date, start: LocalDate? = null) {
         val oldFinishDate = getFinishPeriodDate().first()
+        val now = getCurrentDateUseCase()
+        val isEarlier = start != null && start < now.toLocalDate()
 
-        startBudget(newBudget, newFinishDate, getCurrentDateUseCase())
+        startBudget(newBudget, newFinishDate, if (isEarlier) start!!.toDate() else now)
+        if (isEarlier) setDailyBudget(whatBudgetForDay())
         updateRepeatDates(oldFinishDate)
     }
 
@@ -609,7 +622,8 @@ class SpendsRepository @Inject constructor(
         }
 
         changeSetAside(
-            add = getBills().first().toSetAside(startDate.toLocalDate(), newFinishDate.toLocalDate()),
+            add = getBills().first().toSetAside(startDate.toLocalDate(), newFinishDate.toLocalDate()) +
+                    listOfNotNull(getBuffer().first()?.let { Transaction(TransactionType.KEPT, it, startDate) }),
             drop = emptyList(),
         )
 
@@ -669,6 +683,7 @@ class SpendsRepository @Inject constructor(
 
         if (today <= finish) return false
 
+        giveBackBuffer()
         val amount = amountToRepeat()
         val rest = if (isRepeatWithRest().first()) howMuchBudgetRest() else BigDecimal.ZERO
 
@@ -749,6 +764,7 @@ class SpendsRepository @Inject constructor(
     suspend fun finishBudget(finishDate: Date) {
         // They didn't go off yet, so that money is still there
         dropBillsAfter(finishDate)
+        giveBackBuffer()
 
         context.budgetDataStore.edit {
             it[finishPeriodActualDateStoreKey] = finishDate.time
@@ -844,9 +860,12 @@ class SpendsRepository @Inject constructor(
             restBudget -= dailyBudget
         }
 
-        val whatBudgetForDay = restBudget
+        // The day this is for, and its part of every day from there to the end
+        val forDay = day.toLocalDate().plusDays(if (excludeCurrentDay) 1 else 0)
+        val shares = getDayShares().first()
+        val whatBudgetForDay = (restBudget * shares.of(forDay))
             .divide(
-                restDays.toBigDecimal().coerceAtLeast(BigDecimal(1)),
+                shares.between(forDay, finishPeriodDate.toLocalDate()).takeIf { it.signum() > 0 } ?: shares.of(forDay),
                 2,
                 RoundingMode.HALF_EVEN
             )
@@ -897,6 +916,16 @@ class SpendsRepository @Inject constructor(
             Date(min(getCurrentDateUseCase().time, finishPeriodDate.time)),
             lastChangeDailyBudgetDate
         ) - 1
+        val shares = getDayShares().first()
+        val today = getCurrentDateUseCase().toLocalDate()
+        val finish = finishPeriodDate.toLocalDate()
+        val lastDay = lastChangeDailyBudgetDate.toLocalDate()
+        // Counted in shares, which are days as long as every day gets the same
+        val skippedShares = shares.between(lastDay.plusDays(1), minOf(today, finish))
+        // From the last day that was worked out up to yesterday
+        val passedShares = shares.between(lastDay, minOf(today, finish).minusDays(1))
+        val sharesLeft = shares.between(today, finish)
+        val sharesSinceLastDay = shares.between(lastDay.plusDays(1), finish)
 
         var restBudget = budget - spent
 
@@ -904,23 +933,25 @@ class SpendsRepository @Inject constructor(
             restBudget - spentFromDailyBudget
         } else if (excludeSkippedPart) {
             restBudget
-                .minus(dailyBudget * skippedDays.toBigDecimal())
+                .minus((dailyBudget * passedShares).divide(shares.of(lastDay), 2, RoundingMode.HALF_EVEN))
                 .divide(
-                    (restDays).coerceAtLeast(1).toBigDecimal(),
+                    sharesLeft.coerceAtLeast(BigDecimal.ONE),
                     2,
                     RoundingMode.HALF_EVEN,
                 )
-                .multiply((skippedDays).coerceAtLeast(0).toBigDecimal())
+                .multiply(skippedShares)
+                .setScale(2, RoundingMode.HALF_EVEN)
                 .plus(dailyBudget - spentFromDailyBudget)
         } else {
             restBudget
                 .minus(dailyBudget)
                 .divide(
-                    (restDays + skippedDays - 1).coerceAtLeast(1).toBigDecimal(),
+                    sharesSinceLastDay.coerceAtLeast(BigDecimal.ONE),
                     2,
                     RoundingMode.HALF_EVEN,
                 )
-                .multiply((skippedDays).coerceAtLeast(0).toBigDecimal())
+                .multiply(skippedShares)
+                .setScale(2, RoundingMode.HALF_EVEN)
                 .plus(dailyBudget - spentFromDailyBudget)
         }
 
@@ -959,6 +990,16 @@ class SpendsRepository @Inject constructor(
             Date(min(getCurrentDateUseCase().time, finishPeriodDate.time)),
             lastChangeDailyBudgetDate
         ) - 1
+        val shares = getDayShares().first()
+        val today = getCurrentDateUseCase().toLocalDate()
+        val finish = finishPeriodDate.toLocalDate()
+        val lastDay = lastChangeDailyBudgetDate.toLocalDate()
+        // Counted in shares, which are days as long as every day gets the same
+        val skippedShares = shares.between(lastDay.plusDays(1), minOf(today, finish))
+        // From the last day that was worked out up to yesterday
+        val passedShares = shares.between(lastDay, minOf(today, finish).minusDays(1))
+        val sharesLeft = shares.between(today, finish)
+        val sharesSinceLastDay = shares.between(lastDay.plusDays(1), finish)
 
         var restBudget = budget - spent
 
@@ -966,20 +1007,24 @@ class SpendsRepository @Inject constructor(
             restBudget - spentFromDailyBudget
         } else if (excludeSkippedPart) {
             restBudget
-                .minus(dailyBudget * skippedDays.toBigDecimal())
+                .minus((dailyBudget * passedShares).divide(shares.of(lastDay), 2, RoundingMode.HALF_EVEN))
                 .divide(
-                    (restDays).coerceAtLeast(1).toBigDecimal(),
+                    sharesLeft.coerceAtLeast(BigDecimal.ONE),
                     2,
                     RoundingMode.HALF_EVEN,
                 )
+                .multiply(shares.of(today))
+                .setScale(2, RoundingMode.HALF_EVEN)
         } else {
             restBudget
                 .minus(dailyBudget)
                 .divide(
-                    (restDays + skippedDays - 1).coerceAtLeast(1).toBigDecimal(),
+                    sharesSinceLastDay.coerceAtLeast(BigDecimal.ONE),
                     2,
                     RoundingMode.HALF_EVEN,
                 )
+                .multiply(shares.of(today))
+                .setScale(2, RoundingMode.HALF_EVEN)
         }
 
         Log.d(
@@ -1010,12 +1055,83 @@ class SpendsRepository @Inject constructor(
 
         if (!isSameDay(lastChange, now)) return BigDecimal.ZERO
 
-        return amount.divide(
-            countDays(finishDate, now).coerceAtLeast(1).toBigDecimal(),
+        return shareOf(amount, now.toLocalDate(), finishDate.toLocalDate(), getDayShares().first())
+    }
+
+    private fun shareOf(amount: BigDecimal, day: LocalDate, finish: LocalDate, shares: DayShares): BigDecimal =
+        (amount * shares.of(day)).divide(
+            shares.between(day, finish).takeIf { it.signum() > 0 } ?: shares.of(day),
             2,
             RoundingMode.HALF_EVEN,
         )
+
+    /** What one share of the days after today gets, if nothing more is spent today. */
+    suspend fun perShareAfterToday(): BigDecimal {
+        val tomorrow = getCurrentDateUseCase().toLocalDate().plusDays(1)
+        val finish = getFinishPeriodDate().first()?.toLocalDate() ?: return BigDecimal.ZERO
+        val left = getBudget().first() - getSpent().first() - getSpentFromDailyBudget().first()
+
+        return left.divide(
+            getDayShares().first().between(tomorrow, finish).coerceAtLeast(BigDecimal.ONE), 2, RoundingMode.HALF_EVEN,
+        )
     }
+
+    // Days that aren't the same
+
+    fun getDayShares() = context.budgetDataStore.data.map { DayShares.read(it[weekendShareStoreKey]) }
+
+    /** Works out today again, if there's a budget. */
+    suspend fun setWeekendShare(share: BigDecimal) {
+        changeText(weekendShareStoreKey) { share.takeIf { it > BigDecimal.ONE }?.toPlainString() }
+
+        val workedOut = getLastChangeDailyBudgetDate().first() ?: return
+        if (isBudgetRunning() && isSameDay(workedOut, getCurrentDateUseCase())) updateDailyBudget(whatBudgetForDay())
+    }
+
+    // Kept back
+
+    /** What every new budget keeps back. Null when nothing is. */
+    fun getBuffer() = context.budgetDataStore.data.map { it[bufferStoreKey]?.toBigDecimal() }
+
+    /** What's left of it in this budget. At most one. */
+    fun getKept(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.KEPT)
+
+    /** For this budget too, when there is one. What was used already comes back in. */
+    suspend fun setBuffer(amount: BigDecimal?) {
+        changeText(bufferStoreKey) { amount?.toPlainString() }
+        if (!isBudgetRunning()) return
+
+        val before = transactionDao.getAllNow(TransactionType.KEPT)
+        transactionDao.deleteAll(before.map { it.uid })
+        if (amount != null) transactionDao.insert(Transaction(TransactionType.KEPT, amount, getCurrentDateUseCase()))
+        spreadSpending((amount ?: BigDecimal.ZERO) - before.total())
+    }
+
+    /** Gives it to today, because that's when the surprise is. Negative puts it back. */
+    suspend fun useBuffer(amount: BigDecimal) {
+        val kept = transactionDao.getAllNow(TransactionType.KEPT)
+        val left = kept.total() - amount
+        if (left.signum() < 0) return
+
+        transactionDao.deleteAll(kept.map { it.uid })
+        if (left.signum() > 0) transactionDao.insert(Transaction(TransactionType.KEPT, left, getCurrentDateUseCase()))
+
+        val isWorkedOut = getLastChangeDailyBudgetDate().first()?.let { isSameDay(it, getCurrentDateUseCase()) } == true
+        addToSpent(amount.negate())
+        // Otherwise it's in what the new day is worked out from
+        if (isWorkedOut) {
+            context.budgetDataStore.edit {
+                it[dailyBudgetStoreKey] = ((it[dailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + amount).toString()
+            }
+            updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
+        }
+    }
+
+    /** At the end of a budget it's just money that's left. Safe to call again. */
+    suspend fun giveBackBuffer() = changeSetAside(
+        add = emptyList(),
+        drop = transactionDao.getAllNow(TransactionType.KEPT),
+    )
 
     // Adds to today's amount instead of working it out again, to keep what was carried over to today
     private suspend fun addToBudget(amount: BigDecimal) {
@@ -1043,6 +1159,8 @@ class SpendsRepository @Inject constructor(
 
         this.transactionDao.insert(newTransaction)
 
+        val shares = getDayShares().first()
+
         if (newTransaction.isSpread) {
             spreadSpending(newTransaction.value)
             return
@@ -1060,12 +1178,12 @@ class SpendsRepository @Inject constructor(
                     val dailyBudget = it[dailyBudgetStoreKey]?.toBigDecimal()!!
                     val spent = it[spentStoreKey]?.toBigDecimal()!!
 
-                    val spreadDeltaSpentPerRestDays = newTransaction.value
-                        .divide(
-                            countDays(finishPeriodDate, getCurrentDateUseCase()).toBigDecimal(),
-                            2,
-                            RoundingMode.HALF_EVEN,
-                        )
+                    val spreadDeltaSpentPerRestDays = shareOf(
+                        newTransaction.value,
+                        getCurrentDateUseCase().toLocalDate(),
+                        finishPeriodDate.toLocalDate(),
+                        shares,
+                    )
 
                     Log.d(
                         "SpendsRepository",
@@ -1192,6 +1310,8 @@ class SpendsRepository @Inject constructor(
 
         this.transactionDao.deleteById(transactionForRemove.uid)
 
+        val shares = getDayShares().first()
+
         if (transactionForRemove.isSpread) {
             spreadSpending(transactionForRemove.value.negate())
             return
@@ -1209,12 +1329,12 @@ class SpendsRepository @Inject constructor(
                 val spent = it[spentStoreKey]?.toBigDecimal()!!
 
                 val restDays = countDays(finishPeriodDate, getCurrentDateUseCase())
-                val spreadDeltaSpentPerRestDays = transactionForRemove.value
-                    .divide(
-                        restDays.toBigDecimal(),
-                        2,
-                        RoundingMode.HALF_EVEN,
-                    )
+                val spreadDeltaSpentPerRestDays = shareOf(
+                    transactionForRemove.value,
+                    getCurrentDateUseCase().toLocalDate(),
+                    finishPeriodDate.toLocalDate(),
+                    shares,
+                )
 
                 Log.d(
                     "SpendsRepository",

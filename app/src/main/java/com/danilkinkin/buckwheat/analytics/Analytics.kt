@@ -74,6 +74,7 @@ fun Analytics(
     val topUps by spendsViewModel.topUps.observeAsState(emptyList())
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
+    val kept by spendsViewModel.kept.observeAsState(emptyList())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
@@ -149,7 +150,7 @@ fun Analytics(
                             val (today, before) = daily.partition { it.date.toLocalDate() >= LocalDate.now() }
                             val pace = if (periodFinished) null else paceOf(
                                 // The bills and what was spread have their own money, whatever the other days cost
-                                budget = wholeBudget - setAside.total() - spread.total(),
+                                budget = wholeBudget - setAside.total() - kept.total() - spread.total(),
                                 spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),

@@ -7,6 +7,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
 import java.time.LocalDate
+import com.danilkinkin.buckwheat.data.DayShares
 
 // Robolectric, because Android's JSON is only a stub without it
 @RunWith(RobolectricTestRunner::class)
@@ -74,5 +75,21 @@ class CanIBuyTest {
         assertEquals(null, writeWishes(emptyList()))
         assertEquals(emptyList<Wish>(), readWishes(null))
         assertTrue(runCatching { readWishes("""[{"name":"Free","price":"0"}]""") }.isFailure)
+    }
+
+    @Test
+    fun weekendsThatGetMore() {
+        // Friday 8 January, with a double Saturday and Sunday after it
+        val friday = LocalDate.of(2027, 1, 8)
+        val now = MoneyNow(money("500"), money("100"), friday, friday.plusDays(2), DayShares(BigDecimal(2)))
+
+        // 400 / 4 shares
+        assertEquals(money("100.00"), now.perDay)
+        // Today's 100 and Saturday's 200
+        val answer = now.canIBuy(money("300")) as CanIBuy.Later
+        assertEquals(friday.plusDays(1), answer.fitsFrom)
+        // 200 / 4
+        assertEquals(money("50.00"), answer.perDayAfter)
+        assertEquals(friday.plusDays(2), (now.canIBuy(money("301")) as CanIBuy.Later).fitsFrom)
     }
 }

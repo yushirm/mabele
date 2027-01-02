@@ -101,6 +101,10 @@ Money for a bill counts as spent from the moment it's set aside, also when the b
 
 A spend with `isSpread` goes into `spent` like one of an earlier day, whatever day it is. Anything new that asks whether a spend is from today has to look at it too.
 
+Days don't all get the same. Never divide by a number of days: use `DayShares`, where a weekday is 1 and a weekend day can be more. With even shares the sums come out exactly as they did before.
+
+Money that's kept back is one `KEPT` row, and its amount is in `spent` like a bill's. `giveBackBuffer` takes it out at the end of a budget.
+
 A whole list goes through `addAll`, not `addSpent` in a loop. It spreads the total once, so rounding doesn't add up.
 
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.

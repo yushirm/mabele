@@ -187,6 +187,10 @@ fun BottomSheets(
         BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
     }
 
+    BottomSheetWrapper(name = DAYS_SHEET) {
+        DaysSheet(spendsViewModel, appViewModel)
+    }
+
     BottomSheetWrapper(name = QUICK_SHEET) {
         QuickSheet(spendsViewModel, appViewModel)
     }

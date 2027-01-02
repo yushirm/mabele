@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import com.danilkinkin.buckwheat.bills.readBills
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.buy.readWishes
+import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.TagLimits
@@ -17,6 +18,7 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.billsStoreKey
 import com.danilkinkin.buckwheat.di.budgetStoreKey
+import com.danilkinkin.buckwheat.di.bufferStoreKey
 import com.danilkinkin.buckwheat.di.calorieTargetStoreKey
 import com.danilkinkin.buckwheat.di.currencyStoreKey
 import com.danilkinkin.buckwheat.di.dailyBudgetStoreKey
@@ -35,6 +37,7 @@ import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.spentStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.tagLimitsStoreKey
+import com.danilkinkin.buckwheat.di.weekendShareStoreKey
 import com.danilkinkin.buckwheat.di.wishesStoreKey
 import com.danilkinkin.buckwheat.goals.readGoals
 import com.danilkinkin.buckwheat.owed.readDebts
@@ -54,13 +57,13 @@ import javax.inject.Inject
 private const val APP = "mabele"
 
 /** Raise this when an older app couldn't read the file correctly any more. */
-private const val FORMAT = 3
+private const val FORMAT = 4
 
 private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
-        shopTagsStoreKey, favouritesStoreKey)
+        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -270,6 +273,8 @@ class BackupRepository @Inject constructor(
         readDebts(budget[debtsStoreKey] as String?)
         readShopTags(budget[shopTagsStoreKey] as String?)
         readFavourites(budget[favouritesStoreKey] as String?)
+        DayShares.read(budget[weekendShareStoreKey] as String?)
+        (budget[bufferStoreKey] as String?)?.let { require(it.toBigDecimal().signum() > 0) }
         // Either there is a budget with everything it needs, or there isn't one
         val present = REQUIRED_KEYS.count { it in budget }
         require(present == 0 || present == REQUIRED_KEYS.size)
