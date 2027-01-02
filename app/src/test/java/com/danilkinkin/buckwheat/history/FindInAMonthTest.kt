@@ -4,16 +4,17 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
@@ -23,6 +24,7 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.currencyStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
@@ -33,6 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-rZA-w360dp-h733dp-xhdpi")
@@ -57,6 +60,13 @@ class FindInAMonthTest {
 
     @Test
     fun picksOneMonth() {
+        // Months are only added up in the currency that's used now
+        runBlocking {
+            context.budgetDataStore.edit {
+                it.clear()
+                it[currencyStoreKey] = "ZAR"
+            }
+        }
         spend(40, "Lunch", month = 3)
         spend(70, "Fuel", month = 3)
         spend(25, "Lunch", month = 4)
@@ -85,8 +95,7 @@ class FindInAMonthTest {
         compose.onNodeWithText("Any month").performClick()
         compose.onNodeWithText("Lunch").performClick()
         waitForText("2 spends, R65")
-        // The list follows a moment after what's above it
-        compose.waitUntil(5000) { compose.onNodeWithText("Spent a month").isDisplayed() }
+        compose.onNodeWithText("Spent a month").assertIsDisplayed()
         compose.onNodeWithText("Biggest first").performClick()
         compose.onNode(hasSetTextAction()).performTextClearance()
 
