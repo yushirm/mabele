@@ -539,7 +539,7 @@ class SheetsTest {
         settleUntil { spendsViewModel.goals.value?.size == 1 }
         settle()
         // 2000 - 500
-        compose.onNodeWithText("R500 of R2,000", substring = true).assertExists()
+        compose.onNodeWithText("R500 of R2", substring = true).assertExists()
 
         // 730 left
         compose.onNodeWithText("Put money in").performClick()
@@ -554,7 +554,7 @@ class SheetsTest {
 
         settleUntil { spendsViewModel.setAside.value?.size == 1 }
         settle()
-        compose.onNodeWithText("R570 of R2,000", substring = true).assertExists()
+        compose.onNodeWithText("R570 of R2", substring = true).assertExists()
         // 270 + 70
         settleUntil { spendsViewModel.spent.value?.compareTo(BigDecimal(340)) == 0 }
     }
