@@ -8,10 +8,14 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.danilkinkin.buckwheat.settingsDataStore
+import com.danilkinkin.buckwheat.shop.BasketItem
+import com.danilkinkin.buckwheat.shop.readBasket
+import com.danilkinkin.buckwheat.shop.writeBasket
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import android.net.Uri
+import java.math.BigDecimal
 import java.time.LocalTime
 import java.util.Date
 
@@ -26,6 +30,12 @@ val reminderTimeStoreKey = intPreferencesKey("reminderTime")
 
 /** What one unit of another currency costs, as it was typed last. */
 val exchangeRateStoreKey = stringPreferencesKey("exchangeRate")
+
+/** What's in the shopping basket, as JSON. Missing when it's empty. */
+val basketStoreKey = stringPreferencesKey("basket")
+
+/** What an hour of work brings in, as it was typed. Only on this phone, and not in a backup. */
+val hourlyPayStoreKey = stringPreferencesKey("hourlyPay")
 
 val weekRecapStoreKey = booleanPreferencesKey("weekRecap")
 val billReminderStoreKey = booleanPreferencesKey("billReminder")
@@ -90,6 +100,25 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setExchangeRate(rate: String) {
         context.settingsDataStore.edit { it[exchangeRateStoreKey] = rate }
+    }
+
+    fun getBasket() = context.settingsDataStore.data.map { readBasket(it[basketStoreKey]) }
+
+    /** Reads and writes in one go, so two taps quickly after each other both count. */
+    suspend fun changeBasket(change: (List<BasketItem>) -> List<BasketItem>) {
+        context.settingsDataStore.edit {
+            val text = writeBasket(change(readBasket(it[basketStoreKey])))
+            if (text == null) it.remove(basketStoreKey) else it[basketStoreKey] = text
+        }
+    }
+
+    fun getHourlyPay() = context.settingsDataStore.data.map { it[hourlyPayStoreKey]?.toBigDecimal() }
+
+    /** Null forgets it. */
+    suspend fun setHourlyPay(pay: BigDecimal?) {
+        context.settingsDataStore.edit {
+            if (pay == null) it.remove(hourlyPayStoreKey) else it[hourlyPayStoreKey] = pay.toPlainString()
+        }
     }
 
     fun isBillReminderOn() = context.settingsDataStore.data.map { it[billReminderStoreKey] ?: false }

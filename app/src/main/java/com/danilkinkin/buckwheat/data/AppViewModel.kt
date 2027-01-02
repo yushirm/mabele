@@ -17,9 +17,11 @@ import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.effects.ConfettiController
 import com.danilkinkin.buckwheat.home.Shortcut
 import com.danilkinkin.buckwheat.share.SpendLink
+import com.danilkinkin.buckwheat.shop.BasketItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import java.math.BigDecimal
 
 data class SystemBarState (
     val statusBarColor: Color,
@@ -109,6 +111,18 @@ class AppViewModel @Inject constructor(
 
     fun setExchangeRate(rate: String) {
         viewModelScope.launch { settingsRepository.setExchangeRate(rate) }
+    }
+
+    val basket = settingsRepository.getBasket().asLiveData()
+
+    fun changeBasket(change: (List<BasketItem>) -> List<BasketItem>) {
+        viewModelScope.launch { settingsRepository.changeBasket(change) }
+    }
+
+    val hourlyPay = settingsRepository.getHourlyPay().asLiveData()
+
+    fun setHourlyPay(pay: BigDecimal?) {
+        viewModelScope.launch { settingsRepository.setHourlyPay(pay) }
     }
 
     /** Picked by pressing long on the app's icon. */

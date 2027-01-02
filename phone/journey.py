@@ -327,6 +327,64 @@ def can_i_buy_it():
     open_app()
     equal("185", today())
 
+def typed(field, text):
+    tap(field)
+    time.sleep(1)
+    shell(f"input text {text}")
+    time.sleep(0.5)
+
+@step
+def hours_of_work():
+    open_app()
+    wallet()
+    scroll_and_tap("Can I buy it?")
+    typed("What does it cost?", "225")
+    back()
+    scroll_and_tap("How long do I work for that?")
+    typed("What you take home in an hour", "100")
+    tap("Save", exact=True)
+    find("2 hours and 15 minutes of work")
+    shot("work_time")
+
+@step
+def basket():
+    open_app()
+    wallet()
+    scroll_and_tap("Shopping basket")
+    typed("Price", "30")
+    typed("What is it?", "Milk")
+    tap("Add", exact=True)
+    tap("One more: Milk")
+    typed("Price", "25")
+    tap("Add", exact=True)
+    # 2 times 30 and 25, out of the 185 for today
+    find("3 items, 85")
+    back()
+    shot("basket")
+    print("SCREEN basket", texts())
+    # Still there after leaving the app
+    open_app()
+    wallet()
+    scroll_and_tap("Shopping basket")
+    find("3 items, 85")
+    scroll_and_tap("Which is cheaper?")
+    time.sleep(1)
+    for index, text in enumerate(("45", "500", "60", "750")):
+        fields = [n for n in nodes() if n.kind == "EditText"]
+        tap(fields[index])
+        time.sleep(0.5)
+        shell(f"input text {text}")
+    back()
+    find("The second is 11% cheaper")
+    shot("cheaper")
+    back()
+    scroll_and_tap("Log it", exact=True)
+    time.sleep(1)
+    shot("basket_logged")
+    # On the keypad, and nothing is saved
+    open_app()
+    equal("185", today())
+
 def add_bill(name, amount):
     """Goes off tomorrow and then every month, because that's what the form starts with."""
     wallet()

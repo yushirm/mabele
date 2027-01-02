@@ -398,6 +398,50 @@
   <string name="bill_tomorrow">%1$s goes off tomorrow</string>
   <string name="bills_tomorrow">%1$s go off tomorrow</string>
   <string name="bill_tomorrow_text">%1$s. It\'s already set aside in your budget, so only check that it\'s in your account.</string>
+  <string name="basket">Shopping basket</string>
+  <string name="basket_description">Add the prices while you shop. You\'ll see what it comes to, and what that leaves, before you\'re at the till.</string>
+  <string name="basket_price">Price</string>
+  <string name="basket_add">Add</string>
+  <string name="basket_name">What is it? You can leave this empty</string>
+  <string name="basket_item">Item</string>
+  <string name="basket_times">%1$d × %2$s</string>
+  <string name="basket_less">One less: %1$s</string>
+  <string name="basket_more">One more: %1$s</string>
+  <plurals name="basket_total">
+    <item quantity="one">%1$d item, %2$s</item>
+    <item quantity="other">%1$d items, %2$s</item>
+  </plurals>
+  <string name="basket_empty">Empty it</string>
+  <string name="basket_emptied">The basket is empty</string>
+  <string name="cheaper">Which is cheaper?</string>
+  <string name="cheaper_description">Compare two packs of a different size</string>
+  <string name="cheaper_hint">Use the same kind of size for both, like grams, millilitres or pieces.</string>
+  <string name="cheaper_first">The first</string>
+  <string name="cheaper_second">The second</string>
+  <string name="cheaper_size">How much is in it</string>
+  <string name="cheaper_first_wins">The first is %1$d%% cheaper</string>
+  <string name="cheaper_second_wins">The second is %1$d%% cheaper</string>
+  <string name="cheaper_same">They cost the same</string>
+  <string name="cheaper_per_one">%1$s: %2$s each</string>
+  <string name="cheaper_per_hundred">%1$s: %2$s per 100</string>
+  <string name="work_time">That\'s %1$s of work</string>
+  <string name="work_time_ask">How long do I work for that?</string>
+  <string name="time_and_time">%1$s and %2$s</string>
+  <plurals name="working_days">
+    <item quantity="one">%1$d day</item>
+    <item quantity="other">%1$d days</item>
+  </plurals>
+  <plurals name="hours">
+    <item quantity="one">%1$d hour</item>
+    <item quantity="other">%1$d hours</item>
+  </plurals>
+  <plurals name="minutes">
+    <item quantity="one">%1$d minute</item>
+    <item quantity="other">%1$d minutes</item>
+  </plurals>
+  <string name="hourly_pay">In hours of work</string>
+  <string name="hourly_pay_label">What you take home in an hour</string>
+  <string name="hourly_pay_hint">It stays on this phone, and isn\'t in a backup. A day counts as 8 hours. Leave it empty to forget it.</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,6 +25,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -34,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -96,6 +99,8 @@ fun CanIBuySheet(
     var priceText by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     val price = readLimit(priceText)
+    val hourlyPay by appViewModel.hourlyPay.observeAsState()
+    var isTypingPay by rememberSaveable { mutableStateOf(false) }
     val removed = stringResource(R.string.wish_removed)
     val undo = stringResource(R.string.remove_spent_undo)
 
@@ -144,6 +149,13 @@ fun CanIBuySheet(
                 )
             } else if (price != null) {
                 AnswerCard(now.canIBuy(price), now, ::money)
+            }
+            if (price != null) TextButton(
+                onClick = { isTypingPay = true },
+                modifier = Modifier.padding(horizontal = 12.dp),
+            ) {
+                Text(hourlyPay?.let { stringResource(R.string.work_time, inWords(workTime(price, it))) }
+                    ?: stringResource(R.string.work_time_ask))
             }
             if (price != null) Row(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -198,10 +210,20 @@ fun CanIBuySheet(
             }
         }
     }
+
+    if (isTypingPay) HourlyPayDialog(
+        pay = hourlyPay,
+        currency = currency,
+        onSave = {
+            isTypingPay = false
+            appViewModel.setHourlyPay(it)
+        },
+        onClose = { isTypingPay = false },
+    )
 }
 
 @Composable
-private fun AnswerCard(answer: CanIBuy, now: MoneyNow, money: (BigDecimal) -> String) = Card(
+fun AnswerCard(answer: CanIBuy, now: MoneyNow, money: (BigDecimal) -> String) = Card(
     modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 24.dp, vertical = 8.dp),
@@ -244,6 +266,46 @@ private fun AnswerCard(answer: CanIBuy, now: MoneyNow, money: (BigDecimal) -> St
         )
         lines.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
     }
+}
+
+/** 2 hours and 15 minutes. Leaves out what's zero. */
+@Composable
+private fun inWords(time: WorkTime): String = listOf(
+    R.plurals.working_days to time.days,
+    R.plurals.hours to time.hours,
+    R.plurals.minutes to time.minutes,
+)
+    .filter { it.second > 0 }
+    .map { (words, count) -> pluralStringResource(words, count, count) }
+    .let { if (it.size < 2) it.joinToString() else stringResource(R.string.time_and_time, it[0], it[1]) }
+
+@Composable
+private fun HourlyPayDialog(pay: BigDecimal?, currency: ExtendCurrency, onSave: (BigDecimal?) -> Unit, onClose: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(pay?.stripTrailingZeros()?.toPlainString().orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.hourly_pay)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { if (AMOUNT.matches(it)) text = it },
+                label = { Text(stringResource(R.string.hourly_pay_label)) },
+                supportingText = { Text(stringResource(R.string.hourly_pay_hint)) },
+                suffix = { currency.value?.let { Text(it) } },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+        },
+        confirmButton = {
+            // Empty forgets it
+            TextButton(
+                enabled = readLimit(text) != null || (text.isEmpty() && pay != null),
+                onClick = { onSave(readLimit(text)) },
+            ) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

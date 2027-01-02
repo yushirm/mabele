@@ -10,6 +10,9 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Shopping basket** (0.39.0). Add prices while you shop, and see what it comes to and what that leaves before you're at the till. Log it puts the total on the keypad.
+- **Which is cheaper?** (0.39.0). In the basket. Type the price and size of two packs, and see which costs less for what's in it.
+- **In hours of work** (0.39.0). Can I buy it? also says how long you work for something, once you've typed what you take home in an hour. That number stays on the phone and isn't in a backup.
 - **A bill goes off tomorrow** (0.38.0). Turn it on in Bills and subscriptions. At six in the evening before, a notification says which bill and how much, in time to move money.
 - **Look at one month** (0.37.0). In Find a spend, pick a month and see what went to each tag, or search in it. Past budgets show what each month cost, whatever budgets it was in.
 - **What your bills come to** (0.37.0). In an average month and in a year. The Monday look back also says which bills go off that week.

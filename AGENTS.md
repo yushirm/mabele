@@ -66,6 +66,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `tile/` | Quick Settings tile |
 | `ai/` | The budget as a text for an AI, and reading back a list of spends: finding it, checking it for doubles, adding it |
 | `buy/` | Can I buy it: what a price does to the days left, and the list for later. Only looks, never changes the budget |
+| `shop/` | The shopping basket, and which of two packs is cheaper. Only adds up, never saves a spend |
 | `bills/` | Bills and subscriptions: the list, and what a budget sets aside for them |
 | `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
 | `lock/` | Asking for the phone's fingerprint or PIN before showing the app |

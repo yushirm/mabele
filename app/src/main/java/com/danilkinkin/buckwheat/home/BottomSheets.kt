@@ -48,6 +48,10 @@ import com.danilkinkin.buckwheat.onboarding.Onboarding
 import com.danilkinkin.buckwheat.recalcBudget.RECALCULATE_DAILY_BUDGET_SHEET
 import com.danilkinkin.buckwheat.recalcBudget.RecalcBudget
 import com.danilkinkin.buckwheat.settings.*
+import com.danilkinkin.buckwheat.shop.BASKET_SHEET
+import com.danilkinkin.buckwheat.shop.BasketSheet
+import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
+import com.danilkinkin.buckwheat.shop.CheaperSheet
 import com.danilkinkin.buckwheat.wallet.*
 import kotlinx.coroutines.launch
 import java.util.*
@@ -173,6 +177,14 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = BILLS_SHEET) {
         BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
+    }
+
+    BottomSheetWrapper(name = BASKET_SHEET) {
+        BasketSheet(spendsViewModel = spendsViewModel, appViewModel = appViewModel)
+    }
+
+    BottomSheetWrapper(name = CHEAPER_SHEET) {
+        CheaperSheet(spendsViewModel)
     }
 
     BottomSheetWrapper(name = CALORIES_SHEET) {

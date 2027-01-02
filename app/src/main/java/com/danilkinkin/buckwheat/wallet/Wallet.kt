@@ -42,6 +42,7 @@ import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
+import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
 import java.math.BigDecimal
@@ -326,6 +327,11 @@ fun Wallet(
                             icon = painterResource(R.drawable.ic_buy),
                             text = stringResource(R.string.can_i_buy),
                             onClick = { appViewModel.openSheet(PathState(CAN_I_BUY_SHEET)) },
+                        )
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_basket),
+                            text = stringResource(R.string.basket),
+                            onClick = { appViewModel.openSheet(PathState(BASKET_SHEET)) },
                         )
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_calendar),
