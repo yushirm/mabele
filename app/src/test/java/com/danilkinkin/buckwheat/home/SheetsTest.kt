@@ -122,9 +122,6 @@ import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-    }
-
-    @Test
 import java.util.Date
 
 /** Opens the real sheets, because a screen that works by itself can still crash inside one. */
