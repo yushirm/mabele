@@ -117,7 +117,10 @@ PICTURES = {
     "aside": pair(PINK, ("bills", 84), ("goals", 84)),
     "shop": pair(BRICK, ("basket", 84), ("cheaper", -420)),
     "back": pair(GREEN, ("analytics", 84), ("year", 84)),
-    "outside": pair(BLUE, ("widget", 84), ("tile", 84)),
+    "outside": pair(BLUE, ("coming_up", 84), ("tile", 84)),
+    "budgets": pair(PINK, ("second_budget", 84), ("budgets", 84)),
+    "check": pair(GREEN, ("bank", 84), ("several", 84)),
+    "details": pair(LIME, ("details", 84), ("slip", 84)),
     "release": page(1600, 560, BRICK, svg(1600, 560, field(1600, 560, 17, 46, 101, 16, 5))
         + '<h1 style="left:84px;top:64px;font-size:120px">Mabele</h1>'),
     "download": page(640, 136, LIME, '<p style="inset:0;text-align:center;line-height:132px;font-size:46px;font-weight:800;color:#2A0F08">'
