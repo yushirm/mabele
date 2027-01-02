@@ -31,9 +31,11 @@ import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.calories.CaloriesRow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
+import com.danilkinkin.buckwheat.keyboard.AskFirstRow
 import com.danilkinkin.buckwheat.lock.HideRow
 import com.danilkinkin.buckwheat.lock.LockRow
 import com.danilkinkin.buckwheat.quick.QUICK_SHEET
+import com.danilkinkin.buckwheat.reminder.BudgetEndRow
 import com.danilkinkin.buckwheat.reminder.RecapRow
 import com.danilkinkin.buckwheat.reminder.ReminderRow
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -79,6 +81,7 @@ fun Settings(
                 })
                 ReminderRow(activityResultRegistryOwner)
                 RecapRow(activityResultRegistryOwner)
+                BudgetEndRow(activityResultRegistryOwner)
                 DayEndRow()
                 LockRow()
                 HideRow()
@@ -88,6 +91,7 @@ fun Settings(
                     description = stringResource(R.string.quick_description),
                     onClick = { appViewModel.openSheet(PathState(QUICK_SHEET)) },
                 )
+                AskFirstRow()
                 CaloriesRow()
                 AiRow()
                 ExportEverythingRow(activityResultRegistryOwner)

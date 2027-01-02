@@ -17,13 +17,13 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 - Favourites as icons on the home screen.
 - A small 2 by 2 widget.
 - Sideways and tablet layout.
-- Buy now, pay later: instalments that go off as bills.
-- What if? Drag the daily amount, and see where the budget ends.
-- When a budget ends: a notification with how it went.
-- Ask me first, above an amount you pick.
 
 ## Done
 
+- **What if?** (0.57.0). In the budget. Drag what a day costs, and see what's left at the end, or the day it runs out.
+- **Pay in parts** (0.57.0). A bill can stop after a number of times, so instalments fit too. From Can I buy it?, one tap makes three parts of the price.
+- **Ask me first** (0.57.0). In Settings. Above an amount you pick, Mabele asks before it logs a spend.
+- **When a budget ends** (0.57.0). In Settings. The morning after, a notification says how it went.
 - **Calendar** (0.56.0). In the budget. Every month with what you spent each day, whatever budget it was in, and the bills that are still to come. Tap a day for the details.
 - **The same month last year** (0.56.0). On top of the calendar. In a month that isn't over, it compares up to the same day.
 - **Tap a bar** (0.56.0). Or a tag in the chart, to see which spends are in it.

@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
-private val MORNING = LocalTime.of(9, 0)
+internal val MORNING = LocalTime.of(9, 0)
 
 data class WeekRecap(
     val spent: BigDecimal,

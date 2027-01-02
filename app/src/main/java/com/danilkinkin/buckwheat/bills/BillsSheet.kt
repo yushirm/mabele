@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,8 @@ import java.time.LocalDate
 const val BILLS_SHEET = "bills"
 
 private const val DAY_AND_MONTH = "EEE d MMM"
+
+private val TIMES = Regex("""\d{0,3}""")
 
 @Composable
 fun BillsSheet(
@@ -196,7 +199,8 @@ fun BillsSheet(
                     text = bill.name,
                     description = stringResource(
                         R.string.bill_next, howOften(bill.howOften), prettyDate(next.toDate(), pattern = DAY_AND_MONTH),
-                    ) + (bill.was?.let { "\n" + was(bill, it, ::money) } ?: ""),
+                    ) + (bill.timesLeft(today)?.let { "\n" + pluralStringResource(R.plurals.bill_times_left, it, it) } ?: "") +
+                            (bill.was?.let { "\n" + was(bill, it, ::money) } ?: ""),
                     iconInset = false,
                     endCaption = money(bill.amount),
                     onClick = { editing = bill },
@@ -330,7 +334,10 @@ fun BillDialog(
     }
     val nextUp = start?.next(today) ?: today.plusDays(1)
     var day by remember { mutableStateOf(nextUp) }
-    var howOften by remember { mutableStateOf(bill?.howOften ?: HowOften.MONTH) }
+    var howOften by remember { mutableStateOf(start?.howOften ?: HowOften.MONTH) }
+    // The ones that are still to come
+    var timesText by remember { mutableStateOf(start?.timesLeft(nextUp)?.toString().orEmpty()) }
+    val times = timesText.toIntOrNull()?.takeIf { it > 0 && howOften != HowOften.ONCE }
     var isPickingDay by remember { mutableStateOf(false) }
     val amount = readLimit(amountText)
     val isTaken = taken.any { it.trim().equals(name.trim(), ignoreCase = true) }
@@ -371,6 +378,22 @@ fun BillDialog(
                         )
                     }
                 }
+                if (howOften != HowOften.ONCE) OutlinedTextField(
+                    value = timesText,
+                    onValueChange = { if (TIMES.matches(it)) timesText = it },
+                    label = { Text(stringResource(R.string.bill_times)) },
+                    supportingText = {
+                        Text(
+                            if (times == null || amount == null) stringResource(R.string.bill_times_hint)
+                            else stringResource(
+                                R.string.bill_times_total,
+                                numberFormat(LocalContext.current, amount * times.toBigDecimal(), currency).trim(),
+                            )
+                        )
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
             }
         },
         confirmButton = {
@@ -378,9 +401,12 @@ fun BillDialog(
                 enabled = name.isNotBlank() && !isTaken && amount != null,
                 onClick = {
                     // Not moved, so it keeps counting from its first day: the 31st stays the 31st
-                    val first = if (bill != null && day == nextUp && howOften == bill.howOften) bill.first else day
+                    val isNotMoved = bill != null && day == nextUp && howOften == bill.howOften
+                    val first = if (isNotMoved) bill!!.first else day
+                    // What went off already counts too
+                    val before = if (isNotMoved) bill!!.copy(times = null).between(first, day.minusDays(1)).size else 0
 
-                    onSave(Bill(name.trim(), amount!!, first, howOften))
+                    onSave(Bill(name.trim(), amount!!, first, howOften, times = times?.let { it + before }))
                 },
             ) { Text(stringResource(R.string.save)) }
         },

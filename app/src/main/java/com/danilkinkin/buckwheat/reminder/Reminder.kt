@@ -52,6 +52,10 @@ private const val BILLS_CHANNEL = "bills"
 private const val BILLS_NOTIFICATION = 3
 private const val BILLS_ACTION = "io.github.yushirm.mabele.BILLS"
 
+private const val END_CHANNEL = "budgetEnd"
+private const val END_NOTIFICATION = 4
+private const val END_ACTION = "io.github.yushirm.mabele.BUDGET_END"
+
 /** Early enough to still move money to the right account. */
 private val BILLS_TIME = LocalTime.of(18, 0)
 
@@ -81,6 +85,8 @@ class Reminder @Inject constructor(
             BILLS_ACTION,
             if (settingsRepository.isBillReminderOn().first()) nextReminder(now, BILLS_TIME) else null,
         )
+        // Every morning, because a budget can get another last day
+        setAlarm(END_ACTION, if (settingsRepository.isBudgetEndOn().first()) nextReminder(now, MORNING) else null)
     }
 
     private fun setAlarm(action: String, at: LocalDateTime?) {
@@ -238,6 +244,28 @@ class Reminder @Inject constructor(
         )
     }
 
+    /** The morning after. */
+    suspend fun budgetEnd() {
+        if (!settingsRepository.isBudgetEndOn().first()) return
+
+        val ended = spendsRepository.endedOn(dayNow().minusDays(1)) ?: return
+        fun money(amount: BigDecimal) =
+            numberFormat(context, amount.setScale(0, RoundingMode.HALF_EVEN), ended.currency).trim()
+
+        notify(
+            id = END_NOTIFICATION,
+            channel = END_CHANNEL,
+            channelName = R.string.budget_over,
+            title = context.getString(
+                if (ended.left.signum() >= 0) R.string.budget_over_left else R.string.budget_over_over, money(ended.left.abs()),
+            ),
+            text = listOfNotNull(
+                context.getString(R.string.budget_over_spent, money(ended.spent)),
+                ended.topTag?.let { context.getString(R.string.recap_most, it) },
+            ).joinToString(" "),
+        )
+    }
+
     /** The evening before. */
     suspend fun bills() {
         if (!settingsRepository.isBillReminderOn().first()) return
@@ -279,6 +307,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     REMIND_ACTION -> reminder.remind()
                     RECAP_ACTION -> reminder.recap()
                     BILLS_ACTION -> reminder.bills()
+                    END_ACTION -> reminder.budgetEnd()
                     LOG_ACTION -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY)?.let {
                         reminder.log(it.toString())
                         // They only update by themselves when the app closes, and it isn't open

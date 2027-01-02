@@ -40,6 +40,12 @@ val basketStoreKey = stringPreferencesKey("basket")
 /** What an hour of work brings in, as it was typed. Only on this phone, and not in a backup. */
 val hourlyPayStoreKey = stringPreferencesKey("hourlyPay")
 
+/** Saving a spend from this amount asks first. Missing when it never does. */
+val askFirstStoreKey = stringPreferencesKey("askFirst")
+
+/** Whether it says how a budget went, the morning after. */
+val budgetEndStoreKey = booleanPreferencesKey("budgetEnd")
+
 val weekRecapStoreKey = booleanPreferencesKey("weekRecap")
 val billReminderStoreKey = booleanPreferencesKey("billReminder")
 
@@ -134,6 +140,21 @@ class SettingsRepository @Inject constructor(
         context.settingsDataStore.edit {
             if (pay == null) it.remove(hourlyPayStoreKey) else it[hourlyPayStoreKey] = pay.toPlainString()
         }
+    }
+
+    /** From this amount, saving asks first. Null when it never does. */
+    fun getAskFirst() = context.settingsDataStore.data.map { it[askFirstStoreKey]?.toBigDecimal() }
+
+    suspend fun setAskFirst(amount: BigDecimal?) {
+        context.settingsDataStore.edit {
+            if (amount == null) it.remove(askFirstStoreKey) else it[askFirstStoreKey] = amount.toPlainString()
+        }
+    }
+
+    fun isBudgetEndOn() = context.settingsDataStore.data.map { it[budgetEndStoreKey] ?: false }
+
+    suspend fun setBudgetEnd(on: Boolean) {
+        context.settingsDataStore.edit { it[budgetEndStoreKey] = on }
     }
 
     fun isBillReminderOn() = context.settingsDataStore.data.map { it[billReminderStoreKey] ?: false }

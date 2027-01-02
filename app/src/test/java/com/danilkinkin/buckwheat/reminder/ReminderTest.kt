@@ -29,7 +29,9 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.GetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
+import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.settingsDataStore
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
@@ -284,5 +286,49 @@ class ReminderTest {
         settings.setBillReminder(false)
         reminder.schedule()
         assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    fun saysHowABudgetWent() = runBlocking {
+        val yesterday = LocalDate.now().minusDays(1)
+        spends.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
+        spends.addSpent(Transaction(TransactionType.SPENT, BigDecimal(300), yesterday.toDate(), "Groceries"))
+        spends.addSpent(Transaction(TransactionType.SPENT, BigDecimal(40), yesterday.toDate(), "Lunch"))
+        settings.setBudgetEnd(true)
+        reminder.budgetEnd()
+        // It isn't over
+        assertEquals(0, notifications.size())
+
+        context.budgetDataStore.edit {
+            it[startPeriodDateStoreKey] = yesterday.minusDays(5).toDate().time
+            it[finishPeriodDateStoreKey] = yesterday.plusDays(1).toDate().time - 1000
+        }
+        reminder.budgetEnd()
+        // 1000 - 300 - 40
+        assertEquals("Your budget is over, with R660 left", title())
+        assertEquals(
+            "You spent R340. Most of it went to Groceries.",
+            shadowOf(notifications.allNotifications.single()).contentText.toString(),
+        )
+
+        // The same when the next one started before anyone looked
+        notifications.cancelAll()
+        spends.setBudget(BigDecimal(500), LocalDate.now().plusDays(9).toDate())
+        reminder.budgetEnd()
+        assertEquals("Your budget is over, with R660 left", title())
+
+        settings.setBudgetEnd(false)
+        notifications.cancelAll()
+        reminder.budgetEnd()
+        assertEquals(0, notifications.size())
+    }
+
+    @Test
+    fun theEndOfABudgetIsLookedForInTheMorning() = runBlocking {
+        settings.setReminderTime(null)
+        settings.setBudgetEnd(true)
+        reminder.schedule()
+
+        assertEquals(LocalTime.of(9, 0), Date(alarms.scheduledAlarms.single().triggerAtMs).toLocalDateTime().toLocalTime())
     }
 }

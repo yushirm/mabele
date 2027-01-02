@@ -77,4 +77,18 @@ class BillTest {
         // A year and a month can't be compared
         assertNull(cost(1000).copy(howOften = HowOften.YEAR).after(up, day(6, 1)).was)
     }
+
+    @Test
+    fun instalmentsStop() {
+        val phone = bill(HowOften.MONTH, day(1, 31)).copy(times = 3)
+
+        assertEquals(listOf(day(1, 31), day(2, 28), day(3, 31)), phone.between(day(1, 1), day(12, 31)))
+        assertEquals(day(3, 31), phone.next(day(3, 1)))
+        assertEquals(null, phone.next(day(4, 1)))
+        assertEquals(listOf(3, 2, 1, 0), listOf(day(1, 1), day(2, 1), day(3, 31), day(4, 1)).map { phone.timesLeft(it) })
+        // Everything else goes on
+        assertEquals(null, bill(HowOften.MONTH, day(1, 31)).timesLeft(day(1, 1)))
+
+        assertEquals(listOf(phone), readBills(writeBills(listOf(phone))))
+    }
 }

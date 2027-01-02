@@ -820,6 +820,54 @@ def pay_off_a_debt():
     find("bought something three times")
 
 @step
+def what_if():
+    open_app()
+    wallet()
+    scroll_and_tap("What if?")
+    time.sleep(1)
+    shot("what_if")
+    print("SCREEN what if", texts())
+    find("left after")
+    slider = find("Drag what a day costs", last=True)
+    left, top, right, bottom = slider.bounds
+    swipe((left + right) // 2, slider.y, right - 40, slider.y)
+    shot("what_if_more")
+    print("SCREEN what if more", texts())
+    find("It runs out on")
+
+@step
+def pay_in_parts():
+    open_app()
+    wallet()
+    scroll_and_tap("Can I buy it?")
+    typed("What does it cost?", "300")
+    typed("What is it?", "Shoes")
+    back()
+    scroll_and_tap("Pay for it in parts")
+    time.sleep(1)
+    shot("in_parts")
+    print("SCREEN in parts", texts())
+    find("300 in all")
+    tap("Cancel", exact=True)
+
+@step
+def ask_me_first():
+    open_app()
+    settings()
+    scroll_and_tap("Ask me first")
+    typed("From this amount", "500")
+    tap("Save", exact=True)
+    open_app()
+    keys("600")
+    save()
+    find("are you sure?")
+    shot("ask_first")
+    print("SCREEN ask first", texts())
+    tap("Not yet")
+    open_app()
+    settled("185")
+
+@step
 def no_spend_days():
     open_app()
     wallet()

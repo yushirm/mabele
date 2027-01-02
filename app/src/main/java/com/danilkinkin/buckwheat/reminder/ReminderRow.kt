@@ -45,6 +45,15 @@ class ReminderViewModel @Inject constructor(
 
     val isBillReminderOn = settingsRepository.isBillReminderOn().asLiveData()
 
+    val isBudgetEndOn = settingsRepository.isBudgetEndOn().asLiveData()
+
+    fun setBudgetEnd(on: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setBudgetEnd(on)
+            reminder.schedule()
+        }
+    }
+
     fun setBillReminder(on: Boolean) {
         viewModelScope.launch {
             settingsRepository.setBillReminder(on)
@@ -133,6 +142,28 @@ fun RecapRow(
         description = R.string.recap_description,
         isOn = isOn,
         onSwitch = reminderViewModel::setRecap,
+    )
+}
+
+/** How a budget went, the morning after its last day. */
+@Composable
+fun BudgetEndRow(
+    activityResultRegistryOwner: ActivityResultRegistryOwner?,
+    reminderViewModel: ReminderViewModel = hiltViewModel(),
+    appViewModel: AppViewModel = hiltViewModel(),
+) {
+    if (activityResultRegistryOwner === null) return
+
+    val isOn by reminderViewModel.isBudgetEndOn.observeAsState(false)
+
+    NotificationRow(
+        activityResultRegistryOwner = activityResultRegistryOwner,
+        appViewModel = appViewModel,
+        icon = R.drawable.ic_balance_wallet,
+        text = R.string.budget_over,
+        description = R.string.budget_over_description,
+        isOn = isOn,
+        onSwitch = reminderViewModel::setBudgetEnd,
     )
 }
 

@@ -130,6 +130,12 @@ class AppViewModel @Inject constructor(
 
     val hourlyPay = settingsRepository.getHourlyPay().asLiveData()
 
+    val askFirst = settingsRepository.getAskFirst().asLiveData()
+
+    fun setAskFirst(amount: BigDecimal?) {
+        viewModelScope.launch { settingsRepository.setAskFirst(amount) }
+    }
+
     fun setHourlyPay(pay: BigDecimal?) {
         viewModelScope.launch { settingsRepository.setHourlyPay(pay) }
     }
