@@ -336,8 +336,8 @@ def can_i_buy_it():
     open_app()
     equal("185", today())
 
-def typed(field, text):
-    tap(field)
+def typed(field, text, **options):
+    tap(field, **options)
     time.sleep(1)
     shell(f"input text {text}")
     time.sleep(0.5)
@@ -682,11 +682,16 @@ def limit_a_tag():
 def nearly_at_a_limit():
     # The limit is 60, and 45 is gone
     open_app()
-    spend("5", tag="Lunch")
+    # Tags that were used before are ready to tap
+    keys("5")
+    tap("Lunch", exact=True)
+    save()
     find("Nearly at your limit: 10 left for Lunch")
     shot("near_limit")
     settled("180")
-    spend("12", tag="Lunch")
+    keys("12")
+    tap("Lunch", exact=True)
+    save()
     find("2 over your limit for Lunch")
     settled("168")
 
@@ -756,7 +761,7 @@ def no_spend_days():
     wallet()
     scroll_and_tap("Days and a buffer")
     scroll_to("How many days")
-    typed("How many days", "4")
+    typed("How many days", "4", exact=True)
     tap("Save", exact=True, last=True)
     time.sleep(1)
     shot("no_spend")
