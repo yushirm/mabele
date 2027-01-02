@@ -878,6 +878,10 @@
   <string name="news_51_pay_off">Pay off a debt, and see what paying a bit more saves.</string>
   <string name="news_50_menu">Everything in the budget is in groups now, with a search on top.</string>
   <string name="news_50_budgets">More than one budget, for a holiday or a party.</string>
+  <string name="bills_on_the_day">Take bills off on the day</string>
+  <string name="bills_on_the_day_description">What\'s left then looks like your bank: a bill comes off on the day it goes off, not before. What you can spend a day stays the same.</string>
+  <string name="left_for_bills">%1$s of it is for bills</string>
+  <string name="news_60_bills">Bills can come off what\'s left on the day they go off, like at your bank. Turn it on in Bills and subscriptions.</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

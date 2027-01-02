@@ -124,6 +124,12 @@ class AppViewModel @Inject constructor(
         }
     }
 
+    val isBillsOnTheDay = settingsRepository.isBillsOnTheDay().asLiveData()
+
+    fun setBillsOnTheDay(on: Boolean) {
+        viewModelScope.launch { settingsRepository.setBillsOnTheDay(on) }
+    }
+
     val basket = settingsRepository.getBasket().asLiveData()
 
     fun changeBasket(change: (List<BasketItem>) -> List<BasketItem>) {

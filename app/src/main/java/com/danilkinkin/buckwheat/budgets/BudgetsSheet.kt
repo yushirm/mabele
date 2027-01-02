@@ -37,6 +37,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.TYPING_DIALOG
+import com.danilkinkin.buckwheat.bills.leftToShow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -72,6 +73,9 @@ fun BudgetsSheet(
     val spentToday by spendsViewModel.spentFromDailyBudget.observeAsState(BigDecimal.ZERO)
     val finish by spendsViewModel.finishPeriodDate.observeAsState()
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
+    val setAside by spendsViewModel.setAside.observeAsState(emptyList())
+    val waiting by spendsViewModel.parkedBudgets.observeAsState(emptyList())
+    val isBillsOnTheDay by appViewModel.isBillsOnTheDay.observeAsState(false)
     var isAdding by remember { mutableStateOf(false) }
     var isNaming by remember { mutableStateOf(false) }
 
@@ -117,7 +121,9 @@ fun BudgetsSheet(
             ButtonRow(
                 icon = painterResource(R.drawable.ic_apply),
                 text = nameOf(name),
-                description = about(budget - spent - spentToday, currency, finish, isTracking),
+                description = about(
+                    leftToShow(budget - spent - spentToday, setAside, dayNow(), isBillsOnTheDay), currency, finish, isTracking,
+                ),
                 endContent = {
                     IconButton(onClick = { isNaming = true }) {
                         Icon(
@@ -131,7 +137,12 @@ fun BudgetsSheet(
             parked.forEach {
                 ButtonRow(
                     text = nameOf(it.name),
-                    description = about(it.left, ExtendCurrency.getInstance(it.currency), it.finish, it.isJustTracking),
+                    description = about(
+                        leftToShow(
+                            it.left, waiting.find { other -> other.period.uid == it.rowsId }?.bills.orEmpty(), dayNow(), isBillsOnTheDay,
+                        ),
+                        ExtendCurrency.getInstance(it.currency), it.finish, it.isJustTracking,
+                    ),
                     onClick = { spendsViewModel.goToBudget(it.id) { close() } },
                 )
             }

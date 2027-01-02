@@ -53,6 +53,7 @@ import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
+import com.danilkinkin.buckwheat.bills.BILLS_SHEET
 import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.bills.HowOften
 import com.danilkinkin.buckwheat.budgetDataStore
@@ -103,6 +104,7 @@ import com.danilkinkin.buckwheat.taglook.TagLook
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
+import com.danilkinkin.buckwheat.waitFor
 import com.danilkinkin.buckwheat.wallet.DAYS_SHEET
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
@@ -930,6 +932,45 @@ class SheetsTest {
         assertEquals("45", editor.rawSpentValue.value)
         assertEquals(false, editor.isMoneyIn.value)
         assertEquals(emptyMap<String, PathState>(), appViewModel.sheetStates.value)
+    }
+
+    @Test
+    fun billsComeOffOnTheDayIfYouLike() {
+        val inThreeDays = LocalDate.now().plusDays(3)
+        runBlocking {
+            settings.setBillsOnTheDay(false)
+            repository.addBill(Bill("Rent", BigDecimal(140), inThreeDays, HowOften.ONCE))
+        }
+        show(WALLET_SHEET)
+        val daily = spendsViewModel.dailyBudget.value
+
+        // 1000 - 3 * 90 - 140
+        compose.onNodeWithText("590", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("is for bills", substring = true).assertDoesNotExist()
+
+        appViewModel.openSheet(PathState(BILLS_SHEET))
+        settle()
+        scrollTo("Take bills off on the day").performClick()
+        settleUntil { appViewModel.isBillsOnTheDay.value == true }
+        appViewModel.closeSheet(BILLS_SHEET)
+        settle()
+
+        compose.onNodeWithText("730", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("R140 of it is for bills").assertIsDisplayed()
+        // Only what's shown
+        assertEquals(daily, spendsViewModel.dailyBudget.value)
+        waitFor { assertEquals(BigDecimal("590.00"), repository.howMuchBudgetRest()) }
+
+        // The same there, and the bank still agrees
+        appViewModel.openSheet(PathState(BUDGETS_SHEET))
+        settle()
+        compose.onNodeWithText("R730 left until", substring = true).assertIsDisplayed()
+        appViewModel.closeSheet(BUDGETS_SHEET)
+        appViewModel.openSheet(PathState(BANK_SHEET))
+        settle()
+        compose.onNodeWithText("Should be there: R730").assertIsDisplayed()
+
+        waitFor { settings.setBillsOnTheDay(false) }
     }
 
     @Test

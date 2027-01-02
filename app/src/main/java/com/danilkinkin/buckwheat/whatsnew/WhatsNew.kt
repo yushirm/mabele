@@ -37,6 +37,7 @@ data class News(val versionCode: Int, val version: String, @StringRes val points
 
 /** The newest first. Only what's worth telling: who wants everything has the releases on GitHub. */
 val NEWS = listOf(
+    News(77, "0.60", listOf(R.string.news_60_bills)),
     News(75, "0.59", listOf(R.string.news_59_square, R.string.news_59_sideways)),
     News(74, "0.58", listOf(R.string.news_58_summary, R.string.news_58_tags, R.string.news_58_icons)),
     News(73, "0.57", listOf(R.string.news_57_what_if, R.string.news_57_parts, R.string.news_57_ask)),

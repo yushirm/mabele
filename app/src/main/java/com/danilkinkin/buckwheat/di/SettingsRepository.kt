@@ -62,6 +62,9 @@ val billReminderStoreKey = booleanPreferencesKey("billReminder")
 /** No amounts on the widget, the tile and in the list of recent apps. */
 val hideAmountsStoreKey = booleanPreferencesKey("hideAmounts")
 
+/** Bills are in what's left until the day they go off. It's only about what is shown. */
+val billsOnTheDayStoreKey = booleanPreferencesKey("billsOnTheDay")
+
 val appLockStoreKey = booleanPreferencesKey("appLock")
 
 enum class TUTORIAL_STAGE {
@@ -201,6 +204,12 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setHidingAmounts(on: Boolean) {
         context.settingsDataStore.edit { it[hideAmountsStoreKey] = on }
+    }
+
+    fun isBillsOnTheDay() = context.settingsDataStore.data.map { it[billsOnTheDayStoreKey] ?: false }
+
+    suspend fun setBillsOnTheDay(on: Boolean) {
+        context.settingsDataStore.edit { it[billsOnTheDayStoreKey] = on }
     }
 
     fun isAppLockOn() = context.settingsDataStore.data.map { it[appLockStoreKey] ?: false }

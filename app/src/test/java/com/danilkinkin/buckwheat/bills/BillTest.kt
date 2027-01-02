@@ -8,6 +8,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
 import java.time.LocalDate
+import com.danilkinkin.buckwheat.data.entities.Transaction
+import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.toDate
 
 @RunWith(RobolectricTestRunner::class)
 class BillTest {
@@ -90,5 +93,35 @@ class BillTest {
         assertEquals(null, bill(HowOften.MONTH, day(1, 31)).timesLeft(day(1, 1)))
 
         assertEquals(listOf(phone), readBills(writeBills(listOf(phone))))
+    }
+
+    private fun row(type: TransactionType, amount: Int, date: LocalDate) = Transaction(type, BigDecimal(amount), date.toDate())
+
+    /** 3000 for 30 days with a bill of 600 on the 20th. It's 80 a day either way. */
+    @Test
+    fun comesOffOnTheDayIfYouLike() {
+        val bill = listOf(row(TransactionType.BILL, 600, day(1, 20)))
+        // 600 was taken off at the start, and 80 was spent on every day before
+        fun left(date: Int) = BigDecimal(3000 - 600 - 80 * (date - 1))
+        fun shown(date: Int, onTheDay: Boolean) = leftToShow(left(date), bill, day(1, date), onTheDay)
+
+        assertEquals(BigDecimal(2400), shown(1, onTheDay = false))
+        assertEquals(BigDecimal(3000), shown(1, onTheDay = true))
+        // The evening before, and the day itself
+        assertEquals(BigDecimal(1560), shown(19, onTheDay = true))
+        assertEquals(BigDecimal(880), shown(20, onTheDay = true))
+        assertEquals(BigDecimal(880), shown(20, onTheDay = false))
+        assertEquals(BigDecimal(800), shown(21, onTheDay = true))
+    }
+
+    @Test
+    fun onlyBillsComeOffOnTheDay() {
+        val rows = listOf(
+            row(TransactionType.BILL, 100, day(1, 9)), row(TransactionType.BILL, 200, day(1, 10)),
+            row(TransactionType.BILL, 300, day(1, 11)), row(TransactionType.BILL, 50, day(1, 30)),
+            row(TransactionType.KEPT, 400, day(1, 11)),
+        )
+
+        assertEquals(BigDecimal(350), rows.stillToGoOff(day(1, 10)))
     }
 }

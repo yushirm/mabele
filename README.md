@@ -41,7 +41,7 @@ Type a price, and see what it does to the days after. If it doesn't fit today, M
 
 <img src="docs/images/aside.webp" width="100%" alt="Bills and subscriptions with R100 set aside, and a savings goal for a laptop.">
 
-- **Bills and subscriptions** are set aside when your budget starts, so you never spend the rent by accident.
+- **Bills and subscriptions** are set aside when your budget starts, so you never spend the rent by accident. If you like, they come off what's left on the day itself, just like at your bank.
 - **Savings goals** show how far you are, and what to put in each month.
 - **Who owes whom** remembers who paid for the pizza.
 - **Payday** starts your next budget by itself.

@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.WavyShape
 import com.danilkinkin.buckwheat.base.rememberWave
+import com.danilkinkin.buckwheat.bills.leftToShow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -47,7 +48,11 @@ fun RestAndSpentBudgetCard(
     val spent by spendsViewModel.spent.observeAsState(BigDecimal.ZERO)
     val spentFromDailyBudget by spendsViewModel.spentFromDailyBudget.observeAsState(BigDecimal.ZERO)
     // Not howMuchBudgetRest(): this redraws on every frame, and would read storage again each time
-    val restBudget = wholeBudget - spent - spentFromDailyBudget
+    val reallyLeft = wholeBudget - spent - spentFromDailyBudget
+    val setAside by spendsViewModel.setAside.observeAsState(emptyList())
+    val isBillsOnTheDay by appViewModel.isBillsOnTheDay.observeAsState(false)
+    val restBudget = leftToShow(reallyLeft, setAside, dayNow(), isBillsOnTheDay)
+    val forBills = restBudget - reallyLeft
 
     val percent = remember(restBudget, wholeBudget) {
         if (wholeBudget.signum() == 0) {
@@ -185,6 +190,14 @@ fun RestAndSpentBudgetCard(
                                 text = stringResource(
                                     R.string.rest_budget_percent,
                                     percentFormatted
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontSize = if (bigVariant) MaterialTheme.typography.labelMedium.fontSize else MaterialTheme.typography.labelSmall.fontSize,
+                            )
+                            // Or it looks like money to spend
+                            if (!showSpentCard && forBills.signum() > 0) Text(
+                                text = stringResource(
+                                    R.string.left_for_bills, numberFormat(context, forBills, currency = currency).trim(),
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontSize = if (bigVariant) MaterialTheme.typography.labelMedium.fontSize else MaterialTheme.typography.labelSmall.fontSize,
