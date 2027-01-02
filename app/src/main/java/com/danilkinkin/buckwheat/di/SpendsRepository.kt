@@ -686,7 +686,7 @@ class SpendsRepository @Inject constructor(
         val ids = getParked().first().map { it.id } + currentBudgetId()
 
         switchTo(
-            ParkedBudget(ids.max() + 1, name.trim(), if (currency == null) emptyMap() else mapOf(currencyStoreKey to currency)),
+            ParkedBudget(ids.max() + 1, name.trim(), if (currency == null) emptyMap() else mapOf<Preferences.Key<*>, Any>(Pair(currencyStoreKey, currency))),
             keepThisOne = true,
         )
         setBudget(amount, lastDay)
