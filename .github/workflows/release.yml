@@ -81,14 +81,21 @@ jobs:
         if: steps.version.outputs.release
         env:
           NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
           CHANGELOG: ${{ steps.version.outputs.changelog }}
         run: |
+          # A page of its own if there is one, or else the changelog
+          page=.github/releases/$CODE.md
+          [ -f "$page" ] || page=$CHANGELOG
+          # Of this very version, so an old page never changes
+          images=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/docs/images
+          download=https://github.com/$GITHUB_REPOSITORY/releases/download/v$NAME/mabele.apk
           {
-            cat "$CHANGELOG"
+            echo '<img src="IMAGES/release.webp" width="100%" alt="Mabele, and a field of sorghum with a stalk for every day.">'
             echo
+            cat "$page"
             echo
             cat .github/release-notes.md
-            echo
             echo '```'
             echo "SHA-256 of mabele.apk"
             cut -d ' ' -f 1 mabele.apk.sha256
@@ -96,6 +103,8 @@ jobs:
             echo "SHA-256 of the certificate"
             echo "$CERTIFICATE"
             echo '```'
-          } > notes.md
+            echo
+            echo '</details>'
+          } | sed "s|IMAGES/|$images/|g; s|(DOWNLOAD)|($download)|g" > notes.md
           gh release create "v$NAME" mabele.apk mabele.apk.sha256 \
             --target "$GITHUB_SHA" --title "Mabele $NAME" --notes-file notes.md --latest
