@@ -169,7 +169,7 @@ fun BasketSheet(
             if (name.isNotBlank() && price == null) TextButton(
                 onClick = ::putOnList,
                 modifier = Modifier.padding(horizontal = 12.dp),
-            ) { Text(stringResource(R.string.list_add)) }
+            ) { Text(stringResource(R.string.to_buy_add)) }
             if (items.isEmpty()) Text(
                 text = stringResource(R.string.basket_description),
                 style = MaterialTheme.typography.bodyMedium,
@@ -204,7 +204,7 @@ fun BasketSheet(
                 }
             }
             if (toBuy.isNotEmpty()) Text(
-                text = stringResource(R.string.list),
+                text = stringResource(R.string.to_buy),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
             )
@@ -213,14 +213,14 @@ fun BasketSheet(
 
                 ButtonRow(
                     text = thing,
-                    description = stringResource(R.string.list_tap),
+                    description = stringResource(R.string.to_buy_tap),
                     iconInset = false,
                     endCaption = known?.let { money(it.price) },
                     endContent = {
                         IconButton(onClick = { spendsViewModel.changeShoppingList { it.withoutThing(thing) } }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_close),
-                                contentDescription = stringResource(R.string.list_remove, thing),
+                                contentDescription = stringResource(R.string.to_buy_remove, thing),
                                 modifier = Modifier.size(18.dp),
                             )
                         }

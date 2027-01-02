@@ -687,10 +687,10 @@
   <string name="tag_limit_left_week">%1$s left for %2$s this week</string>
   <string name="tag_limit_over_week">%1$s over for %2$s this week</string>
   <string name="your_limits_week">Your limits this week</string>
-  <string name="list">To buy</string>
-  <string name="list_add">Put it on the list for later</string>
-  <string name="list_tap">Tap when it\'s in your basket</string>
-  <string name="list_remove">Take %1$s off the list</string>
+  <string name="to_buy">To buy</string>
+  <string name="to_buy_add">Put it on the list for later</string>
+  <string name="to_buy_tap">Tap when it\'s in your basket</string>
+  <string name="to_buy_remove">Take %1$s off the list</string>
   <string name="basket_dearer">%1$s more than last time</string>
   <string name="basket_cheaper">%1$s less than last time</string>
   <string name="save">Save</string>
