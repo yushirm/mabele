@@ -205,6 +205,15 @@ class SetUpBudgetTest {
 
         compose.onNodeWithText("Make it a budget").performClick()
         settle()
-        setUpTheBudget(pickDate = true)
+        compose.onNode(hasSetTextAction()).assertIsDisplayed().performTextReplacement("2000")
+        settle()
+        // The end of the month is filled in
+        compose.onNodeWithText("Apply").performScrollTo().performClick()
+        for (attempt in 1..20) {
+            settle()
+            if (spendsViewModel.isJustTracking.value == false) break
+        }
+        assertEquals(false, spendsViewModel.isJustTracking.value)
+        assertEquals(BigDecimal("2000.00"), spendsViewModel.budget.value)
     }
 }
