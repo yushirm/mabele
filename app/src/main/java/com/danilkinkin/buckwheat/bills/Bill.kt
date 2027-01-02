@@ -7,6 +7,7 @@ import com.danilkinkin.buckwheat.util.toLocalDate
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 
 enum class HowOften { ONCE, WEEK, MONTH, YEAR }
@@ -30,6 +31,17 @@ data class Bill(val name: String, val amount: BigDecimal, val first: LocalDate, 
     /** Null when it only went off once, and that's over. */
     fun next(from: LocalDate): LocalDate? = dates.firstOrNull { it >= from }
 }
+
+/** What they come to in an average month. One that goes off once isn't part of any. */
+fun List<Bill>.perMonth(): BigDecimal = fold(BigDecimal.ZERO) { sum, it ->
+    // Times a year
+    sum + it.amount * when (it.howOften) {
+        HowOften.ONCE -> 0
+        HowOften.WEEK -> 52
+        HowOften.MONTH -> 12
+        HowOften.YEAR -> 1
+    }.toBigDecimal()
+}.divide(BigDecimal(12), 0, RoundingMode.HALF_EVEN)
 
 /** What has to be set aside for these days, in the order it goes off. */
 fun List<Bill>.toSetAside(from: LocalDate, to: LocalDate): List<Transaction> = flatMap { bill ->

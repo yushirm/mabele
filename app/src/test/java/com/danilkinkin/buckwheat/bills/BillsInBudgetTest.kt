@@ -270,4 +270,26 @@ class BillsInBudgetTest {
 
         assertEquals(listOf(deposit), repository.getBills().first())
     }
+
+    @Test
+    fun knowsWhatGoesOffInTheseDays() = runTest {
+        setBudget(1000, lastDay = day(10))
+        repository.addBill(veg)
+        repository.addBill(rent)
+        repository.skipBill(repository.getSetAside().await().first().uid)
+
+        // The 2nd is skipped, and the 16th is after this budget
+        assertEquals(
+            listOf("Rent" to day(5), "Veg box" to day(9), "Veg box" to day(16)),
+            repository.billsBetween(day(1), day(16)).map { it.comment to it.date.toLocalDate() },
+        )
+        assertEquals(1, repository.billsBetween(day(6), day(9)).size)
+
+        // Finished, so only what comes next counts
+        repository.finishBudget(clock.value)
+        assertEquals(
+            listOf(day(5)),
+            repository.billsBetween(day(5), day(8)).map { it.date.toLocalDate() },
+        )
+    }
 }

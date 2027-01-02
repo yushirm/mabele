@@ -50,4 +50,11 @@ class BillTest {
         assertNull(writeBills(emptyList()))
         assertThrows(Exception::class.java) { readBills(writeBills(bills)!!.replace("MONTH", "SOMETIMES")) }
     }
+
+    @Test
+    fun addsUpToAMonth() {
+        // (100 * 12 + 100 * 52 + 100) / 12 is 541.67, and the one that goes off once isn't in it
+        assertEquals(BigDecimal(542), HowOften.entries.map { bill(it, day(1, 1)) }.perMonth())
+        assertEquals(0, emptyList<Bill>().perMonth().signum())
+    }
 }

@@ -1,14 +1,18 @@
 package com.danilkinkin.buckwheat.history
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.analytics.nameOf
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -50,6 +55,7 @@ import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
+import java.time.YearMonth
 
 const val FIND_SPENDS_SHEET = "findSpends"
 
@@ -68,10 +74,17 @@ fun FindSpends(
     val focusRequester = remember { FocusRequester() }
     var isRenaming by remember { mutableStateOf(false) }
 
-    val found = remember(query, current, currency, pastBudgets) {
-        findSpends(query, current, currency, pastBudgets)
+    var monthText by rememberSaveable { mutableStateOf<String?>(null) }
+    val months = remember(current, pastBudgets) { monthsWithSpends(current, pastBudgets) }
+    // Its last spend may be gone
+    val month = monthText?.let { YearMonth.parse(it) }?.takeIf { it in months }
+
+    val found = remember(query, current, currency, pastBudgets, month) {
+        findSpends(query, current, currency, pastBudgets, month)
     }
-    val tags = remember(current, currency, pastBudgets) { tagTotals(current, currency, pastBudgets) }
+    val tags = remember(current, currency, pastBudgets, month) {
+        tagTotals(current, currency, pastBudgets, month)
+    }
     val tag = tags.find { it.tag.equals(query.trim(), ignoreCase = true) }?.tag
     val spends = found.filter { it.transaction.type == TransactionType.SPENT }
 
@@ -104,6 +117,7 @@ fun FindSpends(
                     .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp)
                     .focusRequester(focusRequester),
             )
+            if (months.size > 1) MonthChips(months, month, onPick = { monthText = it?.toString() })
             if (query.isNotBlank()) {
                 // Adding up different currencies would be nonsense
                 val total = if (spends.distinctBy { it.currency }.size == 1) {
@@ -146,7 +160,7 @@ fun FindSpends(
                         ButtonRow(
                             icon = painterResource(R.drawable.ic_label),
                             text = it.tag,
-                            description = limits[it.tag]?.takeIf { _ -> it.currency == currency }?.let { limit ->
+                            description = limits[it.tag]?.takeIf { _ -> it.currency == currency && month == null }?.let { limit ->
                                 stringResource(
                                     R.string.tag_limit_used,
                                     numberFormat(context, current.spentOn(it.tag), currency).trim(),
@@ -204,4 +218,25 @@ fun FindSpends(
         },
         onClose = { isRenaming = false },
     )
+}
+
+@Composable
+private fun MonthChips(months: List<YearMonth>, picked: YearMonth?, onPick: (YearMonth?) -> Unit) = LazyRow(
+    contentPadding = PaddingValues(horizontal = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    item {
+        FilterChip(
+            selected = picked == null,
+            onClick = { onPick(null) },
+            label = { Text(stringResource(R.string.any_month)) },
+        )
+    }
+    items(months) {
+        FilterChip(
+            selected = it == picked,
+            onClick = { onPick(it) },
+            label = { Text(nameOf(it)) },
+        )
+    }
 }
