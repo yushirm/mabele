@@ -354,7 +354,7 @@ def logged_twice():
     settled("174")
     # And the first one away too, or every amount after this is different
     history()
-    row = find("11", exact=True)
+    row = find("11", where=lambda n: n.text.strip() == "11")
     swipe(900, row.y, 100, row.y, 300)
     find("Undo")
     open_app()
