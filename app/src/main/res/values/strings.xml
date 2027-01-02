@@ -515,7 +515,6 @@
     <item quantity="other">%1$d spends, of %2$s on average</item>
   </plurals>
   <string name="year_biggest">The biggest: %1$s, %2$s, on %3$s</string>
-  <string name="without_tag">without a tag</string>
   <string name="year_dearest_day">Your most expensive day: %1$s, with %2$s</string>
   <string name="year_tags">Where most of it went</string>
   <string name="biggest_first">Biggest first</string>
