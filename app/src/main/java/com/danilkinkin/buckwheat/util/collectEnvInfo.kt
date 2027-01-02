@@ -1,11 +1,14 @@
 package com.danilkinkin.buckwheat.util
 
 import android.content.Context
+import com.danilkinkin.buckwheat.BuildConfig
 import com.danilkinkin.buckwheat.appLocale
 import com.danilkinkin.buckwheat.systemLocale
 
 fun collectEnvInfo(context: Context): String {
     return """
+        ---- Mabele --------------------------------
+        Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})
         ---- Device info ---------------------------
         Device: ${android.os.Build.DEVICE}
         Model: ${android.os.Build.MODEL}

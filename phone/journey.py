@@ -1625,6 +1625,33 @@ def sort_and_share():
     back()
 
 @step
+def no_way_past_the_welcome():
+    home()
+    shell(f"pm clear {APP}")
+    open_app()
+    find("Set up a budget")
+    # It isn't new to them
+    assert not is_there("Mabele can do more now"), "It tells a new person what's new"
+    # Leaves the app. It used to close the welcome, and then a spend was counted nowhere.
+    back()
+    time.sleep(1)
+    open_app(fresh=False)
+    find("Hello!")
+    shot("welcome_after_back")
+    tap("Set up a budget", last=True)
+    time.sleep(4)
+    find("finish date")
+    for attempt in range(2):
+        # The first one may only close the keyboard
+        back()
+        time.sleep(1)
+        if is_there("Hello!"):
+            break
+    find("Hello!")
+    shot("welcome_after_back_from_the_budget")
+    print("SCREEN welcome", texts())
+
+@step
 def just_track():
     home()
     shell(f"pm clear {APP}")

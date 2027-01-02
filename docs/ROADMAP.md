@@ -12,6 +12,7 @@ All of them are built. Nothing is waiting, so ask him what's next.
 
 ## Done
 
+- **No way around the first question** (0.59.1). Back closed the welcome and the question about money left over. Behind it the keypad worked without a budget, so a spend was in the list but counted nowhere. Back now leaves the app, or goes one step back. A bug report says which version it is from.
 - **A small widget** (0.59.0). Two by two, with only what's left today.
 - **On its side** (0.59.0). Turn your phone, and the amount goes next to the keypad. A tablet shows the list of spends next to it too.
 - **What's new** (0.59.0). Said once after an update, and always there at the bottom of Settings.

@@ -62,6 +62,8 @@ jobs:
             --limit 1 --json databaseId --jq '.[0].databaseId')
           [ -n "$run" ] || { echo "::error::No green build for $head"; exit 1; }
           gh run download "$run" --name mabele-apk
+          gh run download "$run" --name mapping
+          gzip mapping.txt
 
       - name: Check the key and the version
         if: steps.version.outputs.release
@@ -106,5 +108,5 @@ jobs:
             echo
             echo '</details>'
           } | sed "s|IMAGES/|$images/|g; s|(DOWNLOAD)|($download)|g" > notes.md
-          gh release create "v$NAME" mabele.apk mabele.apk.sha256 \
+          gh release create "v$NAME" mabele.apk mabele.apk.sha256 mapping.txt.gz \
             --target "$GITHUB_SHA" --title "Mabele $NAME" --notes-file notes.md --latest

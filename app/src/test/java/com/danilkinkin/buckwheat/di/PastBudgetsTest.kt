@@ -222,4 +222,19 @@ class PastBudgetsTest {
         assertEquals(listOf(second.period, first.period), repository.getPastBudgets().await().map { it.period })
         assertNull(repository.deletePastBudget(999))
     }
+
+    /** Before 0.59.1 a spend could be logged without a budget. It was in the list, and counted nowhere. */
+    @Test
+    fun aSpendFromBeforeTheFirstBudgetIsKept() = runTest {
+        spend(45)
+        setBudget(1000, days = 10)
+
+        // The new budget starts whole
+        assertEquals(money(1000), repository.getBudget().first())
+        assertEquals(money(100), repository.getDailyBudget().first())
+        assertEquals(money(0), repository.getSpentFromDailyBudget().first())
+        // And the spend isn't lost
+        val past = repository.getPastBudgets().await().single()
+        assertEquals(listOf(money(45)), past.transactions.filter { it.type == TransactionType.SPENT }.map { it.value.setScale(2) })
+    }
 }

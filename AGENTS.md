@@ -137,6 +137,12 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 - In the repository, get the time from `GetCurrentDateUseCase`, never `Date()`. Tests depend on it. Everywhere else, use `timeNow()` and `dayNow()` from `util/dayClock.kt`, never `Date()` or `LocalDate.now()`: the day can end later than midnight, and then those give the wrong one. Only alarms need the real time.
 - `INCOME` does not mean salary yet. It's only the starting budget.
 
+## Reading a bug report
+
+It comes by email, with the version, the phone and a stack trace with shortened names, like `at nw2.v(SourceFile:344)`. Get `mapping.txt.gz` from the release of that version and look the names up, the class first and then its method. 0.50.0 and older have no mapping. For those, look the class up in the APK with `androguard`, where the line number is the place in the bytecode.
+
+`errorForReport` is for errors that were caught, so the app didn't close. Look at what was saved and what wasn't.
+
 ## Changing the database
 
 1. Raise `version` in `DatabaseModule.kt` and write a migration. Never rely on a destructive one.
@@ -165,6 +171,7 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 - Text goes in `res/values/strings.xml`, in plain English. Leave the other languages alone; they fall back to English.
 - UI is Jetpack Compose. Reuse what's in `base/` before adding something new.
 - A screen inside a sheet must draw something straight away. Test it inside its sheet too, starting from a fresh install, like `SetUpBudgetTest`. Tests that load everything first hid a crash there.
+- A sheet that has to be answered is `cancelable = false`. Back then leaves the app, or does `onBack` when there was a question before it. Nothing behind it may be reached without an answer.
 - New sheets are registered in `home/BottomSheets.kt`. The order matters: a sheet has to come after the one it opens from, or it opens behind it. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
 
 ## Before opening a PR

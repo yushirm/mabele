@@ -46,12 +46,17 @@ data class BottomSheetScrollState(
 
 val LocalBottomSheetScrollState = compositionLocalOf { BottomSheetScrollState(0.dp) }
 
+/**
+ * Without [cancelable] there's no way past the sheet, because the app can't go on before it's answered.
+ * Back then leaves the app, or does [onBack] if there's a question before this one.
+ */
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun BottomSheetWrapper(
     name: String,
     appViewModel: AppViewModel = viewModel(),
     cancelable: Boolean = true,
+    onBack: (() -> Unit)? = null,
     state: ModalBottomSheetState = rememberModalBottomSheetState(ModalBottomSheetValue.Hidden),
     content: @Composable (state: ModalBottomSheetState) -> Unit
 ) {
@@ -175,14 +180,14 @@ fun BottomSheetWrapper(
         }
     ) {}
 
-    PredictiveBackHandler(state.isVisible) { progress ->
+    PredictiveBackHandler(state.isVisible && (cancelable || onBack != null)) { progress ->
         try {
             progress.collect { backEvent ->
                 predictiveBackProgress = backEvent.progress
             }
 
             coroutineScope.launch {
-                appViewModel.closeSheet(name = name)
+                if (cancelable) appViewModel.closeSheet(name = name) else onBack?.invoke()
             }
         } catch (e: CancellationException) {
             predictiveBackProgress = 0f

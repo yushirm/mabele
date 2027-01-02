@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
@@ -26,6 +27,7 @@ import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.editor.EditMode
 import com.danilkinkin.buckwheat.editor.EditStage
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.quick.message
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.getFloatDivider
@@ -57,6 +59,7 @@ fun Keyboard(
     val loggedTwice = stringResource(R.string.logged_twice)
     val refundTooBig = stringResource(R.string.refund_too_big)
     val undo = stringResource(R.string.remove_spent_undo)
+    val finishPeriodDate by spendsViewModel.finishPeriodDate.observeAsState()
     val currentRawSpent by editorViewModel.rawSpentValue.observeAsState("")
     val addends by editorViewModel.addends.observeAsState(emptyList())
     var debugProgress by remember { mutableStateOf(0) }
@@ -330,6 +333,12 @@ fun Keyboard(
                                 )
                                 editorViewModel.resetEditingSpent()
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                return@save
+                            }
+
+                            // There's nothing to take it off. What's typed stays, for after this.
+                            if (finishPeriodDate == null) {
+                                appViewModel.openSheet(PathState(ON_BOARDING_SHEET))
                                 return@save
                             }
 
