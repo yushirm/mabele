@@ -191,7 +191,8 @@ class SetUpBudgetTest {
         compose.onNodeWithText("Just track what I spend").performScrollTo().performClick()
         for (attempt in 1..20) {
             settle()
-            if (spendsViewModel.isJustTracking.value == true) break
+            // The budget of nothing comes a moment after
+            if (spendsViewModel.isJustTracking.value == true && spendsViewModel.requireSetBudget.value == false) break
         }
         assertEquals(true, spendsViewModel.isJustTracking.value)
         assertEquals(false, spendsViewModel.requireSetBudget.value)
