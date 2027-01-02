@@ -187,10 +187,6 @@ fun BottomSheets(
         BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
     }
 
-    BottomSheetWrapper(name = YEAR_SHEET) {
-        YearSheet(spendsViewModel)
-    }
-
     BottomSheetWrapper(name = QUICK_SHEET) {
         QuickSheet(spendsViewModel, appViewModel)
     }
@@ -234,6 +230,11 @@ fun BottomSheets(
                 coroutineScope.launch { state.hide() }
             }
         )
+    }
+
+    // After the sheet it opens from, because a later one is drawn on top
+    BottomSheetWrapper(name = YEAR_SHEET) {
+        YearSheet(spendsViewModel)
     }
 
     BottomSheetWrapper(name = PAST_BUDGET_SHEET) { state ->
