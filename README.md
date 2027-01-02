@@ -45,6 +45,13 @@ Type a price, and see what it does to the days after. If it doesn't fit today, M
 - **Savings goals** show how far you are, and what to put in each month.
 - **Who owes whom** remembers who paid for the pizza.
 - **Payday** starts your next budget by itself.
+- **Something big**, like new tyres, can be spread over the days left.
+
+## A budget for every occasion
+
+<img src="docs/images/budgets.webp" width="100%" alt="A holiday budget with R70 for today, and a list with the holiday and the everyday budget.">
+
+Add one for a holiday or a party, with its own days and currency, and go back and forth. Give weekends more than weekdays, or keep some back for surprises. And if you'd rather not have a budget, Mabele can just track what you spend.
 
 ## In the shop
 
@@ -59,13 +66,13 @@ Type a price, and see what it does to the days after. If it doesn't fit today, M
 
 <img src="docs/images/back.webp" width="100%" alt="The summary of a budget, and a whole year with the biggest spend and the tags that cost most.">
 
-Every budget is kept. Look at your year, compare a tag with last time, give it a limit, or search for anything you ever logged.
+Every budget is kept. Look at your year, compare a tag with last time, give it a limit, or search for anything you ever logged. Type what your bank says, and see if you forgot something.
 
 ## Without opening the app
 
-<img src="docs/images/outside.webp" width="100%" alt="A widget and a Quick Settings tile that both say R185 is left for today.">
+<img src="docs/images/outside.webp" width="100%" alt="Widgets with R175 for today and the next bills, and a Quick Settings tile that says what's left.">
 
-There's a widget, a Quick Settings tile, and a reminder in the evening that you can answer right there. Don't want anyone to see? Hide the amounts, and lock the app with your fingerprint.
+There are widgets for today and for what's coming up, a Quick Settings tile, and a reminder in the evening that you can answer right there. Don't want anyone to see? Hide the amounts, and lock the app with your fingerprint.
 
 ## Installing it
 
