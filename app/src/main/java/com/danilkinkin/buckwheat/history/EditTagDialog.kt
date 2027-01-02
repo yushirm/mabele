@@ -2,6 +2,7 @@ package com.danilkinkin.buckwheat.history
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.base.TYPING_DIALOG
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import java.math.BigDecimal
 
@@ -46,6 +48,8 @@ fun EditTagDialog(
     val other = otherTags.find { it.equals(name.trim(), ignoreCase = true) }
 
     AlertDialog(
+        modifier = Modifier.imePadding(),
+        properties = TYPING_DIALOG,
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.edit_tag)) },
         text = {
