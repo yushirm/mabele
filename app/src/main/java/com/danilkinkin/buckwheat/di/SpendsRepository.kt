@@ -9,6 +9,12 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.bills.Bill
+import com.danilkinkin.buckwheat.bills.billsForNewLastDay
+import com.danilkinkin.buckwheat.bills.readBills
+import com.danilkinkin.buckwheat.bills.toSetAside
+import com.danilkinkin.buckwheat.bills.total
+import com.danilkinkin.buckwheat.bills.writeBills
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.buy.readWishes
@@ -37,6 +43,7 @@ import kotlinx.coroutines.flow.map
 import java.lang.Long.min
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
 import java.util.Currency
 import java.util.Locale
 import java.util.Date
@@ -55,6 +62,9 @@ val tagLimitsStoreKey = stringPreferencesKey("tagLimits")
 
 /** What to buy later. Missing when there's nothing. */
 val wishesStoreKey = stringPreferencesKey("wishes")
+
+/** Bills and subscriptions, as JSON. Missing when there are none. */
+val billsStoreKey = stringPreferencesKey("bills")
 val hideOverspendingWarnStoreKey = booleanPreferencesKey("hideOverspendingWarn")
 
 val budgetStoreKey = stringPreferencesKey("budget")
@@ -149,6 +159,121 @@ class SpendsRepository @Inject constructor(
         context.budgetDataStore.edit {
             val text = writeWishes(change(readWishes(it[wishesStoreKey])))
             if (text == null) it.remove(wishesStoreKey) else it[wishesStoreKey] = text
+        }
+    }
+
+    // Bills
+
+    fun getBills() = context.budgetDataStore.data.map { readBills(it[billsStoreKey]) }
+
+    /** What the current budget set aside for bills, one for every time a bill goes off. */
+    fun getSetAside(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.BILL)
+
+    private suspend fun changeBills(change: (List<Bill>) -> List<Bill>) {
+        context.budgetDataStore.edit {
+            val text = writeBills(change(readBills(it[billsStoreKey])))
+            if (text == null) it.remove(billsStoreKey) else it[billsStoreKey] = text
+        }
+    }
+
+    /**
+     * Keeps the bill for this budget and the ones after it. What it costs from today up to the end
+     * of this budget is set aside, apart from the days in [except].
+     */
+    suspend fun addBill(bill: Bill, except: Set<LocalDate> = emptySet()) {
+        val today = getCurrentDateUseCase().toLocalDate()
+
+        changeBills { bills ->
+            // One that went off once and is over would only keep its name from being used again
+            bills.filter { it.next(today) != null && !it.name.equals(bill.name, ignoreCase = true) } + bill
+        }
+
+        val finish = getFinishPeriodDate().first()?.toLocalDate()
+
+        if (finish == null || !isBudgetRunning()) return
+
+        setAside(listOf(bill).toSetAside(today, finish).filter { it.date.toLocalDate() !in except })
+    }
+
+    /** What already went off stays. Returns what was given back, for [putBackBill]. */
+    suspend fun removeBill(bill: Bill): List<Transaction> {
+        changeBills { bills -> bills.filter { it.name != bill.name } }
+
+        if (!isBudgetRunning()) return emptyList()
+
+        val today = roundToDay(getCurrentDateUseCase())
+        val rows = transactionDao.getAllNow(TransactionType.BILL)
+            .filter { it.comment == bill.name && it.date >= today }
+
+        giveBack(rows)
+
+        return rows
+    }
+
+    suspend fun putBackBill(bill: Bill, rows: List<Transaction>) {
+        changeBills { bills -> bills.filter { it.name != bill.name } + bill }
+        setAside(rows)
+    }
+
+    /** A time the old one was skipped stays skipped. */
+    suspend fun replaceBill(old: Bill, new: Bill) {
+        val today = getCurrentDateUseCase().toLocalDate()
+        val finish = getFinishPeriodDate().first()?.toLocalDate() ?: today
+        val kept = removeBill(old).map { it.date.toLocalDate() }
+
+        addBill(new, except = if (isBudgetRunning()) old.between(today, finish).toSet() - kept.toSet() else emptySet())
+    }
+
+    /** It doesn't go off this time, so its money can be spent. [setAside] undoes it. */
+    suspend fun skipBill(uid: Int) {
+        // Read again, or tapping twice would give the money back twice
+        val row = transactionDao.getById(uid) ?: return
+
+        if (row.type == TransactionType.BILL && row.periodId == null) giveBack(listOf(row))
+    }
+
+    suspend fun setAside(rows: List<Transaction>) {
+        if (rows.isEmpty()) return
+
+        transactionDao.insert(*rows.toTypedArray())
+        spreadSpending(rows.total())
+    }
+
+    private suspend fun giveBack(rows: List<Transaction>) {
+        if (rows.isEmpty()) return
+
+        transactionDao.deleteAll(rows.map { it.uid })
+        spreadSpending(rows.total().negate())
+    }
+
+    /** For when the daily amount is worked out from it straight after, or doesn't matter any more. */
+    private suspend fun changeSetAside(add: List<Transaction>, drop: List<Transaction>) {
+        if (add.isEmpty() && drop.isEmpty()) return
+
+        transactionDao.insert(*add.toTypedArray())
+        transactionDao.deleteAll(drop.map { it.uid })
+        addToSpent(add.total() - drop.total())
+    }
+
+    private suspend fun addToSpent(amount: BigDecimal) {
+        context.budgetDataStore.edit {
+            it[spentStoreKey] = ((it[spentStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + amount).toString()
+        }
+    }
+
+    // Takes it from every day left, today included. Negative gives it back.
+    private suspend fun spreadSpending(amount: BigDecimal) {
+        val share = shareForToday(amount)
+
+        context.budgetDataStore.edit {
+            it[spentStoreKey] =
+                ((it[spentStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + amount).toString()
+            it[dailyBudgetStoreKey] =
+                ((it[dailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) - share).toString()
+        }
+
+        if (share.signum() != 0) {
+            updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
         }
     }
 
@@ -252,6 +377,9 @@ class SpendsRepository @Inject constructor(
             return
         }
 
+        // Those bills are for the next budget
+        if (!isFinished) dropBillsAfter(now)
+
         transactionDao.closeCurrent(
             BudgetPeriod(
                 amount = getBudget().first(),
@@ -262,6 +390,12 @@ class SpendsRepository @Inject constructor(
             )
         )
     }
+
+    private suspend fun dropBillsAfter(day: Date) = changeSetAside(
+        add = emptyList(),
+        drop = transactionDao.getAllNow(TransactionType.BILL)
+            .filter { it.date.toLocalDate() > day.toLocalDate() },
+    )
 
     suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date) {
         val oldFinishDate = getFinishPeriodDate().first()
@@ -312,6 +446,11 @@ class SpendsRepository @Inject constructor(
                 )
             )
         }
+
+        changeSetAside(
+            add = getBills().first().toSetAside(startDate.toLocalDate(), newFinishDate.toLocalDate()),
+            drop = emptyList(),
+        )
 
         setDailyBudget(whatBudgetForDay(day = startDate), startDate)
 
@@ -391,6 +530,7 @@ class SpendsRepository @Inject constructor(
     suspend fun changeBudget(newBudget: BigDecimal, newFinishDate: Date) {
         val difference = newBudget - getBudget().first()
         val oldFinishDate = getFinishPeriodDate().first()
+        val lastDay = (getFinishPeriodActualDate().first() ?: oldFinishDate)?.toLocalDate()
 
         context.budgetDataStore.edit {
             it[budgetStoreKey] = newBudget.toString()
@@ -409,6 +549,16 @@ class SpendsRepository @Inject constructor(
         }
 
         addTopUp(difference)
+
+        if (lastDay != null) {
+            val (add, drop) = billsForNewLastDay(
+                bills = getBills().first(),
+                setAside = transactionDao.getAllNow(TransactionType.BILL),
+                from = lastDay,
+                to = newFinishDate.toLocalDate(),
+            )
+            changeSetAside(add, drop)
+        }
 
         updateDailyBudget(whatBudgetForDay())
         updateRepeatDates(oldFinishDate)
@@ -436,6 +586,9 @@ class SpendsRepository @Inject constructor(
     }
 
     suspend fun finishBudget(finishDate: Date) {
+        // They didn't go off yet, so that money is still there
+        dropBillsAfter(finishDate)
+
         context.budgetDataStore.edit {
             it[finishPeriodActualDateStoreKey] = finishDate.time
 
@@ -860,18 +1013,7 @@ class SpendsRepository @Inject constructor(
         }
 
         // Bought earlier, so it's spread over the days left
-        val share = shareForToday(amount)
-
-        context.budgetDataStore.edit {
-            it[spentStoreKey] =
-                ((it[spentStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) - amount).toString()
-            it[dailyBudgetStoreKey] =
-                ((it[dailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) + share).toString()
-        }
-
-        if (share.signum() != 0) {
-            updateLastValue(TransactionType.SET_DAILY_BUDGET, getDailyBudget().first())
-        }
+        spreadSpending(amount.negate())
     }
 
     /** Removes a spend, or money in. */

@@ -66,6 +66,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `tile/` | Quick Settings tile |
 | `ai/` | The budget as a text for an AI, and reading back a list of spends: finding it, checking it for doubles, adding it |
 | `buy/` | Can I buy it: what a price does to the days left, and the list for later. Only looks, never changes the budget |
+| `bills/` | Bills and subscriptions: the list, and what a budget sets aside for them |
 | `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
 | `lock/` | Asking for the phone's fingerprint or PIN before showing the app |
 | `share/` | Reading the amount from text shared with the app, and `mabele://` links |
@@ -87,6 +88,8 @@ Past budgets live only in Room. `setBudget` closes the current one: it saves a `
 Money in raises `budget` and is spread over the days left, today included. It never touches `spent`. If today's amount isn't worked out yet, only `budget` changes, so it isn't counted twice.
 
 A refund isn't a row of its own. It lowers the spend's `value` and adds to its `refunded`, so every sum over `value` is right without knowing about refunds. A refund on the day of the spend comes off today's spending. A later one comes off `spent` and is spread over the days left. Charts divide by the total, so give them `withoutFullRefunds()`.
+
+Money for a bill counts as spent from the moment it's set aside, also when the bill is still to come: a `BILL` row per time it goes off, dated on that day, and its amount in `spent`. So everything that looks at `spent` is right without knowing about bills, and nothing has to happen on the day itself. What bills there are is a list in the DataStore, and rows belong to one by name. Habits, tags, the calendar and the recap look at `SPENT` only.
 
 A whole list goes through `addAll`, not `addSpent` in a loop. It spreads the total once, so rounding doesn't add up.
 

@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.danilkinkin.buckwheat.bills.Bill
 import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.di.SpendsRepository
@@ -52,6 +53,8 @@ class SpendsViewModel @Inject constructor(
     val repeat = spendsRepository.getRepeat().asLiveData()
     val isRepeatWithRest = spendsRepository.isRepeatWithRest().asLiveData()
 
+    val bills = spendsRepository.getBills().asLiveData()
+    val setAside = spendsRepository.getSetAside()
     val wishes = spendsRepository.getWishes().asLiveData()
     val tagLimits = spendsRepository.getTagLimits().asLiveData()
 
@@ -148,6 +151,31 @@ class SpendsViewModel @Inject constructor(
 
     fun removeWish(wish: Wish) {
         viewModelScope.launch { spendsRepository.removeWish(wish) }
+    }
+
+    fun addBill(bill: Bill) {
+        viewModelScope.launch { spendsRepository.addBill(bill) }
+    }
+
+    fun replaceBill(old: Bill, new: Bill) {
+        viewModelScope.launch { spendsRepository.replaceBill(old, new) }
+    }
+
+    /** [onRemoved] gets what undoes it. */
+    fun removeBill(bill: Bill, onRemoved: (undo: () -> Unit) -> Unit) {
+        viewModelScope.launch {
+            val rows = spendsRepository.removeBill(bill)
+
+            onRemoved { viewModelScope.launch { spendsRepository.putBackBill(bill, rows) } }
+        }
+    }
+
+    fun skipBill(row: Transaction) {
+        viewModelScope.launch { spendsRepository.skipBill(row.uid) }
+    }
+
+    fun undoSkipBill(row: Transaction) {
+        viewModelScope.launch { spendsRepository.setAside(listOf(row)) }
     }
 
     fun setTagLimit(tag: String, limit: BigDecimal?) {

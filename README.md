@@ -16,7 +16,7 @@ It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by
 
 ## Where it's at
 
-Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening, lock the app with your fingerprint and have it back itself up. The daily amount still works like Buckwheat 4.8.0. There's no release to download yet.
+Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening, lock the app with your fingerprint and have it back itself up. Money for your bills can be set aside. Apart from that, the daily amount still works like Buckwheat 4.8.0. There's no release to download yet.
 
 If you'd like a budgeting app today, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
 
@@ -33,6 +33,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Start a new budget by itself every payday
 - [x] Count calories on the same keypad, for anyone who wants to
 - [x] Log a spend by sharing a message from your bank
+- [x] Set money aside for bills and subscriptions
 - [x] Ask an AI about the budget, and let it turn a bank statement into spends
 
 ## With an AI

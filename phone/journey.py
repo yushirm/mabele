@@ -328,6 +328,45 @@ def can_i_buy_it():
     equal("185", today())
 
 @step
+def bills():
+    open_app()
+    wallet()
+    scroll_and_tap("Bills and subscriptions")
+    tap("Add a bill")
+    time.sleep(1)
+    tap("What is it?")
+    time.sleep(1)
+    shell("input text Netflix")
+    tap("Amount", exact=True)
+    time.sleep(1)
+    shell("input text 100")
+    time.sleep(1)
+    shot("bill")
+    print("SCREEN bill", texts())
+    tap("Save", exact=True)
+    # It goes off tomorrow
+    find("100 set aside, R100 of it still to go off")
+    shot("bills")
+    print("SCREEN bills", texts())
+    open_app()
+    # 100 over 10 days
+    settled("175")
+    wallet()
+    scroll_and_tap("Bills and subscriptions")
+    tap("Not this time")
+    tap(find("Undo"))
+    find("100 set aside")
+    # The last one is in the list of all of them
+    tap("Netflix", last=True)
+    find("Change this bill")
+    shot("bill_change")
+    tap("Delete", exact=True)
+    time.sleep(1)
+    assert not is_there("Netflix", timeout=2), "It's still there"
+    open_app()
+    settled("185")
+
+@step
 def shortcuts():
     home()
     shell(f"am start -W -n {ACTIVITY} -a {APP}.DAYS")

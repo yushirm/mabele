@@ -95,4 +95,20 @@ class TextsForAITest {
         // An AI copies the example, so it has to be right
         assertEquals(listOf(ListedSpend(day(1), BigDecimal("45.50"), "Lunch")), readSpendList(text)!!.spends)
     }
+
+    @Test
+    fun saysWhatIsForBills() {
+        val bills = listOf(
+            spend(2, 300, "Rent", TransactionType.BILL),
+            spend(9, 99, "Streaming", TransactionType.BILL),
+        )
+        val text = describeBudget(budget.copy(bills = bills), emptyList(), today = day(4))
+
+        assertTrue(text, text.contains("- Set aside for bills: 399.00."))
+        assertTrue(
+            text,
+            text.contains("date,amount,bill,went off\n2027-01-02,300.00,Rent,yes\n2027-01-09,99.00,Streaming,not yet"),
+        )
+        assertFalse(describeBudget(budget, emptyList(), today = day(4)).contains("ills"))
+    }
 }

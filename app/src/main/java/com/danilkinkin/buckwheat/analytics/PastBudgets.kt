@@ -44,6 +44,7 @@ import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.bills.BillsCard
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -54,6 +55,7 @@ import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
+import java.time.LocalDate
 
 const val PAST_BUDGETS_SHEET = "pastBudgets"
 const val PAST_BUDGET_SHEET = "pastBudget"
@@ -117,6 +119,10 @@ fun PastBudgetDetails(
                 topUps = budget.topUps,
             )
             Spacer(Modifier.height(16.dp))
+            if (budget.bills.isNotEmpty()) {
+                BillsCard(budget.bills, currency, LocalDate.now())
+                Spacer(Modifier.height(16.dp))
+            }
             if (spends.isEmpty()) {
                 Text(
                     modifier = Modifier

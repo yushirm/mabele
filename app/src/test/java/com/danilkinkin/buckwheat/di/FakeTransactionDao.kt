@@ -57,6 +57,8 @@ class FakeTransactionDao: TransactionDao {
 
     // Past budgets are tested against a real database, in PastBudgetsTest
 
+    override fun getAllNow(type: TransactionType): List<Transaction> = spends.filter { it.type == type }
+
     override fun count() = 0
 
     override fun deleteCurrent() {}

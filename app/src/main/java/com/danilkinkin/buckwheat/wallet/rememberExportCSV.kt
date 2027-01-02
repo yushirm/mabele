@@ -28,6 +28,12 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.lifecycle.asFlow
 
+fun nameInCSV(type: TransactionType) = when (type) {
+    TransactionType.MONEY_IN -> "money in"
+    TransactionType.BILL -> "bill"
+    else -> "spend"
+}
+
 /** The first three columns are the ones Buckwheat had, so older sheets keep working. */
 fun writeCSV(out: Appendable, history: List<Transaction>) {
     val printer = CSVPrinter(
@@ -44,7 +50,7 @@ fun writeCSV(out: Appendable, history: List<Transaction>) {
             it.value,
             it.comment,
             it.date.toLocalDateTime().format(dateFormatter),
-            if (it.type == TransactionType.MONEY_IN) "money in" else "spend",
+            nameInCSV(it.type),
             it.refunded,
         )
     }

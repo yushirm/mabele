@@ -25,6 +25,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type = :type ORDER BY date DESC, uid DESC LIMIT 1")
     fun getLast(type: TransactionType): Transaction?
 
+    @Query("SELECT * FROM transactions WHERE periodId IS NULL AND type = :type ORDER BY date ASC")
+    fun getAllNow(type: TransactionType): List<Transaction>
+
     @Query("SELECT COUNT(*) FROM transactions WHERE periodId IS NULL")
     fun count(): Int
 
