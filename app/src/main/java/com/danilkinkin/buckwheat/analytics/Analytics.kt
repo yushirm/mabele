@@ -40,6 +40,7 @@ import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.bills.BILLS_SHEET
 import com.danilkinkin.buckwheat.bills.BillsCard
 import com.danilkinkin.buckwheat.bills.total
+import com.danilkinkin.buckwheat.bills.wentOff
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
@@ -75,6 +76,7 @@ fun Analytics(
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
     val kept by spendsViewModel.kept.observeAsState(emptyList())
+    val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     val noSpendTarget by spendsViewModel.noSpendTarget.observeAsState()
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val wholeBudget = spendsViewModel.budget.value!!
@@ -112,7 +114,13 @@ fun Analytics(
                         )
                     }
                     Column(Modifier.fillMaxWidth()) {
-                        WholeBudgetCard(
+                        if (isTracking) TrackingCard(
+                            spent = allSpends.total() + setAside.wentOff(LocalDate.now()).total(),
+                            cameIn = topUps.total(),
+                            start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                            until = minOf(LocalDate.now(), spendsViewModel.finishPeriodDate.value!!.toLocalDate()),
+                            currency = spendsViewModel.currency.value!!,
+                        ) else WholeBudgetCard(
                             budget = wholeBudget,
                             currency = spendsViewModel.currency.value!!,
                             startDate = spendsViewModel.startPeriodDate.value!!,
@@ -131,7 +139,7 @@ fun Analytics(
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                         if (spends.isNotEmpty()) {
-                            Row(
+                            if (!isTracking) Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(IntrinsicSize.Min),
@@ -149,7 +157,7 @@ fun Analytics(
                             }
                             val (spread, daily) = spends.partition { it.isSpread }
                             val (today, before) = daily.partition { it.date.toLocalDate() >= LocalDate.now() }
-                            val pace = if (periodFinished) null else paceOf(
+                            val pace = if (periodFinished || isTracking) null else paceOf(
                                 // The bills and what was spread have their own money, whatever the other days cost
                                 budget = wholeBudget - setAside.total() - kept.total() - spread.total(),
                                 spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
@@ -247,7 +255,7 @@ fun Analytics(
                                 count = spends.size,
                                 onClick = { appViewModel.openSheet(PathState(VIEWER_HISTORY_SHEET)) },
                             )
-                            if (!afterMigrationToTransactions.value) {
+                            if (!afterMigrationToTransactions.value && !isTracking) {
                                 Spacer(modifier = Modifier.height(36.dp))
                                 SpendsCalendar(
                                     modifier = Modifier.zIndex(-1f),

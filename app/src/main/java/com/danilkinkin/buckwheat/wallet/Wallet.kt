@@ -98,6 +98,7 @@ fun Wallet(
     val kept by spendsViewModel.kept.observeAsState(emptyList())
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
     val finishPeriodActualDate by spendsViewModel.finishPeriodActualDate.observeAsState()
+    val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     var startsOn by remember { mutableStateOf<LocalDate?>(null) }
     var isPickingStart by remember { mutableStateOf(false) }
 
@@ -252,7 +253,18 @@ fun Wallet(
                         )
                     }
                 }
-                ButtonRow(
+                if (forceChange) ButtonRow(
+                    icon = painterResource(R.drawable.ic_analytics),
+                    text = stringResource(R.string.just_track),
+                    description = stringResource(R.string.just_track_description),
+                    onClick = {
+                        spendsViewModel.startTracking()
+                        onClose()
+                    },
+                )
+                // These are all about how a budget is divided
+                val isDivided = isEdit || !isTracking
+                if (isDivided) ButtonRow(
                     icon = painterResource(R.drawable.ic_directions),
                     text = stringResource(R.string.rest_label),
                     onClick = {
@@ -270,7 +282,7 @@ fun Wallet(
                         )
                     },
                 )
-                if (!isEdit) ButtonRow(
+                if (!isEdit && !isTracking) ButtonRow(
                     icon = painterResource(R.drawable.ic_autorenew),
                     text = stringResource(R.string.repeat),
                     onClick = {
@@ -368,12 +380,12 @@ fun Wallet(
                     ),
                 ) {
                     Column {
-                        ButtonRow(
+                        if (!isTracking) ButtonRow(
                             icon = painterResource(R.drawable.ic_buy),
                             text = stringResource(R.string.can_i_buy),
                             onClick = { appViewModel.openSheet(PathState(CAN_I_BUY_SHEET)) },
                         )
-                        ButtonRow(
+                        if (!isTracking) ButtonRow(
                             icon = painterResource(R.drawable.ic_money),
                             text = stringResource(R.string.bank),
                             onClick = { appViewModel.openSheet(PathState(BANK_SHEET)) },

@@ -108,6 +108,8 @@ A whole list goes through `addAll`, not `addSpent` in a loop. It spreads the tot
 
 Money left is `budget - spent - spentFromDailyBudget`. At each new day, `setDailyBudget` moves today's spending into `spent`.
 
+Without a budget (`isJustTracking`) there still is one, of nothing. Every day gets 0, and money that isn't from today never touches the daily amount. `leftToday()` is null then, so ask `isTodayWorkedOut()` whether something can be logged, and `trackedToday()` for what to show.
+
 A budget that repeats (`Repeat`, in the DataStore) starts again in `startNextBudget`, the first time the app is opened after it ended. It's dated from the day it should have started, and then the normal new day logic catches up to today. What's carried over is a `MONEY_IN` row, the only kind that can be negative.
 
 Calories have their own `calories` table and a daily number in the DataStore. They use the keypad, and nothing else in the money code knows about them. Nothing rolls over between days, on purpose.

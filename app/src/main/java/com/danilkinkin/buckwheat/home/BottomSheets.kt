@@ -282,6 +282,10 @@ fun BottomSheets(
                 spendsViewModel.startWithPhoneCurrency()
                 appViewModel.openSheet(PathState(WALLET_SHEET))
             },
+            onJustTrack = {
+                spendsViewModel.startWithPhoneCurrency()
+                spendsViewModel.startTracking()
+            },
             onClose = {
                 coroutineScope.launch { state.hide() }
             },

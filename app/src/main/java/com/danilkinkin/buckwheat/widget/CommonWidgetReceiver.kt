@@ -53,6 +53,9 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
         NEW_DAILY,
         IS_OVER,
 
+        /** There's no budget, so it shows what today cost. */
+        TRACKING,
+
         /** The app has to work out today first. Showing yesterday's amount would be wrong. */
         NEW_DAY,
     }
@@ -158,7 +161,7 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
 
                     glanceAppWidget.update(context, glanceId)
                 }
-            } else if (databaseRepository.leftToday() == null) {
+            } else if (!databaseRepository.isTodayWorkedOut()) {
                 glanceIds.forEach { glanceId ->
                     updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) {
                         it.toMutablePreferences().apply {
@@ -186,7 +189,10 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
                         RoundingMode.HALF_EVEN
                     ) else BigDecimal.ZERO
 
-                val finalBudgetValue = if (newBudget >= BigDecimal.ZERO) {
+                val isTracking = databaseRepository.isJustTracking().first()
+                val finalBudgetValue = if (isTracking) {
+                    spentFromDailyBudget
+                } else if (newBudget >= BigDecimal.ZERO) {
                     newBudget
                 } else {
                     newPerDayBudget.coerceAtLeast(BigDecimal.ZERO)
@@ -204,14 +210,16 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
                                 this[hideAmountPreferenceKey] = isHidden
                                 this[currencyPreferenceKey] = currency.value.toString()
                                 this[stateBudgetPreferenceKey] =
-                                    if (newBudget >= BigDecimal.ZERO) {
+                                    if (isTracking) {
+                                        StateBudget.TRACKING.name
+                                    } else if (newBudget >= BigDecimal.ZERO) {
                                         StateBudget.NORMAL.name
                                     } else if (endBudget) {
                                         StateBudget.IS_OVER.name
                                     } else {
                                         StateBudget.NEW_DAILY.name
                                     }
-                                this[spentPercentPreferenceKey] = percent.toFloat()
+                                this[spentPercentPreferenceKey] = if (isTracking) 1f else percent.toFloat()
                             }
                     }
 

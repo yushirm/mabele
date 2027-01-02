@@ -74,6 +74,10 @@ fun RowScope.RestBudgetPill(
         calculateValues()
     }
 
+    observeLiveData(spendsViewModel.isJustTracking) {
+        calculateValues()
+    }
+
     observeLiveData(spendsViewModel.dailyBudget) {
         calculateValues()
     }

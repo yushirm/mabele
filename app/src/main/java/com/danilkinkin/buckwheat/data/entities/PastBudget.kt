@@ -39,6 +39,11 @@ data class PastBudget(
     val spent: BigDecimal
         get() = spends.total() + bills.total()
 
+    /** There was no budget, only what was spent. */
+    val isJustTracked: Boolean
+        get() = transactions.any { it.type == TransactionType.INCOME && it.value.signum() == 0 } &&
+                transactions.none { it.type == TransactionType.TOP_UP }
+
     /** The day it really ended, which is earlier than planned if it was finished early. */
     val endDate: Date
         get() = period.actualFinishDate ?: period.finishDate

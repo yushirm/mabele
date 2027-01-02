@@ -45,6 +45,7 @@ import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.bills.BillsCard
+import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
@@ -94,11 +95,13 @@ fun PastBudgets(
             ButtonRow(
                 icon = painterResource(R.drawable.ic_calendar),
                 text = datesOf(budget),
-                description = stringResource(
-                    R.string.past_budget_spent,
-                    numberFormat(context, budget.spent, budget.currency).trim(),
-                    numberFormat(context, budget.period.amount, budget.currency).trim(),
-                ),
+                description = numberFormat(context, budget.spent, budget.currency).trim().let {
+                    if (budget.isJustTracked) stringResource(R.string.past_tracked, it) else stringResource(
+                        R.string.past_budget_spent,
+                        it,
+                        numberFormat(context, budget.period.amount, budget.currency).trim(),
+                    )
+                },
                 onClick = {
                     appViewModel.openSheet(
                         PathState(PAST_BUDGET_SHEET, mapOf(PAST_BUDGET_ARG to budget))
@@ -125,7 +128,13 @@ fun PastBudgetDetails(
 
     PastBudgetsLayout(title = datesOf(budget), onClose = onClose) {
         Column(Modifier.padding(horizontal = 16.dp)) {
-            WholeBudgetCard(
+            if (budget.isJustTracked) TrackingCard(
+                spent = budget.spent,
+                cameIn = budget.topUps.total(),
+                start = period.startDate.toLocalDate(),
+                until = budget.endDate.toLocalDate(),
+                currency = currency,
+            ) else WholeBudgetCard(
                 budget = period.amount,
                 currency = currency,
                 startDate = period.startDate,
@@ -148,15 +157,17 @@ fun PastBudgetDetails(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                SpendsBudgetCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min),
-                    budget = period.amount,
-                    spend = budget.spent,
-                    currency = currency,
-                )
-                Spacer(Modifier.height(16.dp))
+                if (!budget.isJustTracked) {
+                    SpendsBudgetCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
+                        budget = period.amount,
+                        spend = budget.spent,
+                        currency = currency,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -190,15 +201,17 @@ fun PastBudgetDetails(
                         )
                     },
                 )
-                Spacer(Modifier.height(36.dp))
-                SpendsCalendar(
-                    budget = period.amount,
-                    transactions = budget.transactionsByDate,
-                    startDate = period.startDate,
-                    finishDate = period.finishDate,
-                    actualFinishDate = period.actualFinishDate,
-                    currency = currency,
-                )
+                if (!budget.isJustTracked) {
+                    Spacer(Modifier.height(36.dp))
+                    SpendsCalendar(
+                        budget = period.amount,
+                        transactions = budget.transactionsByDate,
+                        startDate = period.startDate,
+                        finishDate = period.finishDate,
+                        actualFinishDate = period.actualFinishDate,
+                        currency = currency,
+                    )
+                }
                 Spacer(Modifier.height(36.dp))
                 CategoriesChartCard(
                     modifier = Modifier.fillMaxWidth(),

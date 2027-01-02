@@ -30,6 +30,7 @@ import com.danilkinkin.buckwheat.di.finishPeriodActualDateStoreKey
 import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.goalsStoreKey
 import com.danilkinkin.buckwheat.di.hideOverspendingWarnStoreKey
+import com.danilkinkin.buckwheat.di.justTrackStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.noSpendTargetStoreKey
 import com.danilkinkin.buckwheat.di.repeatStoreKey
@@ -60,7 +61,7 @@ import javax.inject.Inject
 private const val APP = "mabele"
 
 /** Raise this when an older app couldn't read the file correctly any more. */
-private const val FORMAT = 4
+private const val FORMAT = 5
 
 private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
@@ -70,7 +71,7 @@ private val TEXT_KEYS =
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
-private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey, repeatWithRestStoreKey)
+private val FLAG_KEYS = listOf(hideOverspendingWarnStoreKey, repeatWithRestStoreKey, justTrackStoreKey)
 
 private val COUNT_KEYS = listOf(calorieTargetStoreKey)
 

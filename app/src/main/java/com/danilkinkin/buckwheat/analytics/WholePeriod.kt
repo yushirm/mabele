@@ -90,6 +90,7 @@ fun WholePeriod(spendsViewModel: SpendsViewModel = hiltViewModel()) {
     val finish by spendsViewModel.finishPeriodDate.observeAsState()
     val today = LocalDate.now()
     val shares by spendsViewModel.dayShares.observeAsState(DayShares())
+    val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     var comingAllowance by remember { mutableStateOf<BigDecimal?>(null) }
 
     LaunchedEffect(transactions, finish, shares) {
@@ -116,9 +117,10 @@ fun WholePeriod(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                 PeriodDays(
                     days = periodDays(
                         transactions, start!!.toLocalDate(), finish!!.toLocalDate(), today, coming, shares,
-                    ),
+                    ).filter { !isTracking || it.date <= today },
                     today = today,
                     currency = currency,
+                    isTracking = isTracking,
                 )
             }
         }
@@ -126,7 +128,13 @@ fun WholePeriod(spendsViewModel: SpendsViewModel = hiltViewModel()) {
 }
 
 @Composable
-fun PeriodDays(days: List<PeriodDay>, today: LocalDate, currency: ExtendCurrency) {
+fun PeriodDays(
+    days: List<PeriodDay>,
+    today: LocalDate,
+    currency: ExtendCurrency,
+    /** Without a budget there's only what a day cost. */
+    isTracking: Boolean = false,
+) {
     val context = LocalContext.current
     val state = rememberLazyListState(
         // Two days before today stay in sight
@@ -146,7 +154,7 @@ fun PeriodDays(days: List<PeriodDay>, today: LocalDate, currency: ExtendCurrency
             )
             Column(Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) {
                 val color = when {
-                    day.isOver -> MaterialTheme.colorScheme.error
+                    day.isOver && !isTracking -> MaterialTheme.colorScheme.error
                     day.spent == null -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     else -> MaterialTheme.colorScheme.onSurface
                 }
@@ -161,6 +169,8 @@ fun PeriodDays(days: List<PeriodDay>, today: LocalDate, currency: ExtendCurrency
                     Text(
                         text = if (day.spent == null) {
                             money(day.allowance)
+                        } else if (isTracking) {
+                            money(day.spent)
                         } else {
                             stringResource(R.string.spent_of, money(day.spent), money(day.allowance))
                         },
@@ -168,7 +178,7 @@ fun PeriodDays(days: List<PeriodDay>, today: LocalDate, currency: ExtendCurrency
                         fontWeight = if (day.date == today) FontWeight.Bold else null,
                     )
                 }
-                if (day.spent != null) LinearProgressIndicator(
+                if (day.spent != null && !isTracking) LinearProgressIndicator(
                     progress = {
                         if (day.allowance.signum() <= 0) {
                             if (day.spent.signum() > 0) 1f else 0f

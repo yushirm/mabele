@@ -25,6 +25,7 @@ const val ON_BOARDING_SHEET = "onBoarding"
 fun Onboarding(
     activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
     onSetBudget: () -> Unit = {},
+    onJustTrack: () -> Unit = {},
     onClose: () -> Unit = {},
 ) {
     val localBottomSheetScrollState = LocalBottomSheetScrollState.current
@@ -82,6 +83,10 @@ fun Onboarding(
                 },
             )
             Spacer(Modifier.height(16.dp))
+            TextButton(onClick = {
+                onJustTrack()
+                onClose()
+            }) { Text(stringResource(R.string.just_track)) }
             TextButton(onClick = backup.restore) {
                 Text(stringResource(R.string.restore_backup))
             }

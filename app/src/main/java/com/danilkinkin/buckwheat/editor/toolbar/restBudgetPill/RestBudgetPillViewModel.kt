@@ -20,6 +20,9 @@ enum class DaileBudgetState {
     OVERDRAFT,
     BUDGET_END,
     NORMAL,
+
+    /** There's no budget, so it shows what today cost. */
+    TRACKING,
 }
 
 @HiltViewModel
@@ -69,6 +72,18 @@ class RestBudgetPillViewModel @Inject constructor(
 
             if (spendsRepository.getFinishPeriodDate().first() == null) {
                 ths.state.value = DaileBudgetState.NOT_SET
+                return@launch
+            }
+
+            if (spendsRepository.isJustTracking().first()) {
+                ths.state.value = DaileBudgetState.TRACKING
+                ths.percentWithNewSpent.value = 1f
+                ths.percentWithoutNewSpent.value = 1f
+                ths.newDailyBudget.value = ""
+                ths.todayBudget.value = numberFormat(
+                    context, spentFromDailyBudget + currentSpent, currency = currency, trimDecimalPlaces = true,
+                )
+
                 return@launch
             }
 

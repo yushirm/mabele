@@ -189,7 +189,7 @@ class Reminder @Inject constructor(
         var nearLimit: String? = null
         val title = when {
             said == null -> context.getString(R.string.reply_no_amount)
-            spendsRepository.leftToday() == null -> context.getString(R.string.reply_open_first)
+            !spendsRepository.isTodayWorkedOut() -> context.getString(R.string.reply_open_first)
             else -> {
                 val spend = Transaction(TransactionType.SPENT, said.amount, Date(), said.tag)
                 val currency = spendsRepository.getCurrency().first()

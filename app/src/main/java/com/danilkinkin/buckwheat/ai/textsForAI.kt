@@ -31,6 +31,8 @@ data class BudgetForAI(
     /** One for every time a bill goes off in this budget, also later on. */
     val bills: List<Transaction> = emptyList(),
     val keptBack: BigDecimal = BigDecimal.ZERO,
+    /** There's no budget, only what was spent. */
+    val isJustTracking: Boolean = false,
 )
 
 private fun BigDecimal.plain() = setScale(2, RoundingMode.HALF_EVEN).toPlainString()
@@ -98,10 +100,11 @@ fun describeBudget(budget: BudgetForAI, earlier: List<PastBudget>, today: LocalD
             ## Now
 
             - From ${budget.start} to ${budget.finish}: $days days, and $daysLeft left with today.
-            - Budget: ${budget.total.plain()}
-            - Spent: ${spent.plain()}
-            - Left: ${budget.left.plain()}
-            """.trimIndent() + (if (budget.bills.isEmpty()) "" else
+            """.trimIndent() + "\n" + (if (budget.isJustTracking) {
+                "- I don't have a budget. I only keep track of what I spend.\n- Spent: ${spent.plain()}"
+            } else {
+                "- Budget: ${budget.total.plain()}\n- Spent: ${spent.plain()}\n- Left: ${budget.left.plain()}"
+            }) + (if (budget.bills.isEmpty()) "" else
                 "\n- Set aside for bills: ${budget.bills.total().plain()}. That's not in what I spent, and not in what's left.") +
                 (if (budget.keptBack.signum() == 0) "" else
                     "\n- Kept back for surprises: ${budget.keptBack.plain()}. That's not in what's left either.") + (budget.leftToday?.let { "\n- Left for today: ${it.plain()}" } ?: "")
@@ -118,7 +121,7 @@ fun describeBudget(budget: BudgetForAI, earlier: List<PastBudget>, today: LocalD
                 ### ${it.period.startDate.toLocalDate()} to ${it.endDate.toLocalDate()}
 
                 - Currency: ${it.currency.value ?: "none set"}
-                - Budget: ${it.period.amount.plain()}
+                - Budget: ${if (it.isJustTracked) "none" else it.period.amount.plain()}
                 - Spent: ${it.spent.plain()}
                 """.trimIndent() + if ((it.history + it.bills).isEmpty()) "" else "\n\n" + block(spendsAsCSV(it.history + it.bills))
             )
