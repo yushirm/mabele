@@ -20,8 +20,10 @@ import com.danilkinkin.buckwheat.di.budgetStoreKey
 import com.danilkinkin.buckwheat.di.calorieTargetStoreKey
 import com.danilkinkin.buckwheat.di.currencyStoreKey
 import com.danilkinkin.buckwheat.di.dailyBudgetStoreKey
+import com.danilkinkin.buckwheat.di.debtsStoreKey
 import com.danilkinkin.buckwheat.di.finishPeriodActualDateStoreKey
 import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
+import com.danilkinkin.buckwheat.di.goalsStoreKey
 import com.danilkinkin.buckwheat.di.hideOverspendingWarnStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.repeatStoreKey
@@ -32,6 +34,8 @@ import com.danilkinkin.buckwheat.di.spentStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.tagLimitsStoreKey
 import com.danilkinkin.buckwheat.di.wishesStoreKey
+import com.danilkinkin.buckwheat.goals.readGoals
+import com.danilkinkin.buckwheat.owed.readDebts
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -51,7 +55,7 @@ private const val FORMAT = 3
 private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXT_KEYS =
-    listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey)
+    listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -250,6 +254,8 @@ class BackupRepository @Inject constructor(
         TagLimits.read(budget[tagLimitsStoreKey] as String?)
         readWishes(budget[wishesStoreKey] as String?)
         readBills(budget[billsStoreKey] as String?)
+        readGoals(budget[goalsStoreKey] as String?)
+        readDebts(budget[debtsStoreKey] as String?)
         // Either there is a budget with everything it needs, or there isn't one
         val present = REQUIRED_KEYS.count { it in budget }
         require(present == 0 || present == REQUIRED_KEYS.size)

@@ -12,6 +12,7 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.FakeGetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.goals.Goal
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import kotlinx.coroutines.flow.first
@@ -291,5 +292,39 @@ class BillsInBudgetTest {
             listOf(day(5)),
             repository.billsBetween(day(5), day(8)).map { it.date.toLocalDate() },
         )
+    }
+
+    @Test
+    fun puttingMoneyInAGoal() = runTest {
+        setBudget(1000, lastDay = day(10))
+        val goal = Goal("Laptop", BigDecimal(5000))
+        val uid = repository.putInGoal(goal, BigDecimal(200))
+
+        // 100 - 200 / 10, and not off today alone
+        assertAmounts(today = "80.00", left = "800.00")
+        assertEquals(BigDecimal("0.00"), repository.getSpentFromDailyBudget().first())
+
+        repository.skipBill(uid)
+        assertAmounts(today = "100.00", left = "1000.00")
+    }
+
+    @Test
+    fun aGoalAndItsBillDontMixUp() = runTest {
+        setBudget(1000, lastDay = day(10))
+        val bill = Bill("Laptop", BigDecimal(100), day(1), HowOften.MONTH)
+        repository.addBill(bill)
+        repository.putInGoal(Goal("Laptop", BigDecimal(5000)), BigDecimal(200))
+        // 100 - 300 / 10
+        assertAmounts(today = "70.00", left = "700.00")
+
+        // Without the bill, only its own 100 comes back
+        repository.removeBill(bill)
+        assertAmounts(today = "80.00", left = "800.00")
+
+        // It's kept with the budget it came from
+        repository.finishBudget(clock.value)
+        setBudget(800, lastDay = day(10))
+        val past = repository.getPastBudgets().await().single()
+        assertEquals(listOf("Laptop"), past.bills.map { it.comment })
     }
 }

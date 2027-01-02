@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -65,12 +66,17 @@ import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.finishSaving
+import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.lock.AppLock
 import com.danilkinkin.buckwheat.lock.LockViewModel
+import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.reminder.Reminder
 import com.danilkinkin.buckwheat.reminder.ReminderViewModel
 import com.danilkinkin.buckwheat.settings.SETTINGS_SHEET
+import com.danilkinkin.buckwheat.shop.BASKET_SHEET
+import com.danilkinkin.buckwheat.shop.BasketItem
+import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
@@ -456,5 +462,128 @@ class SheetsTest {
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
         settle()
         compose.onNodeWithText("kcal a day", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun aBasketAddsUp() {
+        runBlocking { settings.changeBasket { emptyList() } }
+        show(BASKET_SHEET)
+        val (price, name) = compose.onAllNodes(hasSetTextAction()).let { it[0] to it[1] }
+
+        price.performTextReplacement("20")
+        name.performTextReplacement("Milk")
+        settle()
+        compose.onNodeWithText("Add").performClick()
+        settleUntil { appViewModel.basket.value == listOf(BasketItem("Milk", BigDecimal("20.00"))) }
+        price.performTextReplacement("15")
+        settle()
+        compose.onNodeWithText("Add").performClick()
+        settleUntil { appViewModel.basket.value?.size == 2 }
+
+        compose.onNodeWithContentDescription("One more: Milk", useUnmergedTree = true).performClick()
+        settleUntil { appViewModel.basket.value?.first()?.count == 2 }
+        settle()
+        // 2 * 20 + 15
+        scrollTo("3 items, R55").assertIsDisplayed()
+        compose.onNodeWithText("Yes").assertExists()
+
+        scrollTo("Log it").performClick()
+        settleUntil { appViewModel.basket.value?.isEmpty() == true }
+        assertEquals("55", ViewModelProvider(owner)[EditorViewModel::class.java].rawSpentValue.value)
+        // On the keypad, and not saved
+        assertEquals(3, spendsViewModel.spends.value!!.size)
+    }
+
+    @Test
+    fun whichIsCheaper() {
+        show(CHEAPER_SHEET)
+        val fields = compose.onAllNodes(hasSetTextAction())
+
+        listOf("45", "500", "60", "750").forEachIndexed { index, text -> fields[index].performTextReplacement(text) }
+        settle()
+
+        // 9 and 8 per 100
+        scrollTo("The second is 11% cheaper").assertIsDisplayed()
+        compose.onNodeWithText("The first: R9 per 100").assertExists()
+    }
+
+    @Test
+    fun hoursOfWork() {
+        runBlocking { settings.setHourlyPay(null) }
+        show(CAN_I_BUY_SHEET)
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("225")
+        settle()
+        scrollTo("How long do I work for that?").performClick()
+        settle()
+
+        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("100")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { appViewModel.hourlyPay.value != null }
+        settle()
+        compose.onNodeWithText("That's 2 hours and 15 minutes of work").assertExists()
+        runBlocking { settings.setHourlyPay(null) }
+    }
+
+    @Test
+    fun savingForSomething() {
+        show(GOALS_SHEET)
+        compose.onNodeWithText("Add a goal").performClick()
+        settle()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("Laptop")
+        fields[1].performTextReplacement("2000")
+        fields[2].performTextReplacement("500")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.goals.value?.size == 1 }
+        settle()
+        // 2000 - 500
+        compose.onNodeWithText("R500 of R2", substring = true).assertExists()
+
+        // 730 left
+        compose.onNodeWithText("Put money in").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).performTextReplacement("800")
+        settle()
+        compose.onNodeWithText("That's more than you have left").assertExists()
+        compose.onAllNodesWithText("Put money in").onLast().assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextReplacement("70")
+        settle()
+        compose.onAllNodesWithText("Put money in").onLast().performClick()
+
+        settleUntil { spendsViewModel.setAside.value?.size == 1 }
+        settle()
+        compose.onNodeWithText("R570 of R2", substring = true).assertExists()
+        // 270 + 70
+        settleUntil { spendsViewModel.spent.value?.compareTo(BigDecimal(340)) == 0 }
+    }
+
+    @Test
+    fun whoOwesWhom() {
+        show(OWED_SHEET)
+        compose.onNodeWithText("Add someone").performClick()
+        settle()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("Thabo")
+        fields[1].performTextReplacement("150")
+        settle()
+        compose.onNodeWithText("Save").performClick()
+        settleUntil { spendsViewModel.debts.value?.size == 1 }
+        settle()
+        compose.onNodeWithText("They owe you R150").assertIsDisplayed()
+
+        compose.onNodeWithText("Thabo").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).performTextReplacement("200")
+        settle()
+        compose.onNodeWithText("Paid back").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextReplacement("50")
+        settle()
+        compose.onNodeWithText("Paid back").performClick()
+        // 1000 + 50
+        settleUntil { spendsViewModel.budget.value?.compareTo(BigDecimal(1050)) == 0 }
+        settle()
+        compose.onNodeWithText("They owe you R100").assertIsDisplayed()
     }
 }

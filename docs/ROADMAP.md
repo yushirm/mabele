@@ -10,6 +10,11 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Savings goals** (0.40.0). What you save for, how much and by when. It works out what to put in each month. Money you put in is set aside like a bill, so it comes off all the days left. Every month makes a bill with the same name, and that fills the goal by itself.
+- **Who owes whom** (0.40.0). A list for when you paid for someone, or they paid for you. Paid back, all of it or a part, can be logged as money in or as a spend straight away. Undo takes back both.
+- **Shopping basket** (0.39.0). Add prices while you shop, and see what it comes to and what that leaves before you're at the till. Log it puts the total on the keypad.
+- **Which is cheaper?** (0.39.0). In the basket. Type the price and size of two packs, and see which costs less for what's in it.
+- **In hours of work** (0.39.0). Can I buy it? also says how long you work for something, once you've typed what you take home in an hour. That number stays on the phone and isn't in a backup.
 - **A bill goes off tomorrow** (0.38.0). Turn it on in Bills and subscriptions. At six in the evening before, a notification says which bill and how much, in time to move money.
 - **Look at one month** (0.37.0). In Find a spend, pick a month and see what went to each tag, or search in it. Past budgets show what each month cost, whatever budgets it was in.
 - **What your bills come to** (0.37.0). In an average month and in a year. The Monday look back also says which bills go off that week.

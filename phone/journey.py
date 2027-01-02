@@ -327,6 +327,118 @@ def can_i_buy_it():
     open_app()
     equal("185", today())
 
+def typed(field, text):
+    tap(field)
+    time.sleep(1)
+    shell(f"input text {text}")
+    time.sleep(0.5)
+
+@step
+def hours_of_work():
+    open_app()
+    wallet()
+    scroll_and_tap("Can I buy it?")
+    typed("What does it cost?", "225")
+    back()
+    scroll_and_tap("How long do I work for that?")
+    typed("What you take home in an hour", "100")
+    tap("Save", exact=True)
+    find("2 hours and 15 minutes of work")
+    shot("work_time")
+
+@step
+def basket():
+    open_app()
+    wallet()
+    scroll_and_tap("Shopping basket")
+    typed("Price", "30")
+    typed("What is it?", "Milk")
+    tap("Add", exact=True)
+    tap("One more: Milk")
+    typed("Price", "25")
+    tap("Add", exact=True)
+    # 2 times 30 and 25, out of the 185 for today
+    find("3 items, 85")
+    back()
+    shot("basket")
+    print("SCREEN basket", texts())
+    # Still there after leaving the app
+    open_app()
+    wallet()
+    scroll_and_tap("Shopping basket")
+    find("3 items, 85")
+    scroll_and_tap("Which is cheaper?")
+    time.sleep(1)
+    for index, text in enumerate(("45", "500", "60", "750")):
+        fields = [n for n in nodes() if n.kind == "EditText"]
+        tap(fields[index])
+        time.sleep(0.5)
+        shell(f"input text {text}")
+    back()
+    find("The second is 11% cheaper")
+    shot("cheaper")
+    back()
+    scroll_and_tap("Log it", exact=True)
+    time.sleep(1)
+    shot("basket_logged")
+    # On the keypad, and nothing is saved
+    open_app()
+    equal("185", today())
+
+@step
+def goals():
+    open_app()
+    wallet()
+    scroll_and_tap("Savings goals")
+    tap("Add a goal")
+    time.sleep(1)
+    typed("What for?", "Laptop")
+    typed("How much?", "2000")
+    tap("Save", exact=True)
+    find("0 of 2000")
+    tap("Put money in")
+    typed("Amount", "100")
+    tap("Put money in", last=True)
+    find("100 of 2000")
+    shot("goals")
+    print("SCREEN goals", texts())
+    open_app()
+    # 100 over 10 days, like a bill
+    settled("175")
+    # It's in the list of what's set aside, so it can go back from there
+    wallet()
+    scroll_and_tap("Bills and subscriptions")
+    tap("Not this time")
+    open_app()
+    settled("185")
+    wallet()
+    scroll_and_tap("Savings goals")
+    find("0 of 2000")
+    tap("Every month")
+    find("Add a bill")
+    shot("goal_every_month")
+
+@step
+def owed():
+    open_app()
+    wallet()
+    scroll_and_tap("Who owes whom")
+    tap("Add someone")
+    time.sleep(1)
+    typed("Who?", "Thabo")
+    typed("Amount", "100")
+    tap("Save", exact=True)
+    find("They owe you 100")
+    shot("owed")
+    tap("Thabo")
+    time.sleep(1)
+    shot("owed_paid")
+    tap("Paid back", exact=True)
+    tap(find("Undo"))
+    find("They owe you 100")
+    open_app()
+    equal("185", today())
+
 def add_bill(name, amount):
     """Goes off tomorrow and then every month, because that's what the form starts with."""
     wallet()
