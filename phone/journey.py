@@ -136,7 +136,17 @@ if old:
     def update():
         install(new)
         open_app()
+        # Only said once, after an update
+        find("Mabele can do more now")
+        shot("whats_new_message")
+        tap("Show me")
+        time.sleep(1)
+        shot("whats_new")
+        print("SCREEN whats new", texts())
+        find("What's new", exact=True)
+        open_app()
         equal("300", today())
+        assert not is_there("Show me"), "It says it again"
 else:
     install(new)
     open_app()
@@ -1242,6 +1252,85 @@ def widget_page():
     home()
     if not is_there("For today", timeout=4):
         swipe(900, 1000, 150, 1000)
+
+@step
+def square_widget():
+    open_app()
+    settings()
+    scroll_and_tap("Home screen widgets")
+    time.sleep(1.5)
+    scroll_and_tap("Mabele today")
+    time.sleep(2)
+    tap("Add to home screen")
+    home()
+    try:
+        # There's another one with the same amount, and only this one has real text
+        stop = time.time() + 60
+        while not [n for n in nodes() if n.kind == "TextView" and "185" in n.text]:
+            assert time.time() < stop, f"No small widget: {texts()}"
+            time.sleep(2)
+    finally:
+        shot("square_widget")
+        print("SCREEN square widget", texts())
+
+@step
+def sideways():
+    open_app()
+    shell("settings put system accelerometer_rotation 0")
+    shell("settings put system user_rotation 1")
+    try:
+        time.sleep(3)
+        shot("sideways")
+        print("SCREEN sideways", texts())
+        find("185")
+        for key in "35":
+            tap(key, exact=True, where=lambda n: n.kind == "TextView")
+        time.sleep(1)
+        shot("sideways_typed")
+        find("35", where=lambda n: n.kind == "EditText")
+        tap("Save", exact=True)
+        find("150")
+        tap("All spends")
+        time.sleep(1)
+        shot("sideways_spends")
+        print("SCREEN sideways spends", texts())
+        back()
+        tap("For today", exact=True)
+        time.sleep(1)
+        shot("sideways_budget")
+        find("Budget", exact=True)
+        back()
+    finally:
+        shell("settings put system user_rotation 0")
+        time.sleep(3)
+    open_app()
+    settled("150")
+    # Take it out again, for the steps after this one
+    history()
+    row = find("35", last=True)
+    swipe(900, row.y, 100, row.y, 300)
+    time.sleep(1)
+    shot("after_sideways")
+    open_app()
+    settled("185")
+
+@step
+def on_a_tablet():
+    shell("wm size 1600x2400")
+    shell("wm density 320")
+    try:
+        open_app()
+        time.sleep(3)
+        shot("tablet")
+        print("SCREEN tablet", texts())
+        find("185")
+        # The list is always there, next to the keypad
+        find("Lunch", exact=True)
+    finally:
+        shell("wm size reset")
+        shell("wm density reset")
+        time.sleep(3)
+    open_app()
 
 @step
 def hide_amounts():

@@ -83,6 +83,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `calendar/` | Every month with its spends and bills, and the same month last year |
 | `whatif/` | Where the budget ends when a day costs more or less. Only works it out |
 | `taglook/` | Emoji and colours for tags. Show a tag with `withEmoji`, and never store it like that |
+| `whatsnew/` | What to tell after an update. Add a `News` for a version with something in it |
 | `payday/` | Dividing what came in, and starting a budget like that |
 | `groups/` | Tags that are added up together in the summary |
 | `payoff/` | Paying off a debt. Only works it out, and keeps nothing |

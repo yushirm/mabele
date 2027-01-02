@@ -44,6 +44,9 @@ val basketStoreKey = stringPreferencesKey("basket")
 /** What an hour of work brings in, as it was typed. Only on this phone, and not in a backup. */
 val hourlyPayStoreKey = stringPreferencesKey("hourlyPay")
 
+/** Missing for who never heard what's new. */
+val seenNewsStoreKey = intPreferencesKey("seenNews")
+
 /** See [readCards]. Missing when the summary is as it always was. */
 val summaryCardsStoreKey = stringPreferencesKey("summaryCards")
 
@@ -73,6 +76,9 @@ enum class TUTORS(val key: Preferences.Key<String>) {
     OPEN_WALLET(stringPreferencesKey("tutorialOpenWalletPassed")),
     OPEN_HISTORY(stringPreferencesKey("tutorialOpenHistoryPassed")),
 }
+
+/** In a class of its own, because nothing seen and nothing loaded are different. */
+data class SeenNews(val code: Int?)
 
 data class AutoBackupState(val folder: Uri, val lastSaved: Date?, val isFailing: Boolean)
 
@@ -147,6 +153,13 @@ class SettingsRepository @Inject constructor(
         context.settingsDataStore.edit {
             if (pay == null) it.remove(hourlyPayStoreKey) else it[hourlyPayStoreKey] = pay.toPlainString()
         }
+    }
+
+    /** The last version that said what's new. */
+    fun getSeenNews() = context.settingsDataStore.data.map { SeenNews(it[seenNewsStoreKey]) }
+
+    suspend fun setSeenNews(versionCode: Int) {
+        context.settingsDataStore.edit { it[seenNewsStoreKey] = versionCode }
     }
 
     fun getSummaryCards() = context.settingsDataStore.data.map { readCards(it[summaryCardsStoreKey]) }

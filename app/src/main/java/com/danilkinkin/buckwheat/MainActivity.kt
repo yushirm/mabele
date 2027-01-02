@@ -3,7 +3,6 @@ package com.danilkinkin.buckwheat
 import OverrideLocalize
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.*
@@ -44,7 +44,6 @@ import com.danilkinkin.buckwheat.taglook.LocalTagLooks
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.ui.ThemeMode
 import com.danilkinkin.buckwheat.ui.syncTheme
-import com.danilkinkin.buckwheat.util.locScreenOrientation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import syncOverrideLocale
@@ -59,6 +58,9 @@ var Context.systemLocale: Locale? by mutableStateOf(null)
 var Context.errorForReport: String? by mutableStateOf(null)
 
 val LocalWindowSize = compositionLocalOf { WindowWidthSizeClass.Compact }
+
+/** Wide and not high: the amount is next to the keypad instead of above it. */
+val LocalIsSideways = compositionLocalOf { false }
 val LocalWindowInsets = compositionLocalOf { PaddingValues(0.dp) }
 
 @AndroidEntryPoint
@@ -137,11 +139,11 @@ class MainActivity : ComponentActivity() {
                 isReady.value = true
             }
 
-            val widthSizeClass = calculateWindowSizeClass(this).widthSizeClass
-
-            if (widthSizeClass == WindowWidthSizeClass.Compact) {
-                locScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
-            }
+            val sizeClass = calculateWindowSizeClass(this)
+            val widthSizeClass = sizeClass.widthSizeClass
+            // A phone on its side. A tablet is high enough for everything at once.
+            val isSideways = sizeClass.heightSizeClass == WindowHeightSizeClass.Compact &&
+                    widthSizeClass != WindowWidthSizeClass.Compact
 
             val windowInsets = WindowInsets
                 .systemBars
@@ -168,6 +170,7 @@ class MainActivity : ComponentActivity() {
 
                             CompositionLocalProvider(
                                 LocalWindowSize provides widthSizeClass,
+                                LocalIsSideways provides isSideways,
                                 LocalWindowInsets provides windowInsets,
                                 LocalTagLooks provides tagLooks,
                             ) {

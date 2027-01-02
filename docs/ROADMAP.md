@@ -9,14 +9,11 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 Yushir approved all of these on 2 January 2027, also the ones that change the daily amount or what's stored. Those stay off until someone uses them, so nobody's numbers move by themselves.
 
 
-**Agreed, fourth batch**
-
-- What's new, after an update.
-- A small 2 by 2 widget.
-- Sideways and tablet layout.
-
 ## Done
 
+- **A small widget** (0.59.0). Two by two, with only what's left today.
+- **On its side** (0.59.0). Turn your phone, and the amount goes next to the keypad. A tablet shows the list of spends next to it too.
+- **What's new** (0.59.0). Said once after an update, and always there at the bottom of Settings.
 - **Pick your summary** (0.58.0). Which cards it has, and in what order. At the bottom of the summary.
 - **Emoji and colours for tags** (0.58.0). In Find a spend, Change this tag. The emoji shows wherever the tag does, and the colour is for the chart.
 - **Favourites on your home screen** (0.58.0). In Settings, Logging faster. The icon opens Mabele with the spend filled in, and nothing is logged before you tap Save.
