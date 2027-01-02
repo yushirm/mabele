@@ -81,6 +81,16 @@ def wallet():
     find("Budget", exact=True)
 
 
+def close_keyboard():
+    """It opens by itself and can be late. Back before that closes the sheet."""
+    stop = time.time() + 8
+    while "mInputShown=true" not in shell("dumpsys input_method"):
+        if time.time() > stop:
+            return
+        time.sleep(0.4)
+    back()
+
+
 def settings():
     # The only button in the top corner
     tap("", where=lambda n: n.kind == "Button" and n.x > 900 and n.y < 300)
@@ -851,7 +861,8 @@ def tag_the_untagged():
     open_app()
     wallet()
     scroll_and_tap("Find a spend")
-    back()
+    find("Tag or amount")
+    close_keyboard()
     tap("Without a tag")
     find("What was this for?")
     shot("untagged")
@@ -1295,10 +1306,12 @@ def widget():
     print("WM", [l[-200:] for l in adb("logcat", "-d", "-t", "4000").split("\n") if "WM-" in l or "Glance" in l][-8:])
 
 def widget_page():
-    """Home can be the first page, and the widget may be on the second."""
+    """Which page is home depends on the launcher, so it looks on the next one and on the one before."""
     home()
-    if not is_there("For today", timeout=4):
-        swipe(900, 1000, 150, 1000)
+    for start, end in ((900, 150), (150, 900), (150, 900)):
+        if is_there("For today", timeout=8):
+            return
+        swipe(start, 1000, end, 1000)
 
 @step
 def square_widget():
