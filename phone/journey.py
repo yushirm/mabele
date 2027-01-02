@@ -167,6 +167,15 @@ def a_tag():
     settled("190")
 
 @step
+def what_it_cost_last_time():
+    keys("5")
+    tap("Lunch", exact=True)
+    find("Last time 30, on")
+    shot("last_time")
+    open_app()
+    settled("190")
+
+@step
 def still_there_after_a_restart():
     open_app()
     settled("190")
@@ -332,6 +341,54 @@ def typed(field, text):
     time.sleep(1)
     shell(f"input text {text}")
     time.sleep(0.5)
+
+@step
+def logged_twice():
+    open_app()
+    spend("11")
+    settled("174")
+    spend("11")
+    find("the same amount twice")
+    shot("logged_twice")
+    tap(find("Undo"))
+    settled("174")
+    # And the first one away too, or every amount after this is different
+    history()
+    swipe(900, 1900, 150, 1900, 400)
+    time.sleep(1)
+    open_app()
+    settled("185")
+
+@step
+def favourites_and_shops():
+    open_app()
+    settings()
+    scroll_and_tap("Logging faster")
+    tap("Add a favourite")
+    time.sleep(1)
+    typed("Amount", "12")
+    typed("Tag", "Coffee")
+    tap("Save", exact=True)
+    find("12 Coffee")
+    tap("Add a shop")
+    time.sleep(1)
+    typed("If it says", "KAUAI")
+    typed("Use this tag", "Smoothie")
+    tap("Save", exact=True)
+    find("KAUAI")
+    shot("quick")
+    open_app()
+    tap("12 Coffee")
+    time.sleep(1)
+    find("12", exact=True, where=lambda n: n.kind == "EditText")
+    shot("favourite")
+    open_app()
+    message = "R33.00 paid at KAUAI BEREA. Avail R1 234.56"
+    shell(f"am start -W -n {ACTIVITY} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{message}'")
+    find("33", exact=True, where=lambda n: n.kind == "EditText")
+    find("Smoothie")
+    open_app()
+    equal("185", today())
 
 @step
 def hours_of_work():
