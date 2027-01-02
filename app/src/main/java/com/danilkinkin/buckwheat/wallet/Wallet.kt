@@ -257,15 +257,6 @@ fun Wallet(
                         )
                     }
                 }
-                if (forceChange) ButtonRow(
-                    icon = painterResource(R.drawable.ic_analytics),
-                    text = stringResource(R.string.just_track),
-                    description = stringResource(R.string.just_track_description),
-                    onClick = {
-                        spendsViewModel.startTracking()
-                        onClose()
-                    },
-                )
                 // These are all about how a budget is divided
                 val isDivided = isEdit || !isTracking
                 if (isDivided) ButtonRow(
@@ -538,6 +529,16 @@ fun Wallet(
                         }
                     }
                 }
+
+                if (forceChange) ButtonRow(
+                    icon = painterResource(R.drawable.ic_analytics),
+                    text = stringResource(R.string.just_track),
+                    description = stringResource(R.string.just_track_description),
+                    onClick = {
+                        spendsViewModel.startTracking()
+                        onClose()
+                    },
+                )
             }
         }
     }

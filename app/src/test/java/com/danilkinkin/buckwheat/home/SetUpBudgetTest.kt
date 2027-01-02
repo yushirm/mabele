@@ -186,6 +186,8 @@ class SetUpBudgetTest {
     @Test
     fun withoutABudget() {
         show(ON_BOARDING_SHEET)
+        // Nothing else watches it before the budget is opened
+        spendsViewModel.isJustTracking.observeForever { }
         compose.onNodeWithText("Just track what I spend").performScrollTo().performClick()
         for (attempt in 1..20) {
             settle()
@@ -193,7 +195,7 @@ class SetUpBudgetTest {
         }
         assertEquals(true, spendsViewModel.isJustTracking.value)
         assertEquals(false, spendsViewModel.requireSetBudget.value)
-        runBlocking { assertEquals(BigDecimal("0.00"), repository.trackedToday()) }
+        assertEquals(BigDecimal("0.00"), spendsViewModel.budget.value)
 
         appViewModel.openSheet(PathState(WALLET_SHEET))
         settle()
