@@ -81,7 +81,10 @@ fun BasketSheet(
     fun money(amount: BigDecimal) = numberFormat(context, amount, currency).trim()
 
     fun add() {
-        appViewModel.changeBasket { it.with(BasketItem(name.trim(), price ?: return@changeBasket it)) }
+        // Made here, because the fields are empty by the time it's saved
+        val item = BasketItem(name.trim(), price ?: return)
+
+        appViewModel.changeBasket { it.with(item) }
         priceText = ""
         name = ""
     }
