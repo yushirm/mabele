@@ -327,20 +327,24 @@ def can_i_buy_it():
     open_app()
     equal("185", today())
 
-@step
-def bills():
-    open_app()
+def add_bill(name, amount):
+    """Goes off tomorrow and then every month, because that's what the form starts with."""
     wallet()
     scroll_and_tap("Bills and subscriptions")
     tap("Add a bill")
     time.sleep(1)
     tap("What is it?")
     time.sleep(1)
-    shell("input text Netflix")
+    shell(f"input text {name}")
     tap("Amount", exact=True)
     time.sleep(1)
-    shell("input text 100")
+    shell(f"input text {amount}")
     time.sleep(1)
+
+@step
+def bills():
+    open_app()
+    add_bill("Netflix", 100)
     shot("bill")
     print("SCREEN bill", texts())
     tap("Save", exact=True)
@@ -658,6 +662,33 @@ def new_day():
     time.sleep(1)
     shot("new_day_done")
     # 3,100 minus 45, 35, 20 and 25, over 9 days
+    settled("331")
+
+@step
+def bill_tomorrow():
+    add_bill("Rent", 90)
+    tap("Save", exact=True)
+    tap("Say when a bill goes off")
+    time.sleep(1)
+    shot("bill_reminder")
+    open_app()
+    # 90 over 9 days
+    settled("321")
+    home()
+    set_clock(now().replace(hour=17, minute=59, second=40))
+    time.sleep(45)
+    shell("cmd statusbar expand-notifications")
+    try:
+        find("Rent goes off tomorrow")
+    finally:
+        shot("bill_tomorrow")
+        shell("cmd statusbar collapse")
+    open_app()
+    wallet()
+    scroll_and_tap("Bills and subscriptions")
+    tap("Rent", last=True)
+    tap("Delete", exact=True)
+    open_app()
     settled("331")
 
 @step

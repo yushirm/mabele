@@ -2,6 +2,8 @@ package com.danilkinkin.buckwheat.reminder
 
 import android.text.format.DateFormat
 import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +42,15 @@ class ReminderViewModel @Inject constructor(
     val time = settingsRepository.getReminderTime().asLiveData()
 
     val isRecapOn = settingsRepository.isWeekRecapOn().asLiveData()
+
+    val isBillReminderOn = settingsRepository.isBillReminderOn().asLiveData()
+
+    fun setBillReminder(on: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setBillReminder(on)
+            reminder.schedule()
+        }
+    }
 
     fun setRecap(on: Boolean) {
         viewModelScope.launch {
@@ -113,16 +124,59 @@ fun RecapRow(
     if (activityResultRegistryOwner === null) return
 
     val isOn by reminderViewModel.isRecapOn.observeAsState(false)
-    val turnOn = rememberAskForNotifications(activityResultRegistryOwner, appViewModel) {
-        reminderViewModel.setRecap(true)
-    }
 
-    fun switch(on: Boolean) = if (on) turnOn() else reminderViewModel.setRecap(false)
+    NotificationRow(
+        activityResultRegistryOwner = activityResultRegistryOwner,
+        appViewModel = appViewModel,
+        icon = R.drawable.ic_calendar,
+        text = R.string.recap,
+        description = R.string.recap_description,
+        isOn = isOn,
+        onSwitch = reminderViewModel::setRecap,
+    )
+}
+
+/** Says it the evening before a bill goes off. */
+@Composable
+fun BillReminderRow(
+    activityResultRegistryOwner: ActivityResultRegistryOwner?,
+    reminderViewModel: ReminderViewModel = hiltViewModel(),
+    appViewModel: AppViewModel = hiltViewModel(),
+) {
+    if (activityResultRegistryOwner === null) return
+
+    val isOn by reminderViewModel.isBillReminderOn.observeAsState(false)
+
+    NotificationRow(
+        activityResultRegistryOwner = activityResultRegistryOwner,
+        appViewModel = appViewModel,
+        icon = R.drawable.ic_clock,
+        text = R.string.bill_reminder,
+        description = R.string.bill_reminder_description,
+        isOn = isOn,
+        onSwitch = reminderViewModel::setBillReminder,
+    )
+}
+
+/** Turning it on asks for the permission first. */
+@Composable
+private fun NotificationRow(
+    activityResultRegistryOwner: ActivityResultRegistryOwner,
+    appViewModel: AppViewModel,
+    @DrawableRes icon: Int,
+    @StringRes text: Int,
+    @StringRes description: Int,
+    isOn: Boolean,
+    onSwitch: (Boolean) -> Unit,
+) {
+    val turnOn = rememberAskForNotifications(activityResultRegistryOwner, appViewModel) { onSwitch(true) }
+
+    fun switch(on: Boolean) = if (on) turnOn() else onSwitch(false)
 
     ButtonRow(
-        icon = painterResource(R.drawable.ic_calendar),
-        text = stringResource(R.string.recap),
-        description = stringResource(R.string.recap_description),
+        icon = painterResource(icon),
+        text = stringResource(text),
+        description = stringResource(description),
         endContent = {
             Switch(
                 modifier = Modifier.scale(0.75f),

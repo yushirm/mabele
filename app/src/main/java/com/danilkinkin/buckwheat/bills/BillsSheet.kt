@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.bills
 
+import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,6 +51,7 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
+import com.danilkinkin.buckwheat.reminder.BillReminderRow
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toDate
@@ -65,6 +67,7 @@ private const val DAY_AND_MONTH = "EEE d MMM"
 fun BillsSheet(
     spendsViewModel: SpendsViewModel = hiltViewModel(),
     appViewModel: AppViewModel = hiltViewModel(),
+    activityResultRegistryOwner: ActivityResultRegistryOwner? = null,
 ) {
     val context = LocalContext.current
     val today = LocalDate.now()
@@ -111,6 +114,9 @@ fun BillsSheet(
                 onClick = { isAdding = true },
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
             ) { Text(stringResource(R.string.bill_add)) }
+            if (active.isNotEmpty()) {
+                BillReminderRow(activityResultRegistryOwner, appViewModel = appViewModel)
+            }
 
             if (setAside.isNotEmpty()) {
                 Heading(stringResource(R.string.bills_in_this_budget))

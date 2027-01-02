@@ -18,6 +18,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.bills.Bill
+import com.danilkinkin.buckwheat.bills.HowOften
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -253,5 +255,34 @@ class ReminderTest {
             "That's R40 more than the week before.",
             shadowOf(notifications.allNotifications.single()).contentText.toString(),
         )
+    }
+
+    @Test
+    fun saysWhenABillGoesOffTomorrow() = runBlocking {
+        val tomorrow = LocalDate.now().plusDays(1)
+        spends.changeDisplayCurrency(ExtendCurrency.getInstance("ZAR"))
+        spends.addBill(Bill("Rent", BigDecimal(300), tomorrow, HowOften.MONTH))
+        spends.addBill(Bill("Gym", BigDecimal(50), tomorrow.plusDays(1), HowOften.MONTH))
+        reminder.bills()
+        // Off until it's turned on
+        assertEquals(0, notifications.size())
+
+        settings.setBillReminder(true)
+        reminder.bills()
+        assertEquals("Rent goes off tomorrow", title())
+
+        spends.addBill(Bill("Phone", BigDecimal(20), tomorrow, HowOften.ONCE))
+        reminder.bills()
+        assertEquals("Rent, Phone go off tomorrow", title())
+
+        settings.setReminderTime(null)
+        reminder.schedule()
+        assertEquals(
+            LocalTime.of(18, 0),
+            Date(alarms.scheduledAlarms.single().triggerAtMs).toLocalDateTime().toLocalTime(),
+        )
+        settings.setBillReminder(false)
+        reminder.schedule()
+        assertEquals(0, alarms.scheduledAlarms.size)
     }
 }

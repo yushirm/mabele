@@ -172,7 +172,7 @@ fun BottomSheets(
     }
 
     BottomSheetWrapper(name = BILLS_SHEET) {
-        BillsSheet(spendsViewModel = spendsViewModel, appViewModel = appViewModel)
+        BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
     }
 
     BottomSheetWrapper(name = CALORIES_SHEET) {
