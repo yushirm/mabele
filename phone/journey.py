@@ -674,6 +674,11 @@ def bill_tomorrow():
     open_app()
     # 90 over 9 days
     settled("321")
+    wallet()
+    scroll_and_tap("View analytics")
+    find("90 set aside")
+    time.sleep(1.5)
+    shot("bill_in_summary")
     home()
     set_clock(now().replace(hour=17, minute=59, second=40))
     time.sleep(45)
