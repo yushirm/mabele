@@ -9,6 +9,7 @@ import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.errorForReport
 import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
@@ -227,6 +228,9 @@ class PastBudgetsTest {
     @Test
     fun aSpendFromBeforeTheFirstBudgetIsKept() = runTest {
         spend(45)
+        // This is what came in by email
+        assertTrue(context.errorForReport!!.contains("NullPointerException"))
+        context.errorForReport = null
         setBudget(1000, days = 10)
 
         // The new budget starts whole

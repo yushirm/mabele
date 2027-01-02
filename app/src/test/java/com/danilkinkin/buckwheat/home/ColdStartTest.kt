@@ -93,6 +93,8 @@ class ColdStartTest {
     @Before
     fun setUp() {
         runBlocking { context.budgetDataStore.edit { it.clear() } }
+        // Kept for the whole app, so also from one test to the next
+        context.errorForReport = null
     }
 
     @After
