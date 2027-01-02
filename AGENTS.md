@@ -80,6 +80,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `bills/` | Bills and subscriptions: the list, and what a budget sets aside for them |
 | `budgets/` | More than one budget at a time, and going from one to another |
 | `swap/` | Two phones with the same budget, that send each other their spends in a file |
+| `calendar/` | Every month with its spends and bills, and the same month last year |
 | `payday/` | Dividing what came in, and starting a budget like that |
 | `groups/` | Tags that are added up together in the summary |
 | `payoff/` | Paying off a debt. Only works it out, and keeps nothing |

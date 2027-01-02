@@ -782,6 +782,25 @@
     <item quantity="one">%1$d isn\'t from this budget, so it\'s left out.</item>
     <item quantity="other">%1$d aren\'t from this budget, so they\'re left out.</item>
   </plurals>
+  <string name="see_what_is_in_it">See what\'s in it</string>
+  <plurals name="spends_in">
+    <item quantity="one">%1$d spend, %2$s</item>
+    <item quantity="other">%1$d spends, %2$s</item>
+  </plurals>
+  <plurals name="start_again">
+    <item quantity="one">Again: %1$s for %2$d day</item>
+    <item quantity="other">Again: %1$s for %2$d days</item>
+  </plurals>
+  <string name="calendar">Calendar</string>
+  <string name="calendar_words">month last year everything upcoming bills agenda</string>
+  <string name="calendar_before">The month before</string>
+  <string name="calendar_after">The month after</string>
+  <string name="calendar_spent">%1$s spent</string>
+  <string name="calendar_last_year">It was %1$s in %2$s</string>
+  <string name="calendar_last_year_up_to">It was %1$s on %2$s</string>
+  <string name="calendar_nothing">Nothing on this day</string>
+  <string name="calendar_spends">Spent</string>
+  <string name="calendar_bills">Bills and savings</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

@@ -45,7 +45,13 @@ fun List<PastBudget>.before(budget: PastBudget): PastBudget? = this
     ?.takeIf { it.currency == budget.currency }
 
 @Composable
-fun TagsNextToCard(title: Int, tags: List<TagNextTo>, currency: ExtendCurrency, modifier: Modifier = Modifier) {
+fun TagsNextToCard(
+    title: Int,
+    tags: List<TagNextTo>,
+    currency: ExtendCurrency,
+    modifier: Modifier = Modifier,
+    onOpen: ((tag: String) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val most = tags.maxOf { it.now.max(it.before) }
     fun money(amount: BigDecimal) =
@@ -58,6 +64,8 @@ fun TagsNextToCard(title: Int, tags: List<TagNextTo>, currency: ExtendCurrency, 
                 label = it.tag,
                 value = stringResource(R.string.tag_was, money(it.now), money(it.before)),
                 share = it.now.divide(most, 4, RoundingMode.HALF_EVEN).toFloat(),
+                // Only from last time, and then there's nothing in it now
+                onClick = onOpen?.takeIf { _ -> it.now.signum() > 0 }?.let { open -> { open(it.tag) } },
             )
         },
         modifier = modifier,

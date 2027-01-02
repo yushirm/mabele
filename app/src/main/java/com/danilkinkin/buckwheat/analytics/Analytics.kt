@@ -25,10 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -47,6 +50,7 @@ import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.TagLimits
+import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
@@ -55,15 +59,25 @@ import com.danilkinkin.buckwheat.groups.GroupsCard
 import com.danilkinkin.buckwheat.groups.totalsOf
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.dayNow
+import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DaysLeftCard
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 const val ANALYTICS_SHEET = "finishPeriod"
 
 data class Size(val width: Dp, val height: Dp)
+
+/** A whole month stays a whole month, also when that one has more days or fewer. */
+fun daysOfTheSameLength(start: LocalDate, finish: LocalDate, today: LocalDate): Long {
+    val isMonth = start.plusMonths(1).minusDays(1) == finish
+
+    return if (isMonth) ChronoUnit.DAYS.between(today, today.plusMonths(1)) else ChronoUnit.DAYS.between(start, finish) + 1
+}
 
 @Composable
 fun Analytics(
@@ -97,6 +111,17 @@ fun Analytics(
     val afterMigrationToTransactions =
         remember(transactions) { mutableStateOf(transactions.none { it.type == TransactionType.INCOME }) }
 
+
+    val withoutTag = stringResource(R.string.without_tag)
+    val withoutGroup = stringResource(R.string.groups_rest)
+
+    fun openTag(tag: String, of: List<Transaction> = spends) =
+        appViewModel.openSpendsIn(tag.ifEmpty { withoutTag }, of.taggedWith(tag))
+
+    // Like last time, without typing it again
+    val again by produceState<BigDecimal?>(null, periodFinished, wholeBudget) {
+        value = if (!periodFinished || isTracking) null else spendsViewModel.amountToRepeat().takeIf { it.signum() > 0 }
+    }
 
     val navigationBarHeight =
         LocalWindowInsets.current.calculateBottomPadding().coerceAtLeast(16.dp)
@@ -215,12 +240,19 @@ fun Analytics(
                             }
                             if (tagsNextTo.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(16.dp))
-                                TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!)
+                                TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!, onOpen = { openTag(it) })
                             }
                             val inGroups = remember(groups, spends) { totalsOf(groups, spends) }
                             if (inGroups.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(16.dp))
-                                GroupsCard(inGroups, spendsViewModel.currency.value!!)
+                                GroupsCard(inGroups, spendsViewModel.currency.value!!) { name ->
+                                    val group = groups.find { it.name == name }
+
+                                    appViewModel.openSpendsIn(
+                                        name ?: withoutGroup,
+                                        spends.filter { if (group != null) it.comment in group else groups.none { other -> it.comment in other } },
+                                    )
+                                }
                             }
                             val partsOfDay = remember(spends, pastBudgets) {
                                 partsOfDay(
@@ -236,18 +268,19 @@ fun Analytics(
                             val usedLimits = remember(limits, allSpends) { usedLimits(limits, allSpends) }
                             if (usedLimits.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(16.dp))
-                                LimitsCard(usedLimits, spendsViewModel.currency.value!!)
+                                LimitsCard(usedLimits, spendsViewModel.currency.value!!, onOpen = { openTag(it) })
                             }
-                            val thisWeek = remember(weekLimits, allSpends, pastBudgets) {
+                            val spendsThisWeek = remember(allSpends, pastBudgets) {
                                 val sameCurrency = pastBudgets.filter { it.currency == spendsViewModel.currency.value!! }
-                                usedLimits(
-                                    weekLimits,
-                                    (sameCurrency.flatMap { it.spends } + allSpends).filter { isInWeekOf(dayNow(), it) },
-                                )
+                                (sameCurrency.flatMap { it.spends } + allSpends).filter { isInWeekOf(dayNow(), it) }
                             }
+                            val thisWeek = remember(weekLimits, spendsThisWeek) { usedLimits(weekLimits, spendsThisWeek) }
                             if (thisWeek.isNotEmpty() && !periodFinished) {
                                 Spacer(modifier = Modifier.height(16.dp))
-                                LimitsCard(thisWeek, spendsViewModel.currency.value!!, title = R.string.your_limits_week)
+                                LimitsCard(
+                                    thisWeek, spendsViewModel.currency.value!!, title = R.string.your_limits_week,
+                                    onOpen = { openTag(it, spendsThisWeek) },
+                                )
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(
@@ -296,6 +329,7 @@ fun Analytics(
                                 modifier = Modifier.fillMaxWidth(),
                                 spends = spends,
                                 currency = spendsViewModel.currency.value!!,
+                                onOpen = { openTag(it) },
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                         }
@@ -324,7 +358,7 @@ fun Analytics(
                 if (periodFinished) {
                     Spacer(
                         Modifier
-                            .height(60.dp + navigationBarHeight + 56.dp * parked.size)
+                            .height(60.dp + navigationBarHeight + 56.dp * (parked.size + if (again == null) 0 else 1))
                             .fillMaxWidth()
                     )
                 }
@@ -349,6 +383,32 @@ fun Analytics(
                             .padding(horizontal = 16.dp, vertical = 4.dp)
                             .heightIn(48.dp),
                     ) { Text(stringResource(R.string.budgets_go_to, nameOf(it.name))) }
+                }
+                again?.let { amount ->
+                    val days = daysOfTheSameLength(
+                        spendsViewModel.startPeriodDate.value!!.toLocalDate(),
+                        spendsViewModel.finishPeriodDate.value!!.toLocalDate(),
+                        dayNow(),
+                    )
+
+                    FilledTonalButton(
+                        onClick = {
+                            spendsViewModel.setBudget(amount, dayNow().plusDays(days - 1).toDate())
+                            onClose()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .heightIn(48.dp),
+                    ) {
+                        Text(
+                            pluralStringResource(
+                                R.plurals.start_again, days.toInt(),
+                                numberFormat(LocalContext.current, amount, spendsViewModel.currency.value!!).trim(),
+                                days.toInt(),
+                            )
+                        )
+                    }
                 }
                 Button(modifier = Modifier
                     .fillMaxWidth()

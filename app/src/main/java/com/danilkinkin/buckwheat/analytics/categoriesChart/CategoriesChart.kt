@@ -65,6 +65,8 @@ fun CategoriesChartCard(
     modifier: Modifier = Modifier,
     spends: List<Transaction>,
     currency: ExtendCurrency,
+    /** Gets an empty tag for the spends without one. */
+    onOpen: ((tag: String) -> Unit)? = null,
 ) {
     val isNightMode = isNightMode()
     val labelWithoutTag = stringResource(R.string.without_tag)
@@ -214,6 +216,9 @@ fun CategoriesChartCard(
                         palette = tag.color,
                         isSpecial = tag.isSpecial,
                         currency = currency,
+                        onClick = onOpen?.takeIf { tag.name != labelRest }?.let { open ->
+                            { open(if (tag.name == labelWithoutTag) "" else tag.name) }
+                        },
                     )
                 }
             }

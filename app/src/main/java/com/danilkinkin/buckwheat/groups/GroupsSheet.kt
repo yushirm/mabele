@@ -161,7 +161,13 @@ private fun GroupDialog(
 }
 
 @Composable
-fun GroupsCard(totals: List<GroupTotal>, currency: ExtendCurrency, modifier: Modifier = Modifier) {
+fun GroupsCard(
+    totals: List<GroupTotal>,
+    currency: ExtendCurrency,
+    modifier: Modifier = Modifier,
+    /** Gets null for everything that isn't in a group. */
+    onOpen: ((name: String?) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val all = totals.fold(BigDecimal.ZERO) { sum, it -> sum + it.spent }
 
@@ -172,6 +178,7 @@ fun GroupsCard(totals: List<GroupTotal>, currency: ExtendCurrency, modifier: Mod
                 label = it.name ?: stringResource(R.string.groups_rest),
                 value = numberFormat(context, it.spent, currency).trim(),
                 share = it.spent.divide(all, 4, RoundingMode.HALF_EVEN).toFloat(),
+                onClick = onOpen?.let { open -> { open(it.name) } },
             )
         },
         modifier = modifier,

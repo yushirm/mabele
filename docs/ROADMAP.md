@@ -20,14 +20,14 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 - Buy now, pay later: instalments that go off as bills.
 - What if? Drag the daily amount, and see where the budget ends.
 - When a budget ends: a notification with how it went.
-- The same month last year.
-- Tap a bar to see what's in it.
-- Start again like last time.
 - Ask me first, above an amount you pick.
-- A calendar of everything.
 
 ## Done
 
+- **Calendar** (0.56.0). In the budget. Every month with what you spent each day, whatever budget it was in, and the bills that are still to come. Tap a day for the details.
+- **The same month last year** (0.56.0). On top of the calendar. In a month that isn't over, it compares up to the same day.
+- **Tap a bar** (0.56.0). Or a tag in the chart, to see which spends are in it.
+- **Start again like last time** (0.56.0). When a budget is over, one tap starts the next with the same amount and the same number of days.
 - **The day ends later** (0.55.0). In Settings, up to five in the morning. What you log before then counts for the evening before.
 - **Two phones, one budget** (0.55.0). In the budget. Send each other a file with your spends, and what you don't have yet is added. Nothing is counted twice, a change there is a change here, and what you deleted stays away. No account and no server.
 - **Payday plan** (0.54.0). In the budget. Type what came in, and it takes off the bills, your goals and what you keep back, and says what's left for each day. Then it starts the budget like that.

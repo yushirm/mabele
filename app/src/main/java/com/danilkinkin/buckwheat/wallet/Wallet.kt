@@ -37,6 +37,7 @@ import com.danilkinkin.buckwheat.bills.total
 import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
 import com.danilkinkin.buckwheat.budgets.nameOf
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
+import com.danilkinkin.buckwheat.calendar.CALENDAR_SHEET
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -404,6 +405,9 @@ fun Wallet(
                                             open(ANALYTICS_SHEET)
                                         }.takeIf { hasSpends },
                                         MenuRow(R.drawable.ic_calendar, R.string.whole_period) { open(WHOLE_PERIOD_SHEET) },
+                                        MenuRow(R.drawable.ic_calendar, R.string.calendar, R.string.calendar_words) {
+                                            open(CALENDAR_SHEET)
+                                        },
                                         MenuRow(R.drawable.ic_search, R.string.find_spends, R.string.find_spends_words) {
                                             open(FIND_SPENDS_SHEET)
                                         }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
