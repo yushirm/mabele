@@ -59,6 +59,8 @@ import com.danilkinkin.buckwheat.shop.BasketSheet
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.shop.CheaperSheet
 import com.danilkinkin.buckwheat.wallet.*
+import com.danilkinkin.buckwheat.year.YEAR_SHEET
+import com.danilkinkin.buckwheat.year.YearSheet
 import kotlinx.coroutines.launch
 import java.util.*
 
@@ -183,6 +185,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = BILLS_SHEET) {
         BillsSheet(spendsViewModel, appViewModel, activityResultRegistryOwner)
+    }
+
+    BottomSheetWrapper(name = YEAR_SHEET) {
+        YearSheet(spendsViewModel)
     }
 
     BottomSheetWrapper(name = QUICK_SHEET) {

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
@@ -78,6 +79,14 @@ class FindInAMonthTest {
         compose.onNodeWithText("April 2025").performClick()
         compose.onNodeWithText("R25").assertIsDisplayed()
         compose.onNodeWithText("Fuel").assertDoesNotExist()
+
+        // All months again: 40 in March and 25 in April
+        compose.onNodeWithText("Any month").performClick()
+        compose.onNodeWithText("Lunch").performClick()
+        waitForText("2 spends, R65")
+        compose.onNodeWithText("Spent a month").assertIsDisplayed()
+        compose.onNodeWithText("Biggest first").performClick()
+        compose.onNode(hasSetTextAction()).performTextClearance()
 
         compose.onNodeWithText("March 2025").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("lun")

@@ -1,12 +1,15 @@
 package com.danilkinkin.buckwheat.util
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.startActivity
+import com.danilkinkin.buckwheat.MainActivity
 import com.danilkinkin.buckwheat.R
 import androidx.core.net.toUri
 
@@ -61,3 +64,14 @@ fun sendEmail(
             .show()
     }
 }
+
+/** Fails when the text is too long for Android. */
+fun Context.shareText(text: String) = this.startActivity(
+    Intent.createChooser(
+        Intent(Intent.ACTION_SEND).setType(ClipDescription.MIMETYPE_TEXT_PLAIN).putExtra(Intent.EXTRA_TEXT, text),
+        null,
+    )
+        // Mabele takes shared text too, but not from itself
+        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+)

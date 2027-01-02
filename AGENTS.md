@@ -66,6 +66,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `tile/` | Quick Settings tile |
 | `ai/` | The budget as a text for an AI, and reading back a list of spends: finding it, checking it for doubles, adding it |
 | `buy/` | Can I buy it: what a price does to the days left, and the list for later. Only looks, never changes the budget |
+| `year/` | Your year: one year in a few lines and bars |
 | `quick/` | Favourites above the keypad, shops with their tag, and what a tag cost last time |
 | `goals/` | Savings goals. What's saved is the sum of the `BILL` rows with the same name, so nothing is kept twice |
 | `owed/` | Who owes whom. Only a list, until it's paid back |

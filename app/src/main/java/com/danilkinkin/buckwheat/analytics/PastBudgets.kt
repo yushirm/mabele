@@ -56,6 +56,7 @@ import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.prettyDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
+import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import java.time.LocalDate
 
 const val PAST_BUDGETS_SHEET = "pastBudgets"
@@ -79,6 +80,11 @@ fun PastBudgets(
     PastBudgetsLayout(title = stringResource(R.string.past_budgets), onClose = onClose) {
         val spentADay = remember(pastBudgets) { spentADay(pastBudgets) }
         val spentAMonth = remember(current, currency, pastBudgets) { spentAMonth(current, currency, pastBudgets) }
+        ButtonRow(
+            icon = painterResource(R.drawable.ic_analytics),
+            text = stringResource(R.string.your_year),
+            onClick = { appViewModel.openSheet(PathState(YEAR_SHEET)) },
+        )
         if (spentAMonth.isNotEmpty()) {
             SpentAMonthCard(spentAMonth, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
@@ -114,6 +120,7 @@ fun PastBudgetDetails(
     val period = budget.period
     val currency = budget.currency
     val spends = budget.spends.withoutFullRefunds()
+    val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     var isDeleting by remember { mutableStateOf(false) }
 
     PastBudgetsLayout(title = datesOf(budget), onClose = onClose) {
@@ -199,6 +206,13 @@ fun PastBudgetDetails(
                     currency = currency,
                 )
                 Spacer(Modifier.height(16.dp))
+                val tagsNextTo = remember(budget, pastBudgets) {
+                    tagsNextTo(spends, pastBudgets.before(budget)?.spends.orEmpty())
+                }
+                if (tagsNextTo.isNotEmpty()) {
+                    TagsNextToCard(R.string.tags_before, tagsNextTo, currency)
+                    Spacer(Modifier.height(16.dp))
+                }
             }
         }
         if (spends.isNotEmpty()) {

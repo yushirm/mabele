@@ -5,6 +5,7 @@ import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
 import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.toDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Date
@@ -78,6 +79,20 @@ class FindSpendsTest {
         assertEquals(
             listOf("fuel 1 300 ZAR", "lunch 3 105 ZAR", "coffee 1 4 EUR"),
             totals.map { "${it.tag.lowercase()} ${it.count} ${it.total} ${it.currency.value}" },
+        )
+    }
+
+    @Test
+    fun asTextForSomeoneElse() {
+        fun found(amount: String, tag: String, type: TransactionType = TransactionType.SPENT) =
+            Found(Transaction(type, amount.toBigDecimal(), java.time.LocalDate.of(2027, 1, 5).toDate(), tag), rand)
+
+        assertEquals(
+            "Lunch, 2 spends\n\n5 Jan 2027, R45, Lunch\n5 Jan 2027, R20\n5 Jan 2027, + R500, Gift",
+            foundAsText(
+                listOf(found("45", "Lunch"), found("20", ""), found("500", "Gift", TransactionType.MONEY_IN)),
+                "Lunch, 2 spends",
+            ) { "R${it.transaction.value}" },
         )
     }
 }

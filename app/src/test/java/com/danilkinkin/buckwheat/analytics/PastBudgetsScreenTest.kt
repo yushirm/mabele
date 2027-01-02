@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.BudgetPeriod
@@ -132,6 +133,21 @@ class PastBudgetsScreenTest {
         // 500 / 10 days, and 300 / 10 because it ended early
         compose.onNodeWithText("R50").assertIsDisplayed()
         compose.onNodeWithText("R30").assertIsDisplayed()
+    }
+
+    @Test
+    fun putsTagsNextToTheBudgetBefore() {
+        dao.insert(Transaction(TransactionType.SPENT, BigDecimal(300), LocalDate.of(2025, 2, 5).toDate(), "Groceries"))
+        dao.closeCurrent(
+            BudgetPeriod(
+                BigDecimal(1000), "ZAR", LocalDate.of(2025, 2, 1).toDate(), LocalDate.of(2025, 2, 28).toDate(), null,
+            )
+        )
+        spendsViewModel.pastBudgets.await()
+        show(1 to 500)
+
+        compose.onNodeWithText("Tag by tag, next to the budget before").assertExists()
+        compose.onNodeWithText("R500, was R300").assertExists()
     }
 
     @Test

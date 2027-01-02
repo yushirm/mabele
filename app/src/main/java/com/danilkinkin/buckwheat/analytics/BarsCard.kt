@@ -84,8 +84,11 @@ fun spentAMonth(
     current: List<Transaction>,
     currency: ExtendCurrency,
     pastBudgets: List<PastBudget>,
+    /** Only what was spent on this one. */
+    tag: String? = null,
 ): List<SpentAMonth> =
     (current.filter { it.type == TransactionType.SPENT } + pastBudgets.filter { it.currency == currency }.flatMap { it.spends })
+        .filter { tag == null || it.comment.trim().equals(tag.trim(), ignoreCase = true) }
         .groupBy { YearMonth.from(it.date.toLocalDate()) }
         .map { (month, spends) -> SpentAMonth(month, spends.total()) }
         .filter { it.total.signum() > 0 }
@@ -155,7 +158,7 @@ fun SpentADayCard(budgets: List<SpentADay>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BarsCard(title: String, bars: List<Bar>, modifier: Modifier) = Card(
+fun BarsCard(title: String, bars: List<Bar>, modifier: Modifier = Modifier) = Card(
     modifier = modifier.fillMaxWidth(),
     shape = RoundedCornerShape(22.dp),
 ) {

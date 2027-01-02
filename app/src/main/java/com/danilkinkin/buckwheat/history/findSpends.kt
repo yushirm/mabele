@@ -7,6 +7,7 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.util.toLocalDate
 import java.math.BigDecimal
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 data class Found(val transaction: Transaction, val currency: ExtendCurrency)
 
@@ -51,6 +52,19 @@ fun findSpends(
                     it.transaction.value.toPlainString().startsWith(amount)
         }
         .sortedByDescending { it.transaction.date }
+}
+
+/** To send to someone. [money] writes an amount the way the app does. */
+fun foundAsText(found: List<Found>, title: String, money: (Found) -> String): String {
+    val day = DateTimeFormatter.ofPattern("d MMM yyyy")
+
+    return (listOf(title, "") + found.map {
+        val sign = if (it.transaction.type == TransactionType.MONEY_IN) "+ " else ""
+
+        listOf(it.transaction.date.toLocalDate().format(day), sign + money(it), it.transaction.comment.trim())
+            .filter { part -> part.isNotEmpty() }
+            .joinToString(", ")
+    }).joinToString("\n")
 }
 
 /** Everything ever spent on one tag, in one currency. */

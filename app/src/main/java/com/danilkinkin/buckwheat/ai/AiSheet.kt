@@ -1,11 +1,8 @@
 package com.danilkinkin.buckwheat.ai
 
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.os.PersistableBundle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -39,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
-import com.danilkinkin.buckwheat.MainActivity
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
@@ -47,6 +43,7 @@ import com.danilkinkin.buckwheat.base.WithResultsFrom
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
+import com.danilkinkin.buckwheat.util.shareText
 
 const val AI_SHEET = "ai"
 
@@ -70,16 +67,6 @@ private fun Context.copy(text: String) = clipboard.setPrimaryClip(
             putBoolean("android.content.extra.IS_SENSITIVE", true)
         }
     }
-)
-
-private fun Context.share(text: String) = startActivity(
-    Intent.createChooser(
-        Intent(Intent.ACTION_SEND).setType(ClipDescription.MIMETYPE_TEXT_PLAIN).putExtra(Intent.EXTRA_TEXT, text),
-        null,
-    )
-        // Mabele takes shared text too, but not from itself
-        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 )
 
 @Composable
@@ -144,7 +131,7 @@ fun AiSheet(
             ) {
                 Button(onClick = {
                     aiViewModel.describe(withEarlier, onProblem = listActions.onProblem, onDone = {
-                        if (runCatching { context.share(it) }.isFailure) {
+                        if (runCatching { context.shareText(it) }.isFailure) {
                             appViewModel.showSnackbar(context.getString(R.string.ai_too_long))
                         }
                     })
