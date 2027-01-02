@@ -4,9 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.math.BigDecimal
 import java.time.LocalDate
 
+@RunWith(RobolectricTestRunner::class)
 class BillTest {
     private fun day(month: Int, day: Int) = LocalDate.of(2027, month, day)
 

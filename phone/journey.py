@@ -345,7 +345,7 @@ def bills():
     print("SCREEN bill", texts())
     tap("Save", exact=True)
     # It goes off tomorrow
-    find("100 set aside, R100 of it still to go off")
+    find("100 set aside, 100 of it still to go off")
     shot("bills")
     print("SCREEN bills", texts())
     open_app()
