@@ -906,6 +906,8 @@ def groups_and_a_picture():
     scroll_and_tap("Tag groups")
     tap("Add a group")
     typed("Name of the group", "Drinks")
+    # The keyboard is in the way of the tags
+    back()
     tap("Coffee", exact=True)
     shot("group")
     tap("Save", exact=True)
@@ -1425,8 +1427,9 @@ def payday():
     tap("Spent today")
     find("Make it a budget")
     scroll_and_tap("Payday plan")
-    typed("What came in", "3100")
-    typed("Keep back for surprises", "100")
+    # The text above it has the same words
+    typed("What came in", "3100", exact=True)
+    typed("Keep back for surprises", "100", exact=True)
     back()
     # 3100 - 100
     scroll_to("is for the days")
