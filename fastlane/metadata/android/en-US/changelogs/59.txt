@@ -1,0 +1,7 @@
+The first version for everyone. New since the last one:
+* Bills and subscriptions, set aside before you can spend them
+* Savings goals, and who owes whom
+* A shopping basket, and which pack is cheaper
+* Favourites above the keypad, and a tag for every shop
+* Your year, one tag over time, and tag by tag next to last time
+* Hide amounts on the widget and the tile
