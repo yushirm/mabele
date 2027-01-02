@@ -724,6 +724,9 @@ class SheetsTest {
     @Test
     fun aSecondBudget() {
         show(BUDGETS_SHEET)
+        // The screen behind it does, in the app
+        spendsViewModel.budgetName.observeForever { }
+        spendsViewModel.parked.observeForever { }
         // 1000 - 3 * 90
         compose.onNodeWithText("R730 left until", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Add a budget").performClick()

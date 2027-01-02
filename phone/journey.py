@@ -1029,7 +1029,7 @@ def second_budget():
     time.sleep(1)
     shot("budget_finish")
     print("SCREEN finish", texts())
-    tap(FINISH, last=True)
+    tap("Finish budget", exact=True)
     tap("Close it and go to Everyday")
     settled("185")
     shot("back_to_one")
