@@ -900,6 +900,31 @@ def analytics():
     shot("analytics2")
 
 @step
+def calendar():
+    open_app()
+    wallet()
+    scroll_and_tap("Calendar", exact=True)
+    time.sleep(1)
+    shot("calendar")
+    print("SCREEN calendar", texts())
+    find("spent")
+    tap("The month after")
+    time.sleep(0.5)
+    shot("calendar_next")
+    print("SCREEN calendar next", texts())
+    open_app()
+    wallet()
+    scroll_and_tap("View analytics")
+    time.sleep(1.5)
+    # What's in a limit
+    scroll_to("Your limits", tries=16)
+    tap("Lunch", exact=True)
+    time.sleep(1)
+    shot("what_is_in_it")
+    print("SCREEN in it", texts())
+    find("spend")
+
+@step
 def groups_and_a_picture():
     open_app()
     wallet()
@@ -1203,6 +1228,8 @@ def second_budget():
     shot("budget_finish")
     print("SCREEN finish", texts())
     tap("Finish budget", exact=True)
+    # The same again, without typing it
+    find("700 for 7 days")
     tap("Close it and go to Everyday")
     settled("185")
     shot("back_to_one")

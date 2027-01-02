@@ -32,7 +32,11 @@ import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.analytics.Bar
 import com.danilkinkin.buckwheat.analytics.BarsCard
+import com.danilkinkin.buckwheat.analytics.nameOf
+import com.danilkinkin.buckwheat.analytics.openSpendsIn
+import com.danilkinkin.buckwheat.analytics.taggedWith
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.util.dayNow
@@ -43,6 +47,7 @@ import com.danilkinkin.buckwheat.util.toLocalDate
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -51,7 +56,7 @@ const val YEAR_SHEET = "year"
 private const val DAY = "EEEE d MMMM"
 
 @Composable
-fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
+fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel(), appViewModel: AppViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val current by spendsViewModel.spends.observeAsState(emptyList())
     val setAside by spendsViewModel.setAside.observeAsState(emptyList())
@@ -135,7 +140,16 @@ fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
             if (inMoney.tags.isNotEmpty()) BarsCard(
                 title = stringResource(R.string.year_tags),
                 bars = inMoney.tags.map { (tag, total) ->
-                    Bar(tag, money(total), total.divide(inMoney.tags.first().second, 4, RoundingMode.HALF_EVEN).toFloat())
+                    Bar(
+                        label = tag,
+                        value = money(total),
+                        share = total.divide(inMoney.tags.first().second, 4, RoundingMode.HALF_EVEN).toFloat(),
+                        onClick = {
+                            appViewModel.openSpendsIn(
+                                tag, all.spends.taggedWith(tag).filter { it.date.toLocalDate().year == inMoney.year },
+                            )
+                        },
+                    )
                 },
             )
             if (inMoney.months.size > 1) {
@@ -148,6 +162,12 @@ fun YearSheet(spendsViewModel: SpendsViewModel = hiltViewModel()) {
                             label = it.month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
                             value = money(it.total),
                             share = it.total.divide(most, 4, RoundingMode.HALF_EVEN).toFloat(),
+                            onClick = {
+                                appViewModel.openSpendsIn(
+                                    nameOf(it.month),
+                                    all.spends.filter { spend -> YearMonth.from(spend.date.toLocalDate()) == it.month },
+                                )
+                            },
                         )
                     },
                 )

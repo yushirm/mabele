@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.analytics.categoriesChart
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -11,10 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.util.HarmonizedColorPalette
 import com.danilkinkin.buckwheat.util.numberFormat
@@ -28,6 +32,7 @@ fun TagAmount(
     isSpecial: Boolean = false,
     palette: HarmonizedColorPalette? = null,
     currency: ExtendCurrency,
+    onClick: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -35,7 +40,9 @@ fun TagAmount(
         shape = CircleShape,
         color = palette?.main ?: MaterialTheme.colorScheme.surface,
         contentColor = palette?.onSurface ?: MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
+        modifier = if (onClick == null) modifier else modifier
+            .clip(CircleShape)
+            .clickable(onClickLabel = stringResource(R.string.see_what_is_in_it), onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),

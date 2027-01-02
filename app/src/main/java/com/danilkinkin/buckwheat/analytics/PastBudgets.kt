@@ -124,6 +124,7 @@ fun PastBudgetDetails(
     val currency = budget.currency
     val spends = budget.spends.withoutFullRefunds()
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
+    val withoutTag = stringResource(R.string.without_tag)
     var isDeleting by remember { mutableStateOf(false) }
 
     PastBudgetsLayout(title = datesOf(budget), onClose = onClose) {
@@ -217,13 +218,14 @@ fun PastBudgetDetails(
                     modifier = Modifier.fillMaxWidth(),
                     spends = spends,
                     currency = currency,
+                    onOpen = { appViewModel.openSpendsIn(it.ifEmpty { withoutTag }, spends.taggedWith(it)) },
                 )
                 Spacer(Modifier.height(16.dp))
                 val tagsNextTo = remember(budget, pastBudgets) {
                     tagsNextTo(spends, pastBudgets.before(budget)?.spends.orEmpty())
                 }
                 if (tagsNextTo.isNotEmpty()) {
-                    TagsNextToCard(R.string.tags_before, tagsNextTo, currency)
+                    TagsNextToCard(R.string.tags_before, tagsNextTo, currency) { appViewModel.openSpendsIn(it, spends.taggedWith(it)) }
                     Spacer(Modifier.height(16.dp))
                 }
             }

@@ -46,10 +46,13 @@ import com.danilkinkin.buckwheat.backup.AutoBackupViewModel
 import com.danilkinkin.buckwheat.backup.BackupRepository
 import com.danilkinkin.buckwheat.backup.BackupViewModel
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
+import com.danilkinkin.buckwheat.bills.Bill
+import com.danilkinkin.buckwheat.bills.HowOften
 import com.danilkinkin.buckwheat.budgetDataStore
 import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.Wish
+import com.danilkinkin.buckwheat.calendar.CALENDAR_SHEET
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
 import com.danilkinkin.buckwheat.calories.CaloriesViewModel
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -109,6 +112,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 /** Opens the real sheets, because a screen that works by itself can still crash inside one. */
 @RunWith(RobolectricTestRunner::class)
@@ -300,6 +304,39 @@ class SheetsTest {
         settle()
         compose.onNodeWithText("spent of", substring = true).assertIsDisplayed()
         compose.onAllNodesWithText("R270").assertCountEquals(2)
+    }
+
+    @Test
+    fun calendarOfEverything() {
+        val bill = Bill("Rent", BigDecimal(100), LocalDate.now(), HowOften.MONTH)
+        runBlocking { repository.addBill(bill) }
+        show(CALENDAR_SHEET)
+        settleUntil { compose.onAllNodesWithText("Rent").fetchSemanticsNodes().isNotEmpty() }
+
+        // Today is picked, and has only the bill
+        compose.onNodeWithText("Bills and savings").assertIsDisplayed()
+        compose.onNodeWithContentDescription("The month after").performClick()
+        settle()
+
+        // The budget is over by then, and the bill comes again
+        val next = LocalDate.now().plusMonths(1)
+        compose.onNodeWithText("R0 spent").assertIsDisplayed()
+        compose.onNodeWithContentDescription(
+            next.format(DateTimeFormatter.ofPattern("d MMMM")) + ", Bills and subscriptions",
+        ).assertExists()
+    }
+
+    @Test
+    fun whatIsInABar() {
+        runBlocking { repository.setTagLimit("Lunch", BigDecimal(300)) }
+        show(ANALYTICS_SHEET)
+
+        // The bar of the limit
+        scrollTo("R270 of R300").performClick()
+        settle()
+
+        compose.onNodeWithText("3 spends, R270").assertIsDisplayed()
+        compose.onAllNodesWithText("R90").assertCountEquals(3)
     }
 
     @Test

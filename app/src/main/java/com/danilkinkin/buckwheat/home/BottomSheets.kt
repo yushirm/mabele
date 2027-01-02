@@ -14,7 +14,11 @@ import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
 import com.danilkinkin.buckwheat.ai.CheckListSheet
 import com.danilkinkin.buckwheat.analytics.LASTS_SHEET
 import com.danilkinkin.buckwheat.analytics.LastsSheet
+import com.danilkinkin.buckwheat.analytics.SPENDS_IN_SHEET
+import com.danilkinkin.buckwheat.analytics.SPENDS_IN_SPENDS
+import com.danilkinkin.buckwheat.analytics.SPENDS_IN_TITLE
 import com.danilkinkin.buckwheat.analytics.SUMMARY_PICTURE_SHEET
+import com.danilkinkin.buckwheat.analytics.SpendsIn
 import com.danilkinkin.buckwheat.analytics.SummaryPictureSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
@@ -27,12 +31,16 @@ import com.danilkinkin.buckwheat.budgets.BUDGETS_SHEET
 import com.danilkinkin.buckwheat.budgets.BudgetsSheet
 import com.danilkinkin.buckwheat.buy.CAN_I_BUY_SHEET
 import com.danilkinkin.buckwheat.buy.CanIBuySheet
+import com.danilkinkin.buckwheat.calendar.CALENDAR_SHEET
+import com.danilkinkin.buckwheat.calendar.CalendarSheet
 import com.danilkinkin.buckwheat.calories.CALORIES_SHEET
 import com.danilkinkin.buckwheat.calories.CaloriesSheet
 import com.danilkinkin.buckwheat.data.AppViewModel
+import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.data.entities.PastBudget
+import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.editor.toolbar.DEBUG_MENU_SHEET
 import com.danilkinkin.buckwheat.editor.toolbar.DebugMenu
 import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.BUDGET_IS_OVER_DESCRIPTION_SHEET
@@ -229,6 +237,10 @@ fun BottomSheets(
         LastsSheet(spendsViewModel)
     }
 
+    BottomSheetWrapper(name = CALENDAR_SHEET) {
+        CalendarSheet(spendsViewModel)
+    }
+
     BottomSheetWrapper(name = WHOLE_PERIOD_SHEET) {
         WholePeriod(spendsViewModel = spendsViewModel)
     }
@@ -300,7 +312,7 @@ fun BottomSheets(
 
     // After the sheet it opens from, because a later one is drawn on top
     BottomSheetWrapper(name = YEAR_SHEET) {
-        YearSheet(spendsViewModel)
+        YearSheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = PAST_BUDGET_SHEET) { state ->
@@ -326,6 +338,16 @@ fun BottomSheets(
                 coroutineScope.launch { it.hide() }
             }
         )
+    }
+
+    // Opens over every sheet with a bar in it
+    BottomSheetWrapper(name = SPENDS_IN_SHEET) { state ->
+        val title = state.args[SPENDS_IN_TITLE] as String?
+        val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
+
+        // Missing when Android restarts the app in the background
+        @Suppress("UNCHECKED_CAST")
+        SpendsIn(title.orEmpty(), (state.args[SPENDS_IN_SPENDS] as List<Transaction>?).orEmpty(), currency)
     }
 
     BottomSheetWrapper(

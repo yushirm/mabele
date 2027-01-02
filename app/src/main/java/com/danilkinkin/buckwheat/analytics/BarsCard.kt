@@ -1,5 +1,6 @@
 package com.danilkinkin.buckwheat.analytics
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +36,11 @@ import java.time.temporal.ChronoUnit
 
 private const val MOST_BUDGETS = 6
 
-data class Bar(val label: String, val value: String, val share: Float, val isOver: Boolean = false)
+data class Bar(
+    val label: String, val value: String, val share: Float, val isOver: Boolean = false,
+    /** Shows what's in it. */
+    val onClick: (() -> Unit)? = null,
+)
 
 data class UsedLimit(val tag: String, val spent: BigDecimal, val limit: BigDecimal) {
     val share get() = spent.divide(limit, 4, RoundingMode.HALF_EVEN).toFloat()
@@ -124,6 +129,7 @@ fun LimitsCard(
     currency: ExtendCurrency,
     modifier: Modifier = Modifier,
     title: Int = R.string.your_limits,
+    onOpen: ((tag: String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     fun money(value: BigDecimal) = numberFormat(context, value, currency).trim()
@@ -136,6 +142,7 @@ fun LimitsCard(
                 value = stringResource(R.string.spent_of, money(it.spent), money(it.limit)),
                 share = it.share,
                 isOver = it.spent > it.limit,
+                onClick = onOpen?.let { open -> { open(it.tag) } },
             )
         },
         modifier = modifier,
@@ -175,7 +182,12 @@ fun BarsCard(title: String, bars: List<Bar>, modifier: Modifier = Modifier) = Ca
         bars.forEach { bar ->
             val color = if (bar.isOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                modifier = if (bar.onClick == null) Modifier else Modifier.clickable(
+                    onClickLabel = stringResource(R.string.see_what_is_in_it), onClick = bar.onClick,
+                ),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = bar.label,
