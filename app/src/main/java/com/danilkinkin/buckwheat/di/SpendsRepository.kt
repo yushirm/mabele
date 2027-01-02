@@ -685,10 +685,20 @@ class SpendsRepository @Inject constructor(
         val currency = context.budgetDataStore.data.first()[currencyStoreKey]
         val ids = getParked().first().map { it.id } + currentBudgetId()
 
-        switchTo(
-            ParkedBudget(ids.max() + 1, name.trim(), if (currency == null) emptyMap() else mapOf<Preferences.Key<*>, Any>(Pair(currencyStoreKey, currency))),
-            keepThisOne = true,
+        // Dates and amounts from the start. Screens that are open behind this one can't do without.
+        val today = roundToDay(getCurrentDateUseCase()).time
+        val values = mutableMapOf<Preferences.Key<*>, Any>(
+            Pair(budgetStoreKey, amount.toPlainString()),
+            Pair(spentStoreKey, "0"),
+            Pair(dailyBudgetStoreKey, "0"),
+            Pair(spentFromDailyBudgetStoreKey, "0"),
+            Pair(lastChangeDailyBudgetDateStoreKey, today),
+            Pair(startPeriodDateStoreKey, today),
+            Pair(finishPeriodDateStoreKey, roundToDay(lastDay).time + DAY - 1000),
         )
+        if (currency != null) values[currencyStoreKey] = currency
+
+        switchTo(ParkedBudget(ids.max() + 1, name.trim(), values), keepThisOne = true)
         setBudget(amount, lastDay)
     }
 

@@ -86,6 +86,7 @@ import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.DAYS_SHEET
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
+import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -723,7 +724,10 @@ class SheetsTest {
 
     @Test
     fun aSecondBudget() {
-        show(BUDGETS_SHEET)
+        // Opened from there, and it's still open behind it
+        show(WALLET_SHEET)
+        appViewModel.openSheet(PathState(BUDGETS_SHEET))
+        settle()
         // The screen behind it does, in the app
         spendsViewModel.budgetName.observeForever { }
         spendsViewModel.parked.observeForever { }
