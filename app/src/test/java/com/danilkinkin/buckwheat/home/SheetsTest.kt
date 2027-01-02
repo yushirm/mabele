@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -98,6 +101,7 @@ import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DAYS_SHEET
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
+import com.danilkinkin.buckwheat.whatif.WHAT_IF_SHEET
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -338,6 +342,42 @@ class SheetsTest {
 
         compose.onNodeWithText("3 spends, R270").assertIsDisplayed()
         compose.onAllNodesWithText("R90").assertCountEquals(3)
+    }
+
+    @Test
+    fun whatIf() {
+        show(WHAT_IF_SHEET)
+
+        // 730 left for 6 days after today: 121, and 730 - 6 * 121 = 4
+        compose.onNodeWithText("R121").assertIsDisplayed()
+        compose.onNodeWithText("You have R4 left", substring = true).assertIsDisplayed()
+
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(150f) }
+        settle()
+        // 730 - 6 * 150
+        compose.onNodeWithText("You'd need R170 more.", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun payingInParts() {
+        show(CAN_I_BUY_SHEET)
+        val (price, name) = compose.onAllNodes(hasSetTextAction()).let { it[0] to it[1] }
+        price.performTextReplacement("89.99")
+        name.performTextReplacement("Shoes")
+        settle()
+
+        scrollTo("Pay for it in parts").performClick()
+        settle()
+        // 89.99 / 3, rounded up, three times
+        compose.onNodeWithText("That's R90 in all").assertExists()
+        compose.onNodeWithText("Save").performClick()
+
+        spendsViewModel.bills.observeForever { }
+        settleUntil {
+            spendsViewModel.bills.value ==
+                    listOf(Bill("Shoes", BigDecimal("30.00"), LocalDate.now(), HowOften.MONTH, times = 3))
+        }
     }
 
     @Test

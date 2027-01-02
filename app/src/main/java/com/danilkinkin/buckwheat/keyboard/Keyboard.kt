@@ -30,6 +30,7 @@ import com.danilkinkin.buckwheat.quick.message
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.getFloatDivider
 import com.danilkinkin.buckwheat.util.join
+import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.tryConvertStringToNumber
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -59,6 +60,8 @@ fun Keyboard(
     val currentRawSpent by editorViewModel.rawSpentValue.observeAsState("")
     val addends by editorViewModel.addends.observeAsState(emptyList())
     var debugProgress by remember { mutableStateOf(0) }
+    val askFirst by appViewModel.askFirst.observeAsState()
+    var isAskingFirst by remember { mutableStateOf(false) }
     val dispatch = rememberAppKeyboardDispatcher { action, value ->
         var isMutate = true
         var newValue = editorViewModel.rawSpentValue.value ?: ""
@@ -295,6 +298,131 @@ fun Keyboard(
                             }
                         )
                     } else {
+                        val save: () -> Unit = save@{
+                            if (debugProgress == -1) {
+                                editorViewModel.resetEditingSpent()
+
+                                appViewModel.setIsDebug(!appViewModel.isDebug.value!!)
+
+                                coroutineScope.launch {
+                                    appViewModel.showSnackbar(
+                                        "Debug ${
+                                            if (appViewModel.isDebug.value!!) {
+                                                "ON"
+                                            } else {
+                                                "OFF"
+                                            }
+                                        }"
+                                    )
+                                }
+
+                                return@save
+                            }
+
+                            debugProgress = 0
+
+                            if (editorViewModel.isCalories.value == true) {
+                                if (!editorViewModel.canCommitEditingSpent()) return@save
+
+                                caloriesViewModel.log(
+                                    editorViewModel.currentSpent,
+                                    editorViewModel.currentComment.value.orEmpty(),
+                                )
+                                editorViewModel.resetEditingSpent()
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                return@save
+                            }
+
+                            if (isRefund) {
+                                val spend = editorViewModel.editedTransaction!!
+                                val amount = editorViewModel.currentSpent
+
+                                if (!editorViewModel.canCommitEditingSpent()) return@save
+
+                                if (amount > spend.value) {
+                                    appViewModel.showSnackbar(refundTooBig)
+                                    return@save
+                                }
+
+                                spendsViewModel.refundSpent(spend, amount)
+                                editorViewModel.resetEditingSpent()
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                appViewModel.showSnackbar(
+                                    message = refundSaved,
+                                    actionLabel = undo,
+                                    duration = SnackbarDuration.Long,
+                                ) {
+                                    if (it == SnackbarResult.ActionPerformed) {
+                                        spendsViewModel.undoRefund(spend, amount)
+                                    }
+                                }
+                                return@save
+                            }
+
+                            runBlocking {
+                                if (editorViewModel.canCommitEditingSpent()) {
+                                    if (mode == EditMode.EDIT) {
+                                        val newVersionOfSpent =
+                                            editorViewModel.editedTransaction!!.copy(
+                                                value = editorViewModel.currentSpent,
+                                                date = editorViewModel.currentDate,
+                                                comment = (editorViewModel.currentComment.value
+                                                    ?: "").trim(),
+                                                isSpread = editorViewModel.isSpread.value == true,
+                                                note = editorViewModel.note.value.orEmpty().trim(),
+                                                photo = editorViewModel.photo.value,
+                                            )
+
+                                        spendsViewModel.removeSpent(
+                                            editorViewModel.editedTransaction!!,
+                                            silent = true
+                                        )
+                                        spendsViewModel.addSpent(newVersionOfSpent)
+                                    } else {
+                                        // Read now, because the keypad is emptied before it's saved
+                                        val spentTag = editorViewModel.currentComment.value.orEmpty().trim()
+
+                                        spendsViewModel.logSpent(
+                                            onNearLimit = {
+                                                appViewModel.showSnackbar(
+                                                    message = it.message(context, spentTag, spendsViewModel.currency.value!!),
+                                                    duration = SnackbarDuration.Long,
+                                                )
+                                            },
+                                            onTwice = { undoSpend ->
+                                                appViewModel.showSnackbar(
+                                                    message = loggedTwice,
+                                                    actionLabel = undo,
+                                                    duration = SnackbarDuration.Long,
+                                                ) {
+                                                    if (it == SnackbarResult.ActionPerformed) undoSpend()
+                                                }
+                                            },
+                                            spend = Transaction(
+                                                type = if (editorViewModel.isMoneyIn.value == true) {
+                                                    TransactionType.MONEY_IN
+                                                } else {
+                                                    TransactionType.SPENT
+                                                },
+                                                value = editorViewModel.currentSpent,
+                                                date = editorViewModel.dateOfNewSpend(),
+                                                comment = (editorViewModel.currentComment.value
+                                                    ?: "").trim(),
+                                                isSpread = editorViewModel.isMoneyIn.value != true &&
+                                                        editorViewModel.isSpread.value == true,
+                                                note = editorViewModel.note.value.orEmpty().trim(),
+                                                photo = editorViewModel.photo.value,
+                                            )
+                                        )
+                                        appViewModel.activateTutorial(TUTORS.OPEN_HISTORY)
+                                    }
+
+                                    editorViewModel.resetEditingSpent()
+                                }
+                            }
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+
                         KeyboardButton(
                             modifier = Modifier
                                 .weight(1F)
@@ -303,129 +431,24 @@ fun Keyboard(
                             icon = painterResource(R.drawable.ic_apply),
                             iconDescription = stringResource(R.string.save),
                             onClick = {
-                                if (debugProgress == -1) {
-                                    editorViewModel.resetEditingSpent()
+                                val limit = askFirst
+                                val isNewSpend = mode == EditMode.ADD && !isRefund &&
+                                        editorViewModel.isCalories.value != true && editorViewModel.isMoneyIn.value != true
 
-                                    appViewModel.setIsDebug(!appViewModel.isDebug.value!!)
-
-                                    coroutineScope.launch {
-                                        appViewModel.showSnackbar(
-                                            "Debug ${
-                                                if (appViewModel.isDebug.value!!) {
-                                                    "ON"
-                                                } else {
-                                                    "OFF"
-                                                }
-                                            }"
-                                        )
-                                    }
-
-                                    return@KeyboardButton
+                                if (limit != null && isNewSpend && debugProgress != -1 && editorViewModel.currentSpent >= limit) {
+                                    isAskingFirst = true
+                                } else {
+                                    save()
                                 }
-
-                                debugProgress = 0
-
-                                if (editorViewModel.isCalories.value == true) {
-                                    if (!editorViewModel.canCommitEditingSpent()) return@KeyboardButton
-
-                                    caloriesViewModel.log(
-                                        editorViewModel.currentSpent,
-                                        editorViewModel.currentComment.value.orEmpty(),
-                                    )
-                                    editorViewModel.resetEditingSpent()
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    return@KeyboardButton
-                                }
-
-                                if (isRefund) {
-                                    val spend = editorViewModel.editedTransaction!!
-                                    val amount = editorViewModel.currentSpent
-
-                                    if (!editorViewModel.canCommitEditingSpent()) return@KeyboardButton
-
-                                    if (amount > spend.value) {
-                                        appViewModel.showSnackbar(refundTooBig)
-                                        return@KeyboardButton
-                                    }
-
-                                    spendsViewModel.refundSpent(spend, amount)
-                                    editorViewModel.resetEditingSpent()
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    appViewModel.showSnackbar(
-                                        message = refundSaved,
-                                        actionLabel = undo,
-                                        duration = SnackbarDuration.Long,
-                                    ) {
-                                        if (it == SnackbarResult.ActionPerformed) {
-                                            spendsViewModel.undoRefund(spend, amount)
-                                        }
-                                    }
-                                    return@KeyboardButton
-                                }
-
-                                runBlocking {
-                                    if (editorViewModel.canCommitEditingSpent()) {
-                                        if (mode == EditMode.EDIT) {
-                                            val newVersionOfSpent =
-                                                editorViewModel.editedTransaction!!.copy(
-                                                    value = editorViewModel.currentSpent,
-                                                    date = editorViewModel.currentDate,
-                                                    comment = (editorViewModel.currentComment.value
-                                                        ?: "").trim(),
-                                                    isSpread = editorViewModel.isSpread.value == true,
-                                                    note = editorViewModel.note.value.orEmpty().trim(),
-                                                    photo = editorViewModel.photo.value,
-                                                )
-
-                                            spendsViewModel.removeSpent(
-                                                editorViewModel.editedTransaction!!,
-                                                silent = true
-                                            )
-                                            spendsViewModel.addSpent(newVersionOfSpent)
-                                        } else {
-                                            // Read now, because the keypad is emptied before it's saved
-                                            val spentTag = editorViewModel.currentComment.value.orEmpty().trim()
-
-                                            spendsViewModel.logSpent(
-                                                onNearLimit = {
-                                                    appViewModel.showSnackbar(
-                                                        message = it.message(context, spentTag, spendsViewModel.currency.value!!),
-                                                        duration = SnackbarDuration.Long,
-                                                    )
-                                                },
-                                                onTwice = { undoSpend ->
-                                                    appViewModel.showSnackbar(
-                                                        message = loggedTwice,
-                                                        actionLabel = undo,
-                                                        duration = SnackbarDuration.Long,
-                                                    ) {
-                                                        if (it == SnackbarResult.ActionPerformed) undoSpend()
-                                                    }
-                                                },
-                                                spend = Transaction(
-                                                    type = if (editorViewModel.isMoneyIn.value == true) {
-                                                        TransactionType.MONEY_IN
-                                                    } else {
-                                                        TransactionType.SPENT
-                                                    },
-                                                    value = editorViewModel.currentSpent,
-                                                    date = editorViewModel.dateOfNewSpend(),
-                                                    comment = (editorViewModel.currentComment.value
-                                                        ?: "").trim(),
-                                                    isSpread = editorViewModel.isMoneyIn.value != true &&
-                                                            editorViewModel.isSpread.value == true,
-                                                    note = editorViewModel.note.value.orEmpty().trim(),
-                                                    photo = editorViewModel.photo.value,
-                                                )
-                                            )
-                                            appViewModel.activateTutorial(TUTORS.OPEN_HISTORY)
-                                        }
-
-                                        editorViewModel.resetEditingSpent()
-                                    }
-                                }
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
+                        )
+                        if (isAskingFirst) AskFirstDialog(
+                            amount = numberFormat(context, editorViewModel.currentSpent, spendsViewModel.currency.value!!).trim(),
+                            onSave = {
+                                isAskingFirst = false
+                                save()
+                            },
+                            onClose = { isAskingFirst = false },
                         )
                     }
                 }

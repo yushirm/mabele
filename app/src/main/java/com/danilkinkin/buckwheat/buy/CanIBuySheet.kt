@@ -45,6 +45,9 @@ import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.base.ButtonRow
+import com.danilkinkin.buckwheat.bills.Bill
+import com.danilkinkin.buckwheat.bills.BillDialog
+import com.danilkinkin.buckwheat.bills.HowOften
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.DayShares
 import com.danilkinkin.buckwheat.data.ExtendCurrency
@@ -61,8 +64,12 @@ import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 const val CAN_I_BUY_SHEET = "canIBuy"
+
+/** What most shops do. */
+private const val PARTS = 3
 
 /** Null until everything is loaded, and when there's no budget, it's over or today isn't worked out. */
 @Composable
@@ -105,6 +112,9 @@ fun CanIBuySheet(
     val price = readLimit(priceText)
     val hourlyPay by appViewModel.hourlyPay.observeAsState()
     var isTypingPay by rememberSaveable { mutableStateOf(false) }
+    var isPayingInParts by rememberSaveable { mutableStateOf(false) }
+    val bills by spendsViewModel.bills.observeAsState(emptyList())
+    val billAdded = stringResource(R.string.pay_in_parts_added)
     val removed = stringResource(R.string.wish_removed)
     val undo = stringResource(R.string.remove_spent_undo)
 
@@ -161,6 +171,10 @@ fun CanIBuySheet(
                 Text(hourlyPay?.let { stringResource(R.string.work_time, inWords(workTime(price, it))) }
                     ?: stringResource(R.string.work_time_ask))
             }
+            if (price != null) TextButton(
+                onClick = { isPayingInParts = true },
+                modifier = Modifier.padding(horizontal = 12.dp),
+            ) { Text(stringResource(R.string.pay_in_parts)) }
             if (price != null) Row(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -218,6 +232,23 @@ fun CanIBuySheet(
         }
     }
 
+    if (isPayingInParts && price != null) BillDialog(
+        bill = null,
+        // The first part is paid in the shop
+        suggestion = Bill(
+            name.trim(), price.divide(PARTS.toBigDecimal(), 2, RoundingMode.CEILING), dayNow(), HowOften.MONTH, times = PARTS,
+        ),
+        taken = bills.filter { it.next(dayNow()) != null }.map { it.name },
+        currency = currency,
+        onSave = {
+            isPayingInParts = false
+            spendsViewModel.addBill(it)
+            appViewModel.showSnackbar(billAdded)
+            priceText = ""
+            name = ""
+        },
+        onClose = { isPayingInParts = false },
+    )
     if (isTypingPay) HourlyPayDialog(
         pay = hourlyPay,
         currency = currency,

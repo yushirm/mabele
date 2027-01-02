@@ -81,6 +81,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `budgets/` | More than one budget at a time, and going from one to another |
 | `swap/` | Two phones with the same budget, that send each other their spends in a file |
 | `calendar/` | Every month with its spends and bills, and the same month last year |
+| `whatif/` | Where the budget ends when a day costs more or less. Only works it out |
 | `payday/` | Dividing what came in, and starting a budget like that |
 | `groups/` | Tags that are added up together in the summary |
 | `payoff/` | Paying off a debt. Only works it out, and keeps nothing |

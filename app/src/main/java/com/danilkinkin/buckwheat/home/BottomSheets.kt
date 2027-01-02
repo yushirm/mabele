@@ -87,6 +87,8 @@ import com.danilkinkin.buckwheat.shop.CheaperSheet
 import com.danilkinkin.buckwheat.swap.SWAP_SHEET
 import com.danilkinkin.buckwheat.swap.SwapSheet
 import com.danilkinkin.buckwheat.wallet.*
+import com.danilkinkin.buckwheat.whatif.WHAT_IF_SHEET
+import com.danilkinkin.buckwheat.whatif.WhatIfSheet
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import com.danilkinkin.buckwheat.year.YearSheet
 import kotlinx.coroutines.launch
@@ -291,6 +293,10 @@ fun BottomSheets(
 
     BottomSheetWrapper(name = CAN_I_BUY_SHEET) {
         CanIBuySheet(spendsViewModel = spendsViewModel, appViewModel = appViewModel)
+    }
+
+    BottomSheetWrapper(name = WHAT_IF_SHEET) {
+        WhatIfSheet(spendsViewModel)
     }
 
     BottomSheetWrapper(name = AI_SHEET) {

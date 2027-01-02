@@ -59,6 +59,7 @@ import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.swap.SWAP_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.*
+import com.danilkinkin.buckwheat.whatif.WHAT_IF_SHEET
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -376,6 +377,9 @@ fun Wallet(
                                     listOfNotNull(
                                         MenuRow(R.drawable.ic_buy, R.string.can_i_buy, R.string.can_i_buy_words) {
                                             open(CAN_I_BUY_SHEET)
+                                        }.takeIf { !isTracking },
+                                        MenuRow(R.drawable.ic_directions, R.string.what_if, R.string.what_if_words) {
+                                            open(WHAT_IF_SHEET)
                                         }.takeIf { !isTracking },
                                         MenuRow(R.drawable.ic_basket, R.string.basket, R.string.basket_words) {
                                             open(BASKET_SHEET)

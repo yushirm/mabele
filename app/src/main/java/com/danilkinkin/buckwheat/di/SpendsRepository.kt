@@ -66,6 +66,7 @@ import com.danilkinkin.buckwheat.quick.readFavourites
 import com.danilkinkin.buckwheat.quick.readShopTags
 import com.danilkinkin.buckwheat.quick.writeFavourites
 import com.danilkinkin.buckwheat.quick.writeShopTags
+import com.danilkinkin.buckwheat.reminder.EndedBudget
 import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.shop.after
 import com.danilkinkin.buckwheat.shop.readPrices
@@ -1777,6 +1778,24 @@ class SpendsRepository @Inject constructor(
     // There's no daily amount to take it off, and this knows that
     private suspend fun isEarlierWhileTracking(spend: Transaction) =
         isJustTracking().first() && !isSameDay(spend.date, getCurrentDateUseCase())
+
+    /** The budget that had [day] as its last day, also when the next one started already. Null without one. */
+    suspend fun endedOn(day: LocalDate): EndedBudget? = withContext(Dispatchers.IO) {
+        val isCurrent = getFinishPeriodDate().first()?.toLocalDate() == day && !isJustTracking().first() &&
+                // Finished by hand, and then it's no news
+                getFinishPeriodActualDate().first() == null
+        val rows = transactionDao.getAllFromAllBudgets()
+
+        if (isCurrent) return@withContext EndedBudget(
+            budget = getBudget().first(), rows = rows.filter { it.periodId == null }, currency = getCurrency().first(),
+        )
+
+        transactionDao.getAllPeriods().lastOrNull { it.actualFinishDate == null && it.finishDate.toLocalDate() == day }
+            ?.let { period ->
+                EndedBudget(period.amount, rows.filter { it.periodId == period.uid }, ExtendCurrency.getInstance(period.currency))
+            }
+            ?.takeIf { it.budget.signum() > 0 }
+    }
 
     private suspend fun isBudgetRunning(): Boolean {
         val now = getCurrentDateUseCase()

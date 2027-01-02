@@ -20,6 +20,8 @@ data class Bill(
     val howOften: HowOften,
     /** What it cost before. Null when it never changed. */
     val was: Was? = null,
+    /** How many times it goes off in all, like instalments. Null when it never stops. */
+    val times: Int? = null,
 ) {
     data class Was(val amount: BigDecimal, val until: LocalDate)
 
@@ -42,14 +44,17 @@ data class Bill(
                 HowOften.MONTH -> first.plusMonths(it)
                 else -> first.plusYears(it)
             }
-        }
+        }.let { all -> if (times == null) all else all.take(times) }
 
     /** Every time it goes off in these days, both included. */
     fun between(from: LocalDate, to: LocalDate): List<LocalDate> =
         dates.takeWhile { it <= to }.filter { it >= from }.toList()
 
-    /** Null when it only went off once, and that's over. */
+    /** Null when it went off for the last time. */
     fun next(from: LocalDate): LocalDate? = dates.firstOrNull { it >= from }
+
+    /** How many times it still goes off. Null when it never stops. */
+    fun timesLeft(from: LocalDate): Int? = times?.let { dates.count { it >= from } }
 }
 
 /** What they come to in an average month. One that goes off once isn't part of any. */
@@ -91,6 +96,7 @@ fun writeBills(bills: List<Bill>): String? = if (bills.isEmpty()) null else JSON
             .put("howOften", it.howOften.name)
             .putOpt("was", it.was?.amount?.toPlainString())
             .putOpt("until", it.was?.until?.toString())
+            .putOpt("times", it.times)
     }
 ).toString()
 
@@ -107,6 +113,7 @@ fun readBills(text: String?): List<Bill> {
             was = if (!it.has("was")) null else {
                 Bill.Was(it.getString("was").toBigDecimal(), LocalDate.parse(it.getString("until")))
             },
+            times = if (!it.has("times")) null else it.getInt("times").also { times -> require(times > 0) },
         )
     }
 }
