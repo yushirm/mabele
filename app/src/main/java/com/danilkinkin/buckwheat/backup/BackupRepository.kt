@@ -29,6 +29,7 @@ import com.danilkinkin.buckwheat.di.finishPeriodDateStoreKey
 import com.danilkinkin.buckwheat.di.goalsStoreKey
 import com.danilkinkin.buckwheat.di.hideOverspendingWarnStoreKey
 import com.danilkinkin.buckwheat.di.lastChangeDailyBudgetDateStoreKey
+import com.danilkinkin.buckwheat.di.noSpendTargetStoreKey
 import com.danilkinkin.buckwheat.di.repeatStoreKey
 import com.danilkinkin.buckwheat.di.repeatWithRestStoreKey
 import com.danilkinkin.buckwheat.di.restedBudgetDistributionMethodStoreKey
@@ -63,7 +64,7 @@ private val MONEY_KEYS =
     listOf(budgetStoreKey, spentStoreKey, dailyBudgetStoreKey, spentFromDailyBudgetStoreKey)
 private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
-        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey)
+        shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -275,6 +276,7 @@ class BackupRepository @Inject constructor(
         readFavourites(budget[favouritesStoreKey] as String?)
         DayShares.read(budget[weekendShareStoreKey] as String?)
         (budget[bufferStoreKey] as String?)?.let { require(it.toBigDecimal().signum() > 0) }
+        (budget[noSpendTargetStoreKey] as String?)?.let { require(it.toInt() > 0) }
         // Either there is a budget with everything it needs, or there isn't one
         val present = REQUIRED_KEYS.count { it in budget }
         require(present == 0 || present == REQUIRED_KEYS.size)

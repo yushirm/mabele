@@ -3,6 +3,7 @@ package com.danilkinkin.buckwheat.history
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,7 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -38,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
@@ -78,6 +83,9 @@ fun FindSpends(
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     var isRenaming by remember { mutableStateOf(false) }
+    // Null when they aren't being picked
+    var picked by remember { mutableStateOf<Set<Int>?>(null) }
+    var isTagging by remember { mutableStateOf(false) }
 
     var monthText by rememberSaveable { mutableStateOf<String?>(null) }
     val months = remember(current, pastBudgets) { monthsWithSpends(current, pastBudgets) }
@@ -96,6 +104,16 @@ fun FindSpends(
     val tag = tags.find { it.tag.equals(query.trim(), ignoreCase = true) }?.tag
     val spends = found.filter { it.transaction.type == TransactionType.SPENT }
 
+    val renamed = stringResource(R.string.tag_renamed)
+    val severalTagged = stringResource(R.string.several_tagged)
+    val severalDeleted = stringResource(R.string.several_deleted)
+    val undo = stringResource(R.string.remove_spent_undo)
+
+    fun offerUndo(message: String, onUndo: () -> Unit) =
+        appViewModel.showSnackbar(message, undo, SnackbarDuration.Long) {
+            if (it == SnackbarResult.ActionPerformed) onUndo()
+        }
+
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     Surface(Modifier.padding(top = LocalBottomSheetScrollState.current.topPadding)) {
@@ -107,7 +125,11 @@ fun FindSpends(
         ) {
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it },
+                onValueChange = {
+                    query = it
+                    // Nothing that's out of sight should change
+                    picked = null
+                },
                 label = { Text(stringResource(R.string.find_spends_hint)) },
                 trailingIcon = if (tag == null) null else {
                     {
@@ -125,7 +147,10 @@ fun FindSpends(
                     .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp)
                     .focusRequester(focusRequester),
             )
-            if (months.size > 1) MonthChips(months, month, onPick = { monthText = it?.toString() })
+            if (months.size > 1) MonthChips(months, month, onPick = {
+                monthText = it?.toString()
+                picked = null
+            })
             if (query.isNotBlank()) {
                 // Adding up different currencies would be nonsense
                 val total = if (spends.distinctBy { it.currency }.size == 1) {
@@ -149,10 +174,24 @@ fun FindSpends(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
-                if (found.size > 1) Row(
+                val chosen = picked
+                if (chosen != null) PickedRow(
+                    picked = spends.filter { it.transaction.uid in chosen }.map { it.transaction },
+                    onAll = { picked = spends.map { it.transaction.uid }.toSet() },
+                    onTag = { isTagging = true },
+                    onDelete = {
+                        picked = null
+                        spendsViewModel.removeMany(chosen) { undoRemove -> offerUndo(severalDeleted, undoRemove) }
+                    },
+                    onCancel = { picked = null },
+                ) else if (found.size > 1) FlowRow(
                     modifier = Modifier.padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (spends.size > 1) AssistChip(
+                        onClick = { picked = emptySet() },
+                        label = { Text(stringResource(R.string.several)) },
+                    )
                     FilterChip(
                         selected = isBiggestFirst,
                         onClick = { isBiggestFirst = !isBiggestFirst },
@@ -172,7 +211,7 @@ fun FindSpends(
                         label = { Text(stringResource(R.string.ai_share)) },
                     )
                 }
-                if (spends.isNotEmpty()) Text(
+                if (spends.isNotEmpty() && chosen == null) Text(
                     text = stringResource(R.string.log_again_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -215,11 +254,23 @@ fun FindSpends(
                     if (found.getOrNull(index - 1)?.transaction?.date?.toLocalDate() != day) {
                         HistoryDateDivider(day)
                     }
-                    SpentItem(
+                    val chosen = picked
+                    val uid = it.transaction.uid
+                    if (chosen != null && it.transaction.type == TransactionType.SPENT) Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.toggleable(
+                            value = uid in chosen,
+                            role = Role.Checkbox,
+                            onValueChange = { on -> picked = if (on) chosen + uid else chosen - uid },
+                        ),
+                    ) {
+                        Checkbox(uid in chosen, onCheckedChange = null, Modifier.padding(start = 24.dp))
+                        SpentItem(it.transaction, it.currency, Modifier.weight(1f))
+                    } else SpentItem(
                         transaction = it.transaction,
                         currency = it.currency,
                         // What it cost, before anything came back
-                        modifier = if (it.transaction.type != TransactionType.SPENT) Modifier else Modifier.clickable {
+                        modifier = if (chosen != null || it.transaction.type != TransactionType.SPENT) Modifier else Modifier.clickable {
                             editorViewModel.resetEditingSpent()
                             editorViewModel.fillIn(
                                 UsualSpend(it.transaction.value + it.transaction.refunded, it.transaction.comment)
@@ -233,8 +284,16 @@ fun FindSpends(
         }
     }
 
-    val renamed = stringResource(R.string.tag_renamed)
-    val undo = stringResource(R.string.remove_spent_undo)
+    if (isTagging) PickTagDialog(
+        tags = tags.map { it.tag },
+        onPick = {
+            val chosen = picked.orEmpty()
+            isTagging = false
+            picked = null
+            spendsViewModel.setTags(chosen, it) { undoTags -> offerUndo(severalTagged, undoTags) }
+        },
+        onClose = { isTagging = false },
+    )
 
     if (isRenaming && tag != null) EditTagDialog(
         tag = tag,
@@ -247,11 +306,7 @@ fun FindSpends(
             if (newName == tag) return@save
 
             query = newName
-            spendsViewModel.renameTag(tag, newName) { undoRename ->
-                appViewModel.showSnackbar(renamed, undo, SnackbarDuration.Long) {
-                    if (it == SnackbarResult.ActionPerformed) undoRename()
-                }
-            }
+            spendsViewModel.renameTag(tag, newName) { undoRename -> offerUndo(renamed, undoRename) }
         },
         onClose = { isRenaming = false },
     )

@@ -540,7 +540,7 @@
   <string name="slip_too_much">That\'s more than the slip</string>
   <string name="slip_logged">Logged in parts</string>
   <string name="done">Done</string>
-  <string name="days_sheet">Weekends and a buffer</string>
+  <string name="days_sheet">Days and a buffer</string>
   <string name="weekends_get">What a weekend day gets</string>
   <string name="weekends_get_description">If Saturdays cost you more, give them more. Weekdays get a little less, and the total stays the same.</string>
   <string name="weekends_same">The same as every day</string>
@@ -556,6 +556,31 @@
   <string name="per_day_weekend">%1$s on a weekday, %2$s on a Saturday or Sunday</string>
   <string name="starts_on">Starts on</string>
   <string name="can_i_buy_later_weekday">It\'s more than you have for today. Every weekday after goes from %1$s to %2$s, and weekends go down with it.</string>
+  <string name="bill_went_up">Went up by %1$s on %2$s</string>
+  <string name="bill_went_down">Went down by %1$s on %2$s</string>
+  <string name="near_limit">Nearly at your limit: %1$s left for %2$s</string>
+  <string name="over_limit">That\'s %1$s over your limit for %2$s</string>
+  <string name="no_spend">No-spend days</string>
+  <string name="no_spend_description">How many days of every budget you\'d like to spend nothing. The summary shows how it\'s going. Leave it empty to turn it off.</string>
+  <string name="no_spend_each">How many days</string>
+  <string name="no_spend_done">%1$d of %2$d</string>
+  <string name="no_spend_reached">You made it!</string>
+  <plurals name="no_spend_to_go">
+    <item quantity="one">%d day left to do it</item>
+    <item quantity="other">%d days left to do it</item>
+  </plurals>
+  <string name="no_spend_too_late">There aren\'t enough days left for all of them. Every one still counts.</string>
+  <string name="several">Change several</string>
+  <plurals name="several_picked">
+    <item quantity="one">%d spend picked</item>
+    <item quantity="other">%d spends picked</item>
+  </plurals>
+  <string name="several_all">All of them</string>
+  <string name="several_tag">Change tag</string>
+  <string name="several_new_tag">New tag</string>
+  <string name="several_tagged">Tag changed</string>
+  <string name="several_deleted">Spends deleted</string>
+  <string name="several_in_past">Spends of past budgets can get another tag, but they can\'t be deleted.</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

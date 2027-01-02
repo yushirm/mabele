@@ -42,6 +42,22 @@ data class TagLimits(private val limits: Map<String, BigDecimal> = emptyMap()) {
     }
 }
 
+/** What a tag cost in this budget, next to its limit. */
+data class NearLimit(val spent: BigDecimal, val limit: BigDecimal) {
+    /** Negative when it's over. */
+    val left: BigDecimal get() = limit - spent
+
+    /** Whether the last [amount] took it past 80% or past the limit, so it's said once and not at every spend. */
+    fun isPassedBy(amount: BigDecimal): Boolean {
+        val before = spent - amount
+
+        return listOf(BigDecimal("0.8"), BigDecimal.ONE).any {
+            // 80% is nearly there. All of it is still fine, more isn't.
+            if (it < BigDecimal.ONE) before < limit * it && spent >= limit * it else before <= limit && spent > limit
+        }
+    }
+}
+
 /** What went to [tag], out of these spends. */
 fun List<Transaction>.spentOn(tag: String): BigDecimal = this
     .filter { it.type == TransactionType.SPENT && it.comment.trim().equals(tag.trim(), ignoreCase = true) }

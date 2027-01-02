@@ -20,6 +20,7 @@ import com.danilkinkin.buckwheat.buy.Wish
 import com.danilkinkin.buckwheat.buy.readWishes
 import com.danilkinkin.buckwheat.buy.writeWishes
 import com.danilkinkin.buckwheat.data.DayShares
+import com.danilkinkin.buckwheat.data.NearLimit
 import com.danilkinkin.buckwheat.data.Repeat
 import com.danilkinkin.buckwheat.data.RestedBudgetDistributionMethod
 import com.danilkinkin.buckwheat.data.TagLimits
@@ -29,6 +30,7 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.details.SlipPhotos
 import com.danilkinkin.buckwheat.goals.Goal
 import com.danilkinkin.buckwheat.goals.readGoals
@@ -87,6 +89,9 @@ val favouritesStoreKey = stringPreferencesKey("favourites")
 
 /** How much more a Saturday or Sunday gets. Missing when every day gets the same. */
 val weekendShareStoreKey = stringPreferencesKey("weekendShare")
+
+/** How many days without spending to go for. Missing when it's off. */
+val noSpendTargetStoreKey = stringPreferencesKey("noSpendTarget")
 
 /** What every budget keeps back. Missing when nothing is. */
 val bufferStoreKey = stringPreferencesKey("buffer")
@@ -259,6 +264,47 @@ class SpendsRepository @Inject constructor(
         }
         .maxByOrNull { it.uid }
 
+    /** What's left of a tag's limit, if this spend is the one that got it past 80%, or past all of it. */
+    suspend fun nearLimit(spend: Transaction): NearLimit? {
+        val limit = getTagLimits().first()[spend.comment] ?: return null
+        val spent = transactionDao.getAllNow(TransactionType.SPENT).spentOn(spend.comment)
+
+        return NearLimit(spent, limit).takeIf { it.isPassedBy(spend.value) }
+    }
+
+    // Several at once
+
+    /** Also in past budgets. Returns the old ones, for [putBackTags]. */
+    suspend fun setTags(uids: Set<Int>, tag: String): Map<Int, String> {
+        val old = transactionDao.getAllFromAllBudgets()
+            .filter { it.uid in uids && it.type == TransactionType.SPENT }
+            .associate { it.uid to it.comment }
+
+        transactionDao.setTags(old.mapValues { tag.trim() })
+
+        return old
+    }
+
+    suspend fun putBackTags(tags: Map<Int, String>) = transactionDao.setTags(tags)
+
+    /** Only from the current budget. Returns what was removed, and [addAll] puts it back. */
+    suspend fun removeMany(uids: Set<Int>): List<Transaction> {
+        val removed = uids.mapNotNull { transactionDao.getById(it) }.filter { it.periodId == null }
+
+        removeAll(removed.map { it.uid })
+
+        return removed
+    }
+
+    // No-spend days
+
+    /** How many days without spending to go for, in every budget. Null when it's off. */
+    fun getNoSpendTarget() = context.budgetDataStore.data.map { it[noSpendTargetStoreKey]?.toInt() }
+
+    suspend fun setNoSpendTarget(days: Int?) {
+        changeText(noSpendTargetStoreKey) { days?.toString() }
+    }
+
     // Goals
 
     fun getGoals() = context.budgetDataStore.data.map { readGoals(it[goalsStoreKey]) }
@@ -389,7 +435,7 @@ class SpendsRepository @Inject constructor(
         val finish = getFinishPeriodDate().first()?.toLocalDate() ?: today
         val kept = removeBill(old).map { it.date.toLocalDate() }
 
-        addBill(new, except = if (isBudgetRunning()) old.between(today, finish).toSet() - kept.toSet() else emptySet())
+        addBill(new.after(old, today), except = if (isBudgetRunning()) old.between(today, finish).toSet() - kept.toSet() else emptySet())
     }
 
     /** It doesn't go off this time, so its money can be spent. [setAside] undoes it. */

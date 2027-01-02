@@ -18,6 +18,7 @@ import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
+import com.danilkinkin.buckwheat.quick.message
 import com.danilkinkin.buckwheat.share.readSaid
 import com.danilkinkin.buckwheat.util.numberFormat
 import com.danilkinkin.buckwheat.util.toDate
@@ -186,19 +187,24 @@ class Reminder @Inject constructor(
             tags = spendsRepository.spendsInThisCurrency().map { it.comment }.distinct(),
             shops = spendsRepository.getShopTags().first(),
         )
+        var nearLimit: String? = null
         val title = when {
             said == null -> context.getString(R.string.reply_no_amount)
             spendsRepository.leftToday() == null -> context.getString(R.string.reply_open_first)
             else -> {
-                spendsRepository.addSpent(Transaction(TransactionType.SPENT, said.amount, Date(), said.tag))
-                val amount = numberFormat(context, said.amount, spendsRepository.getCurrency().first()).trim()
+                val spend = Transaction(TransactionType.SPENT, said.amount, Date(), said.tag)
+                val currency = spendsRepository.getCurrency().first()
+                val amount = numberFormat(context, said.amount, currency).trim()
+
+                spendsRepository.addSpent(spend)
+                nearLimit = spendsRepository.nearLimit(spend)?.message(context, said.tag, currency)
 
                 if (said.tag.isEmpty()) context.getString(R.string.reply_logged, amount)
                 else context.getString(R.string.reply_logged_for, amount, said.tag)
             }
         }
 
-        notify(NOTIFICATION, CHANNEL, R.string.reminder, title)
+        notify(NOTIFICATION, CHANNEL, R.string.reminder, title, nearLimit)
     }
 
     suspend fun recap() {

@@ -26,6 +26,7 @@ import com.danilkinkin.buckwheat.di.TUTORS
 import com.danilkinkin.buckwheat.editor.EditMode
 import com.danilkinkin.buckwheat.editor.EditStage
 import com.danilkinkin.buckwheat.editor.EditorViewModel
+import com.danilkinkin.buckwheat.quick.message
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.getFloatDivider
 import com.danilkinkin.buckwheat.util.join
@@ -382,7 +383,16 @@ fun Keyboard(
                                             )
                                             spendsViewModel.addSpent(newVersionOfSpent)
                                         } else {
+                                            // Read now, because the keypad is emptied before it's saved
+                                            val spentTag = editorViewModel.currentComment.value.orEmpty().trim()
+
                                             spendsViewModel.logSpent(
+                                                onNearLimit = {
+                                                    appViewModel.showSnackbar(
+                                                        message = it.message(context, spentTag, spendsViewModel.currency.value!!),
+                                                        duration = SnackbarDuration.Long,
+                                                    )
+                                                },
                                                 onTwice = { undoSpend ->
                                                     appViewModel.showSnackbar(
                                                         message = loggedTwice,
