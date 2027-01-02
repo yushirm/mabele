@@ -48,6 +48,8 @@ The `sign` job makes the APK to install (`mabele-apk`). It runs by itself after 
 
 A merged PR with a changelog for its version in `fastlane/metadata/android/en-US/changelogs` is released for everyone, by `release.yml`. It publishes the APK that was signed on that PR, after checking the key, the version and that it's the same code. So only add a changelog when Yushir wants that version public. Other PRs can be merged without one.
 
+Give a public version a page of its own too, in `.github/releases/<versionCode>.md`. `IMAGES/` in it becomes the address of `docs/images`. Those pictures come from `docs/images/make.py` and the screenshots of the `phone` job, so make them again when a screen in them changes.
+
 ## Where things are
 
 Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
