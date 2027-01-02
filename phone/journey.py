@@ -354,8 +354,9 @@ def logged_twice():
     settled("174")
     # And the first one away too, or every amount after this is different
     history()
-    swipe(900, 1900, 150, 1900, 400)
-    time.sleep(1)
+    row = find("11", exact=True)
+    swipe(900, row.y, 100, row.y, 300)
+    find("Undo")
     open_app()
     settled("185")
 
