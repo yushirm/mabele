@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
+import com.danilkinkin.buckwheat.analytics.SpentAMonthCard
 import com.danilkinkin.buckwheat.analytics.nameOf
+import com.danilkinkin.buckwheat.analytics.spentAMonth
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
 import com.danilkinkin.buckwheat.data.AppViewModel
@@ -52,6 +56,7 @@ import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.shareText
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
@@ -79,8 +84,11 @@ fun FindSpends(
     // Its last spend may be gone
     val month = monthText?.let { YearMonth.parse(it) }?.takeIf { it in months }
 
-    val found = remember(query, current, currency, pastBudgets, month) {
+    var isBiggestFirst by rememberSaveable { mutableStateOf(false) }
+
+    val found = remember(query, current, currency, pastBudgets, month, isBiggestFirst) {
         findSpends(query, current, currency, pastBudgets, month)
+            .let { if (isBiggestFirst) it.sortedByDescending { spend -> spend.transaction.value } else it }
     }
     val tags = remember(current, currency, pastBudgets, month) {
         tagTotals(current, currency, pastBudgets, month)
@@ -129,17 +137,41 @@ fun FindSpends(
                 } else {
                     null
                 }
+                val summary = when {
+                    found.isEmpty() -> stringResource(R.string.found_nothing)
+                    total != null -> pluralStringResource(
+                        R.plurals.found_spends, spends.size, spends.size,
+                    ) + ", " + total
+                    else -> pluralStringResource(R.plurals.found_spends, spends.size, spends.size)
+                }
                 Text(
-                    text = when {
-                        found.isEmpty() -> stringResource(R.string.found_nothing)
-                        total != null -> pluralStringResource(
-                            R.plurals.found_spends, spends.size, spends.size,
-                        ) + ", " + total
-                        else -> pluralStringResource(R.plurals.found_spends, spends.size, spends.size)
-                    },
+                    text = summary,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
+                if (found.size > 1) Row(
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(
+                        selected = isBiggestFirst,
+                        onClick = { isBiggestFirst = !isBiggestFirst },
+                        label = { Text(stringResource(R.string.biggest_first)) },
+                    )
+                    AssistChip(
+                        onClick = {
+                            val title = listOfNotNull(query.trim(), month?.let { nameOf(it) }, summary).joinToString(", ")
+                            val text = foundAsText(found, title) {
+                                numberFormat(context, it.transaction.value, it.currency).trim()
+                            }
+
+                            if (runCatching { context.shareText(text) }.isFailure) {
+                                appViewModel.showSnackbar(context.getString(R.string.ai_too_long))
+                            }
+                        },
+                        label = { Text(stringResource(R.string.ai_share)) },
+                    )
+                }
                 if (spends.isNotEmpty()) Text(
                     text = stringResource(R.string.log_again_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -171,6 +203,11 @@ fun FindSpends(
                             onClick = { query = it.tag },
                         )
                     }
+                }
+                val overTime = if (tag == null || month != null) emptyList() else
+                    spentAMonth(current, currency, pastBudgets, tag)
+                if (overTime.isNotEmpty()) item("overTime") {
+                    SpentAMonthCard(overTime, currency, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 }
                 itemsIndexed(found, key = { _, it -> it.transaction.uid }) { index, it ->
                     val day = it.transaction.date.toLocalDate()

@@ -75,4 +75,17 @@ class BarsTest {
         assertEquals(listOf("2026-07 105", "2026-06 150"), months.map { "${it.month} ${it.total}" })
         assertEquals(0, spentAMonth(listOf(spend(40, 7, 1)), rand, emptyList()).size)
     }
+
+    @Test
+    fun monthsOfOneTag() {
+        fun spend(amount: Int, month: Int, tag: String) =
+            Transaction(TransactionType.SPENT, BigDecimal(amount), LocalDate.of(2026, month, 3).toDate(), tag)
+
+        val months = spentAMonth(
+            listOf(spend(40, 7, "Lunch"), spend(5, 7, "lunch "), spend(99, 7, "Fuel"), spend(30, 6, "Lunch")),
+            ExtendCurrency.getInstance("ZAR"), emptyList(), tag = "Lunch",
+        )
+
+        assertEquals(listOf("2026-07 45", "2026-06 30"), months.map { "${it.month} ${it.total}" })
+    }
 }

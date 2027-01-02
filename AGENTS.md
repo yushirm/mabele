@@ -66,6 +66,7 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `tile/` | Quick Settings tile |
 | `ai/` | The budget as a text for an AI, and reading back a list of spends: finding it, checking it for doubles, adding it |
 | `buy/` | Can I buy it: what a price does to the days left, and the list for later. Only looks, never changes the budget |
+| `year/` | Your year: one year in a few lines and bars |
 | `quick/` | Favourites above the keypad, shops with their tag, and what a tag cost last time |
 | `goals/` | Savings goals. What's saved is the sum of the `BILL` rows with the same name, so nothing is kept twice |
 | `owed/` | Who owes whom. Only a list, until it's paid back |
@@ -138,7 +139,7 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 - Text goes in `res/values/strings.xml`, in plain English. Leave the other languages alone; they fall back to English.
 - UI is Jetpack Compose. Reuse what's in `base/` before adding something new.
 - A screen inside a sheet must draw something straight away. Test it inside its sheet too, starting from a fresh install, like `SetUpBudgetTest`. Tests that load everything first hid a crash there.
-- New sheets are registered in `home/BottomSheets.kt`. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
+- New sheets are registered in `home/BottomSheets.kt`. The order matters: a sheet has to come after the one it opens from, or it opens behind it. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
 
 ## Before opening a PR
 

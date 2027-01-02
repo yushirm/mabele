@@ -88,16 +88,7 @@ fun habitsOf(
     val finished = spends.filter { it.date.toLocalDate() < until }
     val sameCurrency = pastBudgets.filter { it.currency == currency }
 
-    // Only the one right before this, and only if it lasted this long
-    val last = pastBudgets.maxByOrNull { it.period.startDate }?.takeIf {
-        it.currency == currency &&
-                it.spends.isNotEmpty() &&
-                ChronoUnit.DAYS.between(it.period.startDate.toLocalDate(), it.endDate.toLocalDate()) + 1 >= days
-    }
-    val spendsLastTime = last?.let {
-        val samePoint = it.period.startDate.toLocalDate().plusDays(days)
-        it.spends.filter { spend -> spend.date.toLocalDate() < samePoint }
-    }
+    val spendsLastTime = spendsLastTime(pastBudgets, currency, days)
     val lastTime = spendsLastTime?.total()
 
     val daysWithSpending = finished.map { it.date.toLocalDate() }.distinct().size
@@ -118,6 +109,17 @@ fun habitsOf(
         weekends = if (expensiveDay != null) null else weekends(allSpends, allDays),
     )
 }
+
+/** What the budget before this one had spent after the same number of days. Null if it didn't last that long. */
+fun spendsLastTime(pastBudgets: List<PastBudget>, currency: ExtendCurrency, days: Long): List<Transaction>? =
+    pastBudgets.maxByOrNull { it.period.startDate }?.takeIf {
+        it.currency == currency &&
+                it.spends.isNotEmpty() &&
+                ChronoUnit.DAYS.between(it.period.startDate.toLocalDate(), it.endDate.toLocalDate()) + 1 >= days
+    }?.let {
+        val samePoint = it.period.startDate.toLocalDate().plusDays(days)
+        it.spends.filter { spend -> spend.date.toLocalDate() < samePoint }
+    }
 
 private fun tagChange(now: List<Transaction>, lastTime: List<Transaction>): TagChange? {
     fun List<Transaction>.byTag() = filter { it.comment.isNotBlank() }.groupBy { it.comment.trim().lowercase() }

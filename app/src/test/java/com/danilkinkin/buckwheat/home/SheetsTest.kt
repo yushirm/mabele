@@ -82,6 +82,7 @@ import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
+import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -609,5 +610,15 @@ class SheetsTest {
         settleUntil { spendsViewModel.shopTags.value == listOf(ShopTag("KAUAI", "Lunch")) }
         settle()
         scrollTo("KAUAI").assertIsDisplayed()
+    }
+
+    @Test
+    fun aYearInMoney() {
+        show(YEAR_SHEET)
+
+        // 3 * 90, and everything is in the last few days, so it can be in two years
+        compose.onNodeWithText("Your year").assertIsDisplayed()
+        compose.onNodeWithText("Where most of it went").assertExists()
+        compose.onNodeWithText("The biggest: R90, Lunch", substring = true).assertExists()
     }
 }

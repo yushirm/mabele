@@ -53,6 +53,7 @@ import com.danilkinkin.buckwheat.wallet.DaysLeftCard
 import com.danilkinkin.buckwheat.wallet.rememberExportCSV
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 const val ANALYTICS_SHEET = "finishPeriod"
 
@@ -170,6 +171,31 @@ fun Analytics(
                             if (!habits.isEmpty) {
                                 Spacer(modifier = Modifier.height(16.dp))
                                 HabitsCard(habits, spendsViewModel.currency.value!!)
+                            }
+                            val start = spendsViewModel.startPeriodDate.value!!.toLocalDate()
+                            val until = if (periodFinished) lastDay.plusDays(1) else LocalDate.now()
+                            val tagsNextTo = remember(spends, pastBudgets, until) {
+                                tagsNextTo(
+                                    now = spends.filter { it.date.toLocalDate() < until },
+                                    before = spendsLastTime(
+                                        pastBudgets, spendsViewModel.currency.value!!, ChronoUnit.DAYS.between(start, until),
+                                    ).orEmpty(),
+                                )
+                            }
+                            if (tagsNextTo.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!)
+                            }
+                            val partsOfDay = remember(spends, pastBudgets) {
+                                partsOfDay(
+                                    spends + pastBudgets
+                                        .filter { it.currency == spendsViewModel.currency.value!! }
+                                        .flatMap { it.spends }
+                                )
+                            }
+                            if (partsOfDay.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                PartsOfDayCard(partsOfDay)
                             }
                             val usedLimits = remember(limits, allSpends) { usedLimits(limits, allSpends) }
                             if (usedLimits.isNotEmpty()) {

@@ -948,6 +948,34 @@ def habits():
     find("2 days without spending")
 
 @step
+def your_year():
+    open_app()
+    wallet()
+    scroll_and_tap("Past budgets")
+    time.sleep(1)
+    tap("Your year")
+    find("Where most of it went")
+    shot("year")
+    print("SCREEN year", texts())
+
+@step
+def sort_and_share():
+    open_app()
+    wallet()
+    scroll_and_tap("Find a spend")
+    tap("Lunch", exact=True)
+    time.sleep(1)
+    tap("Biggest first")
+    time.sleep(1)
+    shot("sorted")
+    tap("Share", exact=True)
+    time.sleep(2)
+    shot("share_found")
+    # The phone's own window for picking an app
+    find("Lunch, 2 spends")
+    back()
+
+@step
 def start_over_and_restore():
     home()
     shell(f"pm clear {APP}")

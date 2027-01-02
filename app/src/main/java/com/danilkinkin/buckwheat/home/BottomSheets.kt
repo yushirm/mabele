@@ -59,6 +59,8 @@ import com.danilkinkin.buckwheat.shop.BasketSheet
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.shop.CheaperSheet
 import com.danilkinkin.buckwheat.wallet.*
+import com.danilkinkin.buckwheat.year.YEAR_SHEET
+import com.danilkinkin.buckwheat.year.YearSheet
 import kotlinx.coroutines.launch
 import java.util.*
 
@@ -228,6 +230,11 @@ fun BottomSheets(
                 coroutineScope.launch { state.hide() }
             }
         )
+    }
+
+    // After the sheet it opens from, because a later one is drawn on top
+    BottomSheetWrapper(name = YEAR_SHEET) {
+        YearSheet(spendsViewModel)
     }
 
     BottomSheetWrapper(name = PAST_BUDGET_SHEET) { state ->

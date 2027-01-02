@@ -10,6 +10,11 @@ Nothing planned. Ideas go here once Yushir has picked them.
 
 ## Done
 
+- **Your year** (0.42.0). In Past budgets. What you spent, where most of it went, the biggest spend, the most expensive day and what each month cost.
+- **One tag over time** (0.42.0). Search for a tag, and see what went to it each month.
+- **Tag by tag** (0.42.0). The summary puts each tag next to the same point last time, and a past budget next to the one before it.
+- **When your money goes** (0.42.0). Morning, afternoon, evening or night, once there are ten spends. Spends from a list don't count, because those have no time.
+- **Sort and share what you found** (0.42.0). Biggest first, and a button that sends the list as plain text.
 - **Shops and their tags** (0.41.0). In Settings, Logging faster. Say once that Checkers is Groceries, and a shared bank message, a statement from an AI, your voice or a reply to the reminder gets that tag.
 - **Favourites** (0.41.0). Your own amounts and tags, always above the keypad. What you buy often is suggested.
 - **What it cost last time** (0.41.0). Pick a tag, and it says what it cost last time and what it usually does. A tag with a limit says what's left of that instead.
