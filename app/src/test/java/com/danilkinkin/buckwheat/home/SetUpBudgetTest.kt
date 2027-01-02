@@ -156,6 +156,47 @@ class SetUpBudgetTest {
         setUpTheBudget(pickDate = true)
     }
 
+    private fun goBack() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+    }
+
+    private fun openSheets() = appViewModel.sheetStates.value!!.keys
+
+    /** One step back, and never to a keypad without a budget. */
+    @Test
+    fun backFromTheFirstBudgetGoesToTheWelcome() {
+        show(ON_BOARDING_SHEET)
+        compose.onNodeWithText("Set up a budget").performScrollTo().performClick()
+        settle()
+        assertEquals(setOf(WALLET_SHEET), openSheets())
+
+        goBack()
+        assertEquals(setOf(ON_BOARDING_SHEET), openSheets())
+        compose.onNodeWithText("Hello!").performScrollTo().assertIsDisplayed()
+
+        // And it still works the second time
+        compose.onNodeWithText("Set up a budget").performScrollTo().performClick()
+        settle()
+        setUpTheBudget(pickDate = true)
+    }
+
+    @Test
+    fun backFromTheNextBudgetGoesToTheSummary() {
+        runBlocking {
+            repository.setBudget(BigDecimal(1000), LocalDate.now().plusDays(9).toDate())
+            repository.finishBudget(Date())
+        }
+        show(ANALYTICS_SHEET)
+        compose.onNodeWithText("Set up a new budget").performClick()
+        settle()
+        assertEquals(setOf(WALLET_SHEET), openSheets())
+
+        goBack()
+        assertEquals(setOf(ANALYTICS_SHEET), openSheets())
+        compose.onNodeWithText("Set up a new budget").assertIsDisplayed()
+    }
+
     @Test
     fun afterABudgetEnded() {
         runBlocking {

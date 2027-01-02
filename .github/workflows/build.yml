@@ -58,6 +58,13 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+      # The build shortens every name, so without this a crash report can hardly be read
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
   # Uses the app on a real Android, the way a person would. The tests in "apk" run without a phone,
   # and missed two crashes on opening because of that.
   phone:

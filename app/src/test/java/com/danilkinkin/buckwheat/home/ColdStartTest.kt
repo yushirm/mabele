@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.datastore.preferences.core.edit
@@ -36,14 +37,22 @@ import com.danilkinkin.buckwheat.di.SettingsRepository
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.editor.toolbar.restBudgetPill.RestBudgetPillViewModel
+import com.danilkinkin.buckwheat.errorForReport
 import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.keyboard.KeyboardViewModel
+import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.recalcBudget.RecalcBudgetViewModel
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
+import com.danilkinkin.buckwheat.waitFor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -73,6 +82,9 @@ class ColdStartTest {
     private val settings = SettingsRepository(context)
     private val repository = SpendsRepository(context, dao, GetCurrentDateUseCase())
     private lateinit var spendsViewModel: SpendsViewModel
+    private lateinit var appViewModel: AppViewModel
+
+    private lateinit var editorViewModel: EditorViewModel
 
     private val owner = object : ViewModelStoreOwner {
         override val viewModelStore = ViewModelStore()
@@ -81,6 +93,8 @@ class ColdStartTest {
     @Before
     fun setUp() {
         runBlocking { context.budgetDataStore.edit { it.clear() } }
+        // Kept for the whole app, so also from one test to the next
+        context.errorForReport = null
     }
 
     @After
@@ -119,8 +133,8 @@ class ColdStartTest {
         })
         // Made here because hiltViewModel can't, but nothing waits for what's in them
         spendsViewModel = provider[SpendsViewModel::class.java]
-        provider[AppViewModel::class.java]
-        provider[EditorViewModel::class.java]
+        appViewModel = provider[AppViewModel::class.java]
+        editorViewModel = provider[EditorViewModel::class.java]
         provider[KeyboardViewModel::class.java]
         provider[CaloriesViewModel::class.java]
         provider[AiViewModel::class.java]
@@ -156,5 +170,51 @@ class ColdStartTest {
         open()
 
         compose.onNodeWithText("Set up a budget").assertIsDisplayed()
+        // It said there was something new to who never had the app
+        compose.onNodeWithText("Mabele can do more now", substring = true).assertDoesNotExist()
+    }
+
+    private fun canGoBack() = compose.activity.onBackPressedDispatcher.hasEnabledCallbacks()
+
+    /** Back closed the welcome. Behind it the keypad worked, but a spend was in the list and never counted. */
+    @Test
+    fun backDoesNotSkipTheWelcome() {
+        open()
+
+        // So Android leaves the app, and the welcome is still there afterwards
+        assertFalse(canGoBack())
+    }
+
+    @Test
+    fun backDoesNotSkipTheQuestionAboutTheMoneyLeftOver() {
+        setUpYesterday()
+
+        open()
+
+        compose.onNodeWithText("Split over the days left").assertIsDisplayed()
+        assertFalse(canGoBack())
+        compose.onNodeWithText("Split over the days left").performClick()
+        settle()
+        compose.onNodeWithText("For today").assertIsDisplayed()
+    }
+
+    /** However someone gets there. */
+    @Test
+    fun withoutABudgetTheKeypadAsksForOne() {
+        open()
+        appViewModel.closeSheet(ON_BOARDING_SHEET)
+        settle()
+        compose.onNodeWithText("Set up a budget").assertDoesNotExist()
+
+        compose.onNodeWithText("4").performClick()
+        settle()
+        compose.onNodeWithContentDescription("Save").performClick()
+        settle()
+
+        compose.onNodeWithText("Set up a budget").assertIsDisplayed()
+        // Nothing half saved, and the amount is still there for after the budget
+        waitFor { assertEquals(0, withContext(Dispatchers.IO) { dao.count() }) }
+        assertEquals(BigDecimal("4"), editorViewModel.currentSpent)
+        assertNull(context.errorForReport)
     }
 }

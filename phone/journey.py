@@ -81,6 +81,16 @@ def wallet():
     find("Budget", exact=True)
 
 
+def close_keyboard():
+    """It opens by itself and can be late. Back before that closes the sheet."""
+    stop = time.time() + 8
+    while "mInputShown=true" not in shell("dumpsys input_method"):
+        if time.time() > stop:
+            return
+        time.sleep(0.4)
+    back()
+
+
 def settings():
     # The only button in the top corner
     tap("", where=lambda n: n.kind == "Button" and n.x > 900 and n.y < 300)
@@ -124,10 +134,24 @@ def set_up(amount="3000", days=10):
 
 # ---------------------------------------------------------------- the journey
 
+def version_code():
+    return int(re.search(r"versionCode=(\d+)", shell(f"dumpsys package {APP}")).group(1))
+
+
+def news_since(code):
+    """Whether there's something to tell. A version that only fixes something has no news."""
+    path = "app/src/main/java/com/danilkinkin/buckwheat/whatsnew/WhatsNew.kt"
+    return any(code < int(n) <= version_code() for n in re.findall(r"News\((\d+),", open(path).read()))
+
+
 if old:
+    before = 0
+
     @step
     def old_version():
+        global before
         install(old)
+        before = version_code()
         open_app()
         set_up()
         equal("300", today())
@@ -136,15 +160,17 @@ if old:
     def update():
         install(new)
         open_app()
+        print("UPDATED from", before, "to", version_code(), "news:", news_since(before))
         # Only said once, after an update
-        find("Mabele can do more now")
-        shot("whats_new_message")
-        tap("Show me")
-        time.sleep(1)
-        shot("whats_new")
-        print("SCREEN whats new", texts())
-        find("What's new", exact=True)
-        open_app()
+        if news_since(before):
+            find("Mabele can do more now")
+            shot("whats_new_message")
+            tap("Show me")
+            time.sleep(1)
+            shot("whats_new")
+            print("SCREEN whats new", texts())
+            find("What's new", exact=True)
+            open_app()
         equal("300", today())
         assert not is_there("Show me"), "It says it again"
 else:
@@ -806,7 +832,8 @@ def tag_the_untagged():
     open_app()
     wallet()
     scroll_and_tap("Find a spend")
-    back()
+    find("Tag or amount")
+    close_keyboard()
     tap("Without a tag")
     find("What was this for?")
     shot("untagged")
@@ -1250,10 +1277,12 @@ def widget():
     print("WM", [l[-200:] for l in adb("logcat", "-d", "-t", "4000").split("\n") if "WM-" in l or "Glance" in l][-8:])
 
 def widget_page():
-    """Home can be the first page, and the widget may be on the second."""
+    """Which page is home depends on the launcher, so it looks on the next one and on the one before."""
     home()
-    if not is_there("For today", timeout=4):
-        swipe(900, 1000, 150, 1000)
+    for start, end in ((900, 150), (150, 900), (150, 900)):
+        if is_there("For today", timeout=8):
+            return
+        swipe(start, 1000, end, 1000)
 
 @step
 def square_widget():
@@ -1623,6 +1652,33 @@ def sort_and_share():
     # The phone's own window for picking an app
     find("Lunch, 2 spends")
     back()
+
+@step
+def no_way_past_the_welcome():
+    home()
+    shell(f"pm clear {APP}")
+    open_app()
+    find("Set up a budget")
+    # It isn't new to them
+    assert not is_there("Mabele can do more now"), "It tells a new person what's new"
+    # Leaves the app. It used to close the welcome, and then a spend was counted nowhere.
+    back()
+    time.sleep(1)
+    open_app(fresh=False)
+    find("Hello!")
+    shot("welcome_after_back")
+    tap("Set up a budget", last=True)
+    time.sleep(4)
+    find("finish date")
+    for attempt in range(2):
+        # The first one may only close the keyboard
+        back()
+        time.sleep(1)
+        if is_there("Hello!"):
+            break
+    find("Hello!")
+    shot("welcome_after_back_from_the_budget")
+    print("SCREEN welcome", texts())
 
 @step
 def just_track():
