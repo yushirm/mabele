@@ -50,6 +50,7 @@ import com.danilkinkin.buckwheat.data.TagLimits
 import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
+import com.danilkinkin.buckwheat.data.isInWeekOf
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DaysLeftCard
@@ -81,6 +82,7 @@ fun Analytics(
     val parked by spendsViewModel.parked.observeAsState(emptyList())
     val isTracking by spendsViewModel.isJustTracking.observeAsState(false)
     val noSpendTarget by spendsViewModel.noSpendTarget.observeAsState()
+    val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
@@ -227,6 +229,17 @@ fun Analytics(
                             if (usedLimits.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(16.dp))
                                 LimitsCard(usedLimits, spendsViewModel.currency.value!!)
+                            }
+                            val thisWeek = remember(weekLimits, allSpends, pastBudgets) {
+                                val sameCurrency = pastBudgets.filter { it.currency == spendsViewModel.currency.value!! }
+                                usedLimits(
+                                    weekLimits,
+                                    (sameCurrency.flatMap { it.spends } + allSpends).filter { isInWeekOf(LocalDate.now(), it) },
+                                )
+                            }
+                            if (thisWeek.isNotEmpty() && !periodFinished) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                LimitsCard(thisWeek, spendsViewModel.currency.value!!, title = R.string.your_limits_week)
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(

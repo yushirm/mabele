@@ -12,9 +12,6 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 **Agreed, third batch**
 
 - Payday plan: divide what came in over bills, goals, a buffer and every day.
-- A limit per week for a tag.
-- A shopping list that becomes the basket.
-- Price memory: what something cost last time.
 - Tag groups.
 - A bin: removed spends stay for 30 days.
 - The day ends later, so a midnight snack counts for the evening before.
@@ -41,6 +38,9 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **A limit for each week** (0.52.0). Next to the one for the whole budget, or instead of it. From Monday to Sunday, also when a new budget starts halfway.
+- **A shopping list** (0.52.0). In the shopping basket. Put things on it at home, and tap them when they're in the basket.
+- **What it cost last time** (0.52.0). The basket remembers prices once you've logged it, and says when something got dearer or cheaper.
 - **Found a subscription** (0.51.0). The same amount, about the same day, three months in a row: Bills and subscriptions asks whether it's one, and makes it a bill if you like.
 - **Pay off a debt** (0.51.0). When it's gone, what the interest comes to, and what paying a bit more saves.
 - **How long it lasts** (0.51.0). Electricity, petrol, dog food. From how often you buy it again, it says how long it lasts, what it costs a day and when it runs out.

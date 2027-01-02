@@ -38,6 +38,7 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.data.isInWeekOf
 import com.danilkinkin.buckwheat.data.spentOn
 import com.danilkinkin.buckwheat.details.SlipPhotos
 import com.danilkinkin.buckwheat.goals.Goal
@@ -55,6 +56,12 @@ import com.danilkinkin.buckwheat.quick.readFavourites
 import com.danilkinkin.buckwheat.quick.readShopTags
 import com.danilkinkin.buckwheat.quick.writeFavourites
 import com.danilkinkin.buckwheat.quick.writeShopTags
+import com.danilkinkin.buckwheat.shop.BasketItem
+import com.danilkinkin.buckwheat.shop.after
+import com.danilkinkin.buckwheat.shop.readPrices
+import com.danilkinkin.buckwheat.shop.readThings
+import com.danilkinkin.buckwheat.shop.writePrices
+import com.danilkinkin.buckwheat.shop.writeThings
 import com.danilkinkin.buckwheat.util.DAY
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
@@ -112,6 +119,15 @@ val budgetNameStoreKey = stringPreferencesKey("budgetName")
 /** Between the DataStore and the database, while going from one budget to another: the ids of the rows. */
 private val switchingStoreKey = stringPreferencesKey("switching")
 
+/** What to buy, as JSON. Missing when there's nothing. */
+val shoppingListStoreKey = stringPreferencesKey("shoppingList")
+
+/** What things cost last time, as JSON. Missing until something with a name is paid for. */
+val pricesStoreKey = stringPreferencesKey("prices")
+
+/** Limits per tag for a week, like [tagLimitsStoreKey]. */
+val weekLimitsStoreKey = stringPreferencesKey("weekLimits")
+
 /** Whether there's no budget, and the app only adds up. See [SpendsRepository.startTracking]. */
 val justTrackStoreKey = booleanPreferencesKey("justTrack")
 
@@ -154,6 +170,7 @@ data class RenamedTag(
     val limits: TagLimits,
     val shopTags: String?,
     val favourites: String?,
+    val weekLimits: TagLimits = TagLimits(),
 )
 
 class SpendsRepository @Inject constructor(
@@ -222,17 +239,42 @@ class SpendsRepository @Inject constructor(
             favourites = changeText(favouritesStoreKey) { text ->
                 writeFavourites(readFavourites(text).map { it.copy(comment = renamed(it.comment)) })
             },
+            weekLimits = changeTagLimits(weekLimitsStoreKey) { it.renamed(from, to) },
         )
     }
 
     suspend fun undoRename(renamed: RenamedTag) {
         transactionDao.setTags(renamed.tags)
         changeTagLimits { renamed.limits }
+        changeTagLimits(weekLimitsStoreKey) { renamed.weekLimits }
         changeText(shopTagsStoreKey) { renamed.shopTags }
         changeText(favouritesStoreKey) { renamed.favourites }
     }
 
     fun getTagLimits() = context.budgetDataStore.data.map { TagLimits.read(it[tagLimitsStoreKey]) }
+
+    fun getWeekLimits() = context.budgetDataStore.data.map { TagLimits.read(it[weekLimitsStoreKey]) }
+
+    /** From Monday to Sunday, whatever budget the days are in. Null takes it off. */
+    suspend fun setWeekLimit(tag: String, limit: BigDecimal?) {
+        changeTagLimits(weekLimitsStoreKey) { it.with(tag, limit) }
+    }
+
+    // In the shop
+
+    fun getShoppingList() = context.budgetDataStore.data.map { readThings(it[shoppingListStoreKey]) }
+
+    suspend fun changeShoppingList(change: (List<String>) -> List<String>) {
+        changeText(shoppingListStoreKey) { writeThings(change(readThings(it))) }
+    }
+
+    fun getPrices() = context.budgetDataStore.data.map { readPrices(it[pricesStoreKey]) }
+
+    suspend fun rememberPrices(items: List<BasketItem>) {
+        val today = getCurrentDateUseCase().toLocalDate()
+
+        changeText(pricesStoreKey) { writePrices(readPrices(it).after(items, today)) }
+    }
 
     fun getWishes() = context.budgetDataStore.data.map { readWishes(it[wishesStoreKey]) }
 
@@ -290,10 +332,23 @@ class SpendsRepository @Inject constructor(
 
     /** What's left of a tag's limit, if this spend is the one that got it past 80%, or past all of it. */
     suspend fun nearLimit(spend: Transaction): NearLimit? {
-        val limit = getTagLimits().first()[spend.comment] ?: return null
-        val spent = transactionDao.getAllNow(TransactionType.SPENT).spentOn(spend.comment)
+        val today = getCurrentDateUseCase().toLocalDate()
+        // The shortest one first, because that one is the most use today
+        val ofTheWeek = getWeekLimits().first()[spend.comment]?.takeIf { isInWeekOf(today, spend) }?.let { limit ->
+            val others = idsInOtherCurrencies()
+            NearLimit(
+                transactionDao.getAllFromAllBudgets()
+                    .filter { it.periodId !in others && isInWeekOf(today, it) }
+                    .spentOn(spend.comment),
+                limit,
+                isForWeek = true,
+            )
+        }
+        val ofTheBudget = getTagLimits().first()[spend.comment]?.let {
+            NearLimit(transactionDao.getAllNow(TransactionType.SPENT).spentOn(spend.comment), it)
+        }
 
-        return NearLimit(spent, limit).takeIf { it.isPassedBy(spend.value) }
+        return listOfNotNull(ofTheWeek, ofTheBudget).firstOrNull { it.isPassedBy(spend.value) }
     }
 
     // Several at once
@@ -536,13 +591,16 @@ class SpendsRepository @Inject constructor(
     }
 
     /** Reads and writes in one go, so two changes at once can't undo each other. Returns the old ones. */
-    private suspend fun changeTagLimits(change: (TagLimits) -> TagLimits): TagLimits {
+    private suspend fun changeTagLimits(
+        key: Preferences.Key<String> = tagLimitsStoreKey,
+        change: (TagLimits) -> TagLimits,
+    ): TagLimits {
         var before = TagLimits()
 
         context.budgetDataStore.edit {
-            before = TagLimits.read(it[tagLimitsStoreKey])
+            before = TagLimits.read(it[key])
             val text = change(before).write()
-            if (text == null) it.remove(tagLimitsStoreKey) else it[tagLimitsStoreKey] = text
+            if (text == null) it.remove(key) else it[key] = text
         }
 
         return before

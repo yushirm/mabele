@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -14,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +23,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -56,6 +59,8 @@ import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.history.AMOUNT
 import com.danilkinkin.buckwheat.history.readLimit
 import com.danilkinkin.buckwheat.util.numberFormat
+import com.danilkinkin.buckwheat.util.prettyDate
+import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
 import java.math.BigDecimal
 
@@ -71,6 +76,8 @@ fun BasketSheet(
     val context = LocalContext.current
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
     val items by appViewModel.basket.observeAsState(emptyList())
+    val toBuy by spendsViewModel.shoppingList.observeAsState(emptyList())
+    val prices by spendsViewModel.prices.observeAsState(emptyList())
     val now = spendsViewModel.moneyNow()
     var priceText by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -85,7 +92,15 @@ fun BasketSheet(
         val item = BasketItem(name.trim(), price ?: return)
 
         appViewModel.changeBasket { it.with(item) }
+        spendsViewModel.changeShoppingList { it.withoutThing(item.name) }
         priceText = ""
+        name = ""
+    }
+
+    fun putOnList() {
+        val thing = name.trim()
+
+        spendsViewModel.changeShoppingList { it.withThing(thing) }
         name = ""
     }
 
@@ -140,6 +155,21 @@ fun BasketSheet(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp, vertical = 8.dp),
             )
+            prices.of(name)?.let { known ->
+                Text(
+                    text = stringResource(
+                        R.string.last_time,
+                        money(known.price),
+                        prettyDate(known.date.toDate(), pattern = "d MMM", simplifyIfToday = false),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
+            }
+            if (name.isNotBlank() && price == null) TextButton(
+                onClick = ::putOnList,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            ) { Text(stringResource(R.string.list_add)) }
             if (items.isEmpty()) Text(
                 text = stringResource(R.string.basket_description),
                 style = MaterialTheme.typography.bodyMedium,
@@ -147,7 +177,7 @@ fun BasketSheet(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
             items.forEachIndexed { index, item ->
-                ItemRow(item, ::money) { count -> appViewModel.changeBasket { it.withCount(index, count) } }
+                ItemRow(item, prices.of(item.name)?.price, ::money) { count -> appViewModel.changeBasket { it.withCount(index, count) } }
             }
             if (items.isNotEmpty()) {
                 val count = items.sumOf { it.count }
@@ -165,12 +195,42 @@ fun BasketSheet(
                     Button(onClick = {
                         editorViewModel.resetEditingSpent()
                         editorViewModel.fillIn(UsualSpend(items.total(), ""))
+                        spendsViewModel.rememberPrices(items)
                         empty()
                         appViewModel.closeSheet(BASKET_SHEET)
                         appViewModel.closeSheet(WALLET_SHEET)
                     }) { Text(stringResource(R.string.can_i_buy_log)) }
                     FilledTonalButton(onClick = ::empty) { Text(stringResource(R.string.basket_empty)) }
                 }
+            }
+            if (toBuy.isNotEmpty()) Text(
+                text = stringResource(R.string.list),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
+            )
+            toBuy.forEach { thing ->
+                val known = prices.of(thing)
+
+                ButtonRow(
+                    text = thing,
+                    description = stringResource(R.string.list_tap),
+                    iconInset = false,
+                    endCaption = known?.let { money(it.price) },
+                    endContent = {
+                        IconButton(onClick = { spendsViewModel.changeShoppingList { it.withoutThing(thing) } }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.list_remove, thing),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    },
+                    onClick = {
+                        // The price is probably the same, and easy to change when it isn't
+                        name = thing
+                        priceText = known?.price?.stripTrailingZeros()?.toPlainString().orEmpty()
+                    },
+                )
             }
             ButtonRow(
                 icon = painterResource(R.drawable.ic_choice),
@@ -183,12 +243,22 @@ fun BasketSheet(
 }
 
 @Composable
-private fun ItemRow(item: BasketItem, money: (BigDecimal) -> String, onCount: (Int) -> Unit) {
+private fun ItemRow(
+    item: BasketItem,
+    lastPrice: BigDecimal?,
+    money: (BigDecimal) -> String,
+    onCount: (Int) -> Unit,
+) {
+    val more = lastPrice?.let { item.price - it } ?: BigDecimal.ZERO
     val name = item.name.ifEmpty { stringResource(R.string.basket_item) }
 
     TextRow(
         text = name,
-        description = stringResource(R.string.basket_times, item.count, money(item.price)),
+        description = stringResource(R.string.basket_times, item.count, money(item.price)) + when (more.signum()) {
+            0 -> ""
+            1 -> "\n" + stringResource(R.string.basket_dearer, money(more))
+            else -> "\n" + stringResource(R.string.basket_cheaper, money(more.abs()))
+        },
         iconInset = false,
         endCaption = money(item.total),
         endContent = {

@@ -751,4 +751,30 @@ class SheetsTest {
         settleUntil { spendsViewModel.budget.value == BigDecimal("1000.00") }
         settleUntil { spendsViewModel.parked.value?.singleOrNull()?.name == "Holiday" }
     }
+
+    @Test
+    fun aShoppingList() {
+        runBlocking { settings.changeBasket { emptyList() } }
+        show(BASKET_SHEET)
+        // The sheet is closed by the time these are saved
+        spendsViewModel.prices.observeForever { }
+        val (price, name) = compose.onAllNodes(hasSetTextAction()).let { it[0] to it[1] }
+
+        name.performTextReplacement("Milk")
+        settle()
+        scrollTo("Put it on the list for later").performClick()
+        settleUntil { spendsViewModel.shoppingList.value == listOf("Milk") }
+        settle()
+
+        // In the shop: only the price is left to type
+        scrollTo("Tap when it's in your basket").performClick()
+        settle()
+        price.performTextReplacement("30")
+        settle()
+        compose.onNodeWithText("Add").performClick()
+        settleUntil { appViewModel.basket.value?.singleOrNull()?.name == "Milk" }
+        settleUntil { spendsViewModel.shoppingList.value!!.isEmpty() }
+        scrollTo("Log it").performClick()
+        settleUntil { spendsViewModel.prices.value?.singleOrNull()?.price == BigDecimal("30.00") }
+    }
 }

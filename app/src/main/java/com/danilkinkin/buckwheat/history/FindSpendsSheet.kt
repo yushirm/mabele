@@ -83,6 +83,7 @@ fun FindSpends(
     val parked by spendsViewModel.parkedBudgets.observeAsState(emptyList())
     val pastBudgets = closed + parked
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
+    val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     var isRenaming by remember { mutableStateOf(false) }
@@ -310,11 +311,13 @@ fun FindSpends(
     if (isRenaming && tag != null) EditTagDialog(
         tag = tag,
         limit = limits[tag],
+        weekLimit = weekLimits[tag],
         currency = currency,
         otherTags = tags.map { it.tag } - tag,
-        onSave = save@{ newName, limit ->
+        onSave = save@{ newName, limit, weekLimit ->
             isRenaming = false
             if (limit != limits[tag]) spendsViewModel.setTagLimit(tag, limit)
+            if (weekLimit != weekLimits[tag]) spendsViewModel.setWeekLimit(tag, weekLimit)
             if (newName == tag) return@save
 
             query = newName

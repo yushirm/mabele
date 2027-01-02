@@ -38,11 +38,12 @@ fun LastTimeNote(
     val isMoneyIn by editorViewModel.isMoneyIn.observeAsState(false)
     val isCalories by editorViewModel.isCalories.observeAsState(false)
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
+    val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     val spends by spendsViewModel.spends.observeAsState(emptyList())
     val pastBudgets by spendsViewModel.pastBudgets.observeAsState(emptyList())
     val currency by spendsViewModel.currency.observeAsState(ExtendCurrency.none())
 
-    if (mode == EditMode.EDIT || isMoneyIn || isCalories || limits[tag] != null) return
+    if (mode == EditMode.EDIT || isMoneyIn || isCalories || limits[tag] != null || weekLimits[tag] != null) return
 
     val last = remember(tag, spends, pastBudgets, currency) {
         lastTime(tag, spends + pastBudgets.filter { it.currency == currency }.flatMap { it.spends })

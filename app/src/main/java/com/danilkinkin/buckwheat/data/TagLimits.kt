@@ -2,8 +2,12 @@ package com.danilkinkin.buckwheat.data
 
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
+import com.danilkinkin.buckwheat.util.toLocalDate
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 /** How much each tag may cost in one budget. Lunch and lunch are the same tag. */
 data class TagLimits(private val limits: Map<String, BigDecimal> = emptyMap()) {
@@ -43,7 +47,7 @@ data class TagLimits(private val limits: Map<String, BigDecimal> = emptyMap()) {
 }
 
 /** What a tag cost in this budget, next to its limit. */
-data class NearLimit(val spent: BigDecimal, val limit: BigDecimal) {
+data class NearLimit(val spent: BigDecimal, val limit: BigDecimal, val isForWeek: Boolean = false) {
     /** Negative when it's over. */
     val left: BigDecimal get() = limit - spent
 
@@ -56,6 +60,13 @@ data class NearLimit(val spent: BigDecimal, val limit: BigDecimal) {
             if (it < BigDecimal.ONE) before < limit * it && spent >= limit * it else before <= limit && spent > limit
         }
     }
+}
+
+/** Weeks start on Monday, like the recap. */
+fun isInWeekOf(day: LocalDate, spend: Transaction): Boolean {
+    val monday = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+    return spend.date.toLocalDate() in monday..monday.plusDays(6)
 }
 
 /** What went to [tag], out of these spends. */

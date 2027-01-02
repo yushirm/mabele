@@ -13,6 +13,7 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.FakeGetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.util.toLocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -117,5 +118,43 @@ class SeveralSpendsTest {
         assertEquals(NearLimit(BigDecimal(99), BigDecimal("100.00")), log(20, "Lunch"))
         assertNull(log(1, "Lunch"))
         assertEquals(BigDecimal("-5.00"), log(5, "Lunch")?.left)
+    }
+
+    @Test
+    fun aLimitForEveryWeek() = runTest {
+        // The 1st of January 2027 is a Friday
+        repository.setWeekLimit("Lunch", BigDecimal(100))
+        suspend fun log(amount: Int, on: LocalDate = clock.value.toLocalDate()) =
+            Transaction(TransactionType.SPENT, BigDecimal(amount), on.atTime(9, 0).toDate(), "Lunch").let {
+                repository.addSpent(it)
+                repository.nearLimit(it)
+            }
+
+        assertNull(log(50))
+        // Before Monday the 28th, so it's another week
+        assertNull(log(500, on = LocalDate.of(2026, 12, 27)))
+        assertEquals(NearLimit(BigDecimal(90), BigDecimal("100.00"), isForWeek = true), log(40))
+
+        // Sunday is the last day of it, and Monday starts again
+        clock.value = LocalDate.of(2027, 1, 3).atTime(12, 0).toDate()
+        assertEquals(BigDecimal("-10.00"), log(20)?.left)
+        clock.value = LocalDate.of(2027, 1, 4).atTime(12, 0).toDate()
+        assertNull(log(60))
+
+        // A new budget halfway doesn't start a new week
+        repository.setBudget(BigDecimal(500), LocalDate.of(2027, 1, 20).toDate())
+        assertEquals(BigDecimal("10.00"), log(30)?.left)
+    }
+
+    @Test
+    fun renamingTakesTheWeekAlong() = runTest {
+        repository.addAll(listOf(spend(10, "Lunch")))
+        repository.setWeekLimit("Lunch", BigDecimal(100))
+        val renamed = repository.renameTag("Lunch", "Food")
+        assertEquals(BigDecimal("100.00"), repository.getWeekLimits().first()["food"])
+
+        repository.undoRename(renamed)
+        assertEquals(BigDecimal("100.00"), repository.getWeekLimits().first()["lunch"])
+        assertNull(repository.getWeekLimits().first()["food"])
     }
 }

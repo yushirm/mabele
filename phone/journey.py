@@ -514,6 +514,26 @@ def basket():
     equal("185", today())
 
 @step
+def shopping_list():
+    open_app()
+    wallet()
+    scroll_and_tap("Shopping basket")
+    typed("What is it?", "Milk")
+    # It was bought in the step before this one
+    find("Last time 30, on")
+    scroll_and_tap("Put it on the list for later")
+    back()
+    find("To buy")
+    shot("list")
+    print("SCREEN list", texts())
+    tap("Tap when it's in your basket")
+    tap("Add", exact=True)
+    find("1 item, 30")
+    assert not is_there("To buy"), "It's still on the list"
+    scroll_and_tap("Empty it")
+    open_app()
+
+@step
 def goals():
     open_app()
     wallet()

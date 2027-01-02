@@ -23,6 +23,7 @@ import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.goals.Goal
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.quick.ShopTag
+import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
@@ -159,6 +160,9 @@ class BackupTest {
         repository.setRepeat(Repeat.Monthly(25))
         repository.setRepeatWithRest(true)
         repository.setTagLimit("Lunch", 500.toBigDecimal())
+        repository.setWeekLimit("Lunch", 100.toBigDecimal())
+        repository.changeShoppingList { it + "Milk" }
+        repository.rememberPrices(listOf(BasketItem("Milk", 30.toBigDecimal())))
         repository.setWeekendShare("1.5".toBigDecimal())
         repository.setBuffer(50.toBigDecimal())
         repository.setNoSpendTarget(8)
@@ -175,7 +179,7 @@ class BackupTest {
 
         // All of them, so a new one can't be forgotten here
         // The bills are with the budget that waits
-        assertEquals(28, stored.size)
+        assertEquals(31, stored.size)
         assertEquals(stored, restored)
     }
 

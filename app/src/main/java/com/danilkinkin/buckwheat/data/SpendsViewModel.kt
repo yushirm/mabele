@@ -19,6 +19,7 @@ import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.quick.isSameAs
 import com.danilkinkin.buckwheat.quick.with
+import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -78,6 +79,9 @@ class SpendsViewModel @Inject constructor(
     val goals = spendsRepository.getGoals().asLiveData()
     val debts = spendsRepository.getDebts().asLiveData()
     val wishes = spendsRepository.getWishes().asLiveData()
+    val weekLimits = spendsRepository.getWeekLimits().asLiveData()
+    val shoppingList = spendsRepository.getShoppingList().asLiveData()
+    val prices = spendsRepository.getPrices().asLiveData()
     val tagLimits = spendsRepository.getTagLimits().asLiveData()
 
     var requireDistributionRestedBudget = MutableLiveData(false)
@@ -360,6 +364,18 @@ class SpendsViewModel @Inject constructor(
 
     fun undoSkipBill(row: Transaction) {
         viewModelScope.launch { spendsRepository.setAside(listOf(row)) }
+    }
+
+    fun setWeekLimit(tag: String, limit: BigDecimal?) {
+        viewModelScope.launch { spendsRepository.setWeekLimit(tag, limit) }
+    }
+
+    fun changeShoppingList(change: (List<String>) -> List<String>) {
+        viewModelScope.launch { spendsRepository.changeShoppingList(change) }
+    }
+
+    fun rememberPrices(items: List<BasketItem>) {
+        viewModelScope.launch { spendsRepository.rememberPrices(items) }
     }
 
     fun setTagLimit(tag: String, limit: BigDecimal?) {
