@@ -32,7 +32,7 @@ fun monthsWithSpends(current: List<Transaction>, pastBudgets: List<PastBudget>):
 
 /**
  * Spends and money in from the current and past budgets, newest first.
- * Matches any part of the tag, or the start of the amount: 49 finds 49.99.
+ * Matches any part of the tag or the note, or the start of the amount: 49 finds 49.99.
  */
 fun findSpends(
     query: String,
@@ -49,6 +49,7 @@ fun findSpends(
     return everything(current, currentCurrency, pastBudgets, month)
         .filter {
             it.transaction.comment.contains(text, ignoreCase = true) ||
+                    it.transaction.note.contains(text, ignoreCase = true) ||
                     it.transaction.value.toPlainString().startsWith(amount)
         }
         .sortedByDescending { it.transaction.date }

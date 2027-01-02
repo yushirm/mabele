@@ -99,4 +99,29 @@ class DatabaseMigrationTest {
         dao.insertCalories(Calories(95, "Apple", Date(3)))
         assertEquals(95, dao.getAllCalories().single().value)
     }
+
+    @Test
+    fun upgradeFrom8KeepsEverythingAndHasNoDetails() {
+        createDatabase("upgrade-test-8", version = 8).use {
+            it.execSQL("INSERT INTO transactions (type, value, date) VALUES ('INCOME', '1000', 1)")
+            it.execSQL("INSERT INTO transactions (type, value, date, comment, refunded) VALUES ('SPENT', '12.50', 2, 'Groceries', '3')")
+            it.execSQL("INSERT INTO transactions (type, value, date, comment) VALUES ('BILL', '300', 3, 'Rent')")
+            it.execSQL("INSERT INTO budget_periods (uid, amount, currency, startDate, finishDate) VALUES (1, '800', 'ZAR', 1, 2)")
+            it.execSQL("INSERT INTO transactions (type, value, date, periodId) VALUES ('SPENT', '40', 1, 1)")
+            it.execSQL("INSERT INTO calories (value, note, date) VALUES (95, 'Apple', 3)")
+        }
+
+        val dao = DatabaseModule.open(context, "upgrade-test-8").transactionDao()
+        val rows = dao.getAllFromAllBudgets()
+
+        assertEquals(listOf("1000", "12.50", "300", "40"), rows.map { it.value.toPlainString() })
+        assertEquals("Groceries" to BigDecimal("3"), rows[1].comment to rows[1].refunded)
+        assertTrue(rows.all { !it.isSpread && it.note == "" && it.photo == null })
+        assertEquals(1, dao.getAllPeriods().size)
+        assertEquals("Apple", dao.getAllCalories().single().note)
+
+        dao.insert(rows[1].copy(isSpread = true, note = "From the market", photo = "a.jpg"))
+        val added = dao.getAllFromAllBudgets().last()
+        assertEquals(Triple(true, "From the market", "a.jpg"), Triple(added.isSpread, added.note, added.photo))
+    }
 }

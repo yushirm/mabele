@@ -28,6 +28,7 @@ import com.danilkinkin.buckwheat.data.entities.PastBudget
 import com.danilkinkin.buckwheat.data.entities.TOP_UP_TYPES
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
+import com.danilkinkin.buckwheat.details.SlipPhotos
 import com.danilkinkin.buckwheat.goals.Goal
 import com.danilkinkin.buckwheat.goals.readGoals
 import com.danilkinkin.buckwheat.goals.writeGoals
@@ -222,6 +223,10 @@ class SpendsRepository @Inject constructor(
         }
 
         return before
+    }
+
+    suspend fun deleteUnusedPhotos() = withContext(Dispatchers.IO) {
+        SlipPhotos(context).deleteUnused(transactionDao.getAllFromAllBudgets().mapNotNull { it.photo }.toSet())
     }
 
     // Logging faster
@@ -1038,6 +1043,11 @@ class SpendsRepository @Inject constructor(
 
         this.transactionDao.insert(newTransaction)
 
+        if (newTransaction.isSpread) {
+            spreadSpending(newTransaction.value)
+            return
+        }
+
         context.budgetDataStore.edit {
             try {
                 if (isSameDay(newTransaction.date, getCurrentDateUseCase())) {
@@ -1108,7 +1118,7 @@ class SpendsRepository @Inject constructor(
         fun List<Transaction>.total() = fold(BigDecimal.ZERO) { sum, it -> sum + it.value } * sign
 
         val (moneyIn, spends) = list.partition { it.type == TransactionType.MONEY_IN }
-        val (today, earlier) = spends.partition { isSameDay(it.date, getCurrentDateUseCase()) }
+        val (today, earlier) = spends.partition { !it.isSpread && isSameDay(it.date, getCurrentDateUseCase()) }
         val share = shareForToday(earlier.total())
 
         if (moneyIn.isNotEmpty()) addToBudget(moneyIn.total())
@@ -1160,7 +1170,7 @@ class SpendsRepository @Inject constructor(
         )
 
         // Bought today, so today never lost the money
-        if (isSameDay(spend.date, getCurrentDateUseCase())) {
+        if (!spend.isSpread && isSameDay(spend.date, getCurrentDateUseCase())) {
             context.budgetDataStore.edit {
                 it[spentFromDailyBudgetStoreKey] =
                     ((it[spentFromDailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO) - amount).toString()
@@ -1181,6 +1191,11 @@ class SpendsRepository @Inject constructor(
         }
 
         this.transactionDao.deleteById(transactionForRemove.uid)
+
+        if (transactionForRemove.isSpread) {
+            spreadSpending(transactionForRemove.value.negate())
+            return
+        }
 
         context.budgetDataStore.edit {
             if (isSameDay(transactionForRemove.date, getCurrentDateUseCase())) {

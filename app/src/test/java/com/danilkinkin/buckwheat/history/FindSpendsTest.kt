@@ -95,4 +95,11 @@ class FindSpendsTest {
             ) { "R${it.transaction.value}" },
         )
     }
+
+    @Test
+    fun looksInNotesToo() {
+        val spend = spend("70", "Groceries", 60).copy(note = "From the market")
+
+        assertEquals(1, findSpends("market", listOf(spend), rand, emptyList()).size)
+    }
 }

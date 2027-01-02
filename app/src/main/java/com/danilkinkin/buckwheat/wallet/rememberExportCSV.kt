@@ -39,7 +39,7 @@ fun writeCSV(out: Appendable, history: List<Transaction>) {
     val printer = CSVPrinter(
         out,
         CSVFormat.Builder.create()
-            .setHeader("amount", "comment", "commit_time", "type", "refunded")
+            .setHeader("amount", "comment", "commit_time", "type", "refunded", "note")
             .build(),
     )
     // The same everywhere. 05/01/27 is a day in January or in May, depending on the phone.
@@ -52,6 +52,7 @@ fun writeCSV(out: Appendable, history: List<Transaction>) {
             it.date.toLocalDateTime().format(dateFormatter),
             nameInCSV(it.type),
             it.refunded,
+            it.note,
         )
     }
 

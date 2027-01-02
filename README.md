@@ -39,6 +39,7 @@ If you'd like a budgeting app today, please get [the original](https://github.co
 - [x] Add up a shopping basket, and see what that leaves before paying
 - [x] Keep favourites above the keypad, and give every shop its own tag
 - [x] Look back at a whole year
+- [x] Spread a big spend over the days left, and keep a note or a photo with it
 - [x] Ask an AI about the budget, and let it turn a bank statement into spends
 
 ## With an AI

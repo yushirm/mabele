@@ -6,10 +6,46 @@ Only items marked **Agreed** are ready to build. For the others, the direction i
 
 ## Plan
 
-Nothing planned. Ideas go here once Yushir has picked them.
+Yushir approved all of these on 2 January 2027, also the ones that change the daily amount or what's stored. Those stay off until someone uses them, so nobody's numbers move by themselves.
+
+**Agreed, second batch**
+
+- Weekends get more: a bigger share for Saturday and Sunday.
+- Keep a buffer: money held back for surprises, given back at the end.
+- Start a budget on an earlier day, for when payday was some days ago.
+- Just track, without a budget.
+- A second budget next to this one, like for a holiday.
+- Does it match your bank? Compare with the balance the bank shows, and log the difference.
+- Change several spends at once, from search.
+- Nearly at a limit: say so at 80% of a tag's limit.
+- Bills that went up: what it was, and since when.
+- No-spend days: pick how many, and see how it's going.
+- A widget for goals and coming bills.
+
+**Agreed, third batch**
+
+- Payday plan: divide what came in over bills, goals, a buffer and every day.
+- Found a subscription: the same amount every month can become a bill.
+- Pay off a debt, with interest, and what paying more would save.
+- How long it lasts: prepaid electricity, petrol, dog food.
+- A limit per week for a tag.
+- A shopping list that becomes the basket.
+- Price memory: what something cost last time.
+- Still want it? Ask about things on the buy later list after 30 days.
+- Tag the untagged, one tap each.
+- Tag groups.
+- A bin: removed spends stay for 30 days.
+- The day ends later, so a midnight snack counts for the evening before.
+- Backups with a password.
+- Two phones, one budget, by swapping a file.
+- A picture of the summary.
 
 ## Done
 
+- **Spread one spend** (0.44.0). Under Details while you type. A car repair comes off every day left, and not off today alone. Removing it or getting money back is spread the same way.
+- **Notes** (0.44.0). Anything that isn't a tag. Find a spend looks in them too, and they're in the exports.
+- **A photo of the slip** (0.44.0). Take one or pick one. It's made smaller and kept in the app on this phone. Backups don't have them.
+- **Several tags on one slip** (0.44.0). Divide R300 into groceries and dog food. It adds up by itself, and Undo takes back all of it.
 - **Hide amounts outside the app** (0.43.0). Off by default, next to the app lock. The widget shows dots, the tile only says Mabele, and the list of recent apps stays blank on Android 13 and up.
 - **Your year** (0.42.0). In Past budgets. What you spent, where most of it went, the biggest spend, the most expensive day and what each month cost.
 - **One tag over time** (0.42.0). Search for a tag, and see what went to it each month.

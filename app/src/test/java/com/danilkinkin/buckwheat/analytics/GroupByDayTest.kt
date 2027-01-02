@@ -48,4 +48,19 @@ class GroupByDayTest {
         assertEquals(BigDecimal(90), days.getValue(LocalDate.of(2026, 3, 3)).budget)
         assertEquals(BigDecimal.ZERO, days.getValue(LocalDate.of(2026, 3, 3)).spending)
     }
+
+    @Test
+    fun aSpreadSpendDoesntMakeADayGoOver() {
+        val day = java.time.LocalDate.of(2027, 1, 5).atTime(9, 0).toDate()
+        val days = groupByDay(
+            listOf(
+                Transaction(TransactionType.SET_DAILY_BUDGET, BigDecimal(100), day),
+                Transaction(TransactionType.SPENT, BigDecimal(40), day),
+                Transaction(TransactionType.SPENT, BigDecimal(900), day, "Car", isSpread = true),
+            )
+        ).values.single()
+
+        assertEquals(0, days.spending.compareTo(BigDecimal(40)))
+        assertEquals(2, days.spends.size)
+    }
 }

@@ -93,6 +93,12 @@ class BackupTest {
         skipDays(1)
         repository.setDailyBudget(repository.whatBudgetForDay(applyTodaySpends = true))
         spend(25)
+        repository.addSpent(
+            Transaction(
+                TransactionType.SPENT, 5.toBigDecimal(), clock.value, "Parking",
+                isSpread = true, note = "Near the beach", photo = "slip.jpg",
+            )
+        )
         repository.refundSpent(repository.getAllSpends().await().first().uid, 90.toBigDecimal())
         repository.changeBudget(1700.toBigDecimal(), repository.getFinishPeriodDate().first()!!)
         repository.hideOverspendingWarn(true)
@@ -120,8 +126,8 @@ class BackupTest {
 
         assertEquals(before, everything())
         assertEquals(left, repository.howMuchBudgetRest())
-        // 1700 - (190 - 90) - 25, and the rent twice
-        assertEquals(money(1515), left)
+        // 1700 - (190 - 90) - 25 - 5, and the rent twice
+        assertEquals(money(1510), left)
 
         val past = repository.getPastBudgets().await().single()
         assertEquals(40.toBigDecimal(), past.spent)
@@ -217,6 +223,20 @@ class BackupTest {
         val file = JSONObject(backups.write(backups.current())).put("format", 4).toString()
 
         assertThrows(NewerBackupException::class.java) { backups.read(file) }
+    }
+
+    @Test
+    fun aBackupFromBeforeNotesStillWorks() = runTest {
+        useEverything()
+        val old = JSONObject(backups.write(backups.current()))
+        val rows = old.getJSONArray("transactions")
+        (0 until rows.length()).forEach { index ->
+            listOf("isSpread", "note", "photo").forEach { rows.getJSONObject(index).remove(it) }
+        }
+
+        val read = backups.read(old.toString()).transactions
+        assertEquals(backups.current().transactions.size, read.size)
+        assertTrue(read.all { !it.isSpread && it.note == "" && it.photo == null })
     }
 
     @Test

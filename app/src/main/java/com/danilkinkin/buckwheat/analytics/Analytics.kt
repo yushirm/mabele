@@ -145,10 +145,11 @@ fun Analytics(
                                     )
                                 }
                             }
-                            val (today, before) = spends.partition { it.date.toLocalDate() >= LocalDate.now() }
+                            val (spread, daily) = spends.partition { it.isSpread }
+                            val (today, before) = daily.partition { it.date.toLocalDate() >= LocalDate.now() }
                             val pace = if (periodFinished) null else paceOf(
-                                // The bills have their own money, whatever the other days cost
-                                budget = wholeBudget - setAside.total(),
+                                // The bills and what was spread have their own money, whatever the other days cost
+                                budget = wholeBudget - setAside.total() - spread.total(),
                                 spentBeforeToday = before.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 spentToday = today.fold(BigDecimal.ZERO) { sum, it -> sum + it.value },
                                 start = spendsViewModel.startPeriodDate.value!!.toLocalDate(),

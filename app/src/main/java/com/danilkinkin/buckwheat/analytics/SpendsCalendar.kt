@@ -99,7 +99,11 @@ fun groupByDay(transactions: List<Transaction>): Map<LocalDate, SpendingDay> {
             dailyBudget = it.value
             day.copy(budget = it.value)
         } else {
-            day.copy(spends = day.spends + it, spending = day.spending + it.value)
+            day.copy(
+                spends = day.spends + it,
+                // It never came off this day, so it can't make it go over
+                spending = if (it.isSpread) day.spending else day.spending + it.value,
+            )
         }
     }
 
