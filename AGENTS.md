@@ -139,7 +139,7 @@ Calories have their own `calories` table and a daily number in the DataStore. Th
 - Text goes in `res/values/strings.xml`, in plain English. Leave the other languages alone; they fall back to English.
 - UI is Jetpack Compose. Reuse what's in `base/` before adding something new.
 - A screen inside a sheet must draw something straight away. Test it inside its sheet too, starting from a fresh install, like `SetUpBudgetTest`. Tests that load everything first hid a crash there.
-- New sheets are registered in `home/BottomSheets.kt`. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
+- New sheets are registered in `home/BottomSheets.kt`. The order matters: a sheet has to come after the one it opens from, or it opens behind it. Their `args` are lost if Android restarts the app in the background, so handle them being missing.
 
 ## Before opening a PR
 
