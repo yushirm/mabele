@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -735,8 +736,8 @@ class SheetsTest {
         compose.onNodeWithText("R730 left until", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Add a budget").performClick()
         settle()
-        compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("Holiday")
-        compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("700")
+        compose.onNode(hasSetTextAction() and hasText("Name")).performTextReplacement("Holiday")
+        compose.onNode(hasSetTextAction() and hasText("How much?")).performTextReplacement("700")
         settle()
         compose.onNodeWithText("Save").performClick()
         settleUntil { spendsViewModel.budgetName.value == "Holiday" && spendsViewModel.budget.value == BigDecimal("700.00") }
