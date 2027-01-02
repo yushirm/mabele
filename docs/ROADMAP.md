@@ -27,9 +27,8 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 - Two phones, one budget, by swapping a file.
 - A picture of the summary.
 
-**Agreed, fourth batch.** The tidier budget screen goes first, before the third batch.
+**Agreed, fourth batch.**
 
-- A tidier budget screen, in groups and with search.
 - Pick your summary: which cards, and in what order.
 - What's new, after an update.
 - Colours and emoji for tags.
@@ -47,6 +46,7 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **A tidier budget screen** (0.50.0). Everything you can do with a budget, in groups, with a search on top that also knows other words: type rent, and it finds the bills.
 - **More than one budget** (0.49.0). In the budget, Your budgets. Add one for a holiday or a party, and go back and forth. Each has its own days, currency, bills and repeat, and waits just as it is. Close it when it's over, and it goes to the past budgets. Search, goals and exports look at all of them.
 - **Just track** (0.48.0). No budget, only what you spend. Pick it on the first screen, or when a budget is over. The pill, the tile and the widget say what you spent today, and it starts again every month. Make it a budget whenever you like, and what you spent so far counts.
 - **Does it match your bank?** (0.47.0). Type what the bank says, and Mabele compares it with what's left, the bills that still have to go off, what's kept back and, if you like, your goals. Log the difference, or tell it not to count money that isn't for this budget.

@@ -771,6 +771,18 @@ def no_spend_days():
 def see_wallet():
     open_app()
     wallet()
+    scroll_to("What are you looking for?")
+    tap("What are you looking for?")
+    shell("input text rent")
+    find("Bills and subscriptions")
+    assert not is_there("Savings goals"), "It doesn't search"
+    shot("menu_search")
+    tap("Clear", exact=True)
+    back()
+    swipe(540, 1900, 540, 900)
+    shot("menu")
+    open_app()
+    wallet()
     shot("wallet")
     print("SCREEN wallet", texts())
 

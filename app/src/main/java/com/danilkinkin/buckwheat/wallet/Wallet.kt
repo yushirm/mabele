@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.R
-import com.danilkinkin.buckwheat.ai.AiRow
+import com.danilkinkin.buckwheat.ai.AI_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
 import com.danilkinkin.buckwheat.base.ButtonRow
@@ -257,107 +257,84 @@ fun Wallet(
                         )
                     }
                 }
-                // These are all about how a budget is divided
-                val isDivided = isEdit || !isTracking
-                if (isDivided) ButtonRow(
-                    icon = painterResource(R.drawable.ic_directions),
-                    text = stringResource(R.string.rest_label),
-                    onClick = {
-                        appViewModel.openSheet(PathState(DEFAULT_RECALC_BUDGET_CHOOSER))
-                    },
-                    endCaption = when (restedBudgetDistributionMethod) {
-                        RestedBudgetDistributionMethod.ASK, null -> stringResource(
-                            R.string.always_ask
-                        )
-                        RestedBudgetDistributionMethod.REST -> stringResource(
-                            R.string.method_split_to_rest_days_title
-                        )
-                        RestedBudgetDistributionMethod.ADD_TODAY -> stringResource(
-                            R.string.method_add_to_current_day_title
-                        )
-                    },
-                )
-                if (!isEdit && !isTracking) ButtonRow(
-                    icon = painterResource(R.drawable.ic_autorenew),
-                    text = stringResource(R.string.repeat),
-                    onClick = {
-                        appViewModel.openSheet(PathState(REPEAT_SHEET))
-                    },
-                    endCaption = repeatLabel(repeat),
-                )
-                ButtonRow(
-                    icon = painterResource(R.drawable.ic_calendar),
-                    text = stringResource(R.string.days_sheet),
-                    onClick = { appViewModel.openSheet(PathState(DAYS_SHEET)) },
-                    endCaption = kept.total().takeIf { it.signum() > 0 && !isEdit }
-                        ?.let { numberFormat(context, it, currency!!).trim() },
-                )
-                // Two budgets can't have the same day
-                val firstFreeDay = if (!forceChange) startPeriodDate.toLocalDate() else
-                    (finishPeriodActualDate ?: finishPeriodDate)?.toLocalDate()?.plusDays(1)
-                        ?: LocalDate.now().minusDays(MOST_DAYS_AGO)
-                if (isEdit && forceChange && firstFreeDay < LocalDate.now()) ButtonRow(
-                    icon = painterResource(R.drawable.ic_arrow_right),
-                    text = stringResource(R.string.starts_on),
-                    onClick = { isPickingStart = true },
-                    endCaption = startsOn?.let {
-                        prettyDate(it.toDate(), pattern = "d MMM", simplifyIfToday = false)
-                    } ?: stringResource(R.string.today),
-                )
-                if (isPickingStart) DatePickerDialog(
-                    initDate = startsOn ?: LocalDate.now(),
-                    disableBeforeDate = maxOf(firstFreeDay, LocalDate.now().minusDays(MOST_DAYS_AGO)),
-                    disableAfterDate = LocalDate.now(),
-                    onSelect = {
-                        startsOn = it.takeIf { day -> day < LocalDate.now() }
-                        isPickingStart = false
-                    },
-                    onClose = { isPickingStart = false },
-                )
-                ButtonRow(
-                    icon = painterResource(R.drawable.ic_bill),
-                    text = stringResource(R.string.bills),
-                    onClick = { appViewModel.openSheet(PathState(BILLS_SHEET)) },
-                    endCaption = setAside.total().takeIf { it.signum() > 0 && !isEdit }
-                        ?.let { numberFormat(context, it, currency!!).trim() },
-                )
-                ButtonRow(
-                    icon = painterResource(R.drawable.ic_currency),
-                    text = stringResource(R.string.in_currency_label),
-                    onClick = {
-                        appViewModel.openSheet(PathState(CURRENCY_EDITOR))
-                    },
-                    endCaption = when (currency?.type) {
-                        ExtendCurrency.Type.FROM_LIST -> "${
-                            Currency.getInstance(
-                                currency!!.value
-                            ).displayName.titleCase()
-                        } (${
-                            Currency.getInstance(
-                                currency!!.value
-                            ).symbol
-                        })"
-                        ExtendCurrency.Type.CUSTOM -> currency!!.value!!
-                        else -> ""
-                    },
-                )
-                if (spends!!.isNotEmpty() || pastBudgets.isNotEmpty()) {
-                    ButtonRow(
-                        icon = painterResource(R.drawable.ic_search),
-                        text = stringResource(R.string.find_spends),
-                        onClick = {
-                            appViewModel.openSheet(PathState(FIND_SPENDS_SHEET))
-                        },
-                    )
+                val leftOverCaption = when (restedBudgetDistributionMethod) {
+                    RestedBudgetDistributionMethod.ASK, null -> stringResource(R.string.always_ask)
+                    RestedBudgetDistributionMethod.REST -> stringResource(R.string.method_split_to_rest_days_title)
+                    RestedBudgetDistributionMethod.ADD_TODAY -> stringResource(R.string.method_add_to_current_day_title)
                 }
-                if (pastBudgets.isNotEmpty()) {
+                val currencyCaption = when (currency?.type) {
+                    ExtendCurrency.Type.FROM_LIST -> Currency.getInstance(currency!!.value).let {
+                        "${it.displayName.titleCase()} (${it.symbol})"
+                    }
+                    ExtendCurrency.Type.CUSTOM -> currency!!.value!!
+                    else -> ""
+                }
+                fun open(sheet: String) = appViewModel.openSheet(PathState(sheet))
+
+                // While a budget is set up, only what changes its sums
+                if (isEdit || isChange) {
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_directions),
+                        text = stringResource(R.string.rest_label),
+                        onClick = { open(DEFAULT_RECALC_BUDGET_CHOOSER) },
+                        endCaption = leftOverCaption,
+                    )
                     ButtonRow(
                         icon = painterResource(R.drawable.ic_calendar),
-                        text = stringResource(R.string.past_budgets),
-                        onClick = {
-                            appViewModel.openSheet(PathState(PAST_BUDGETS_SHEET))
-                        },
+                        text = stringResource(R.string.days_sheet),
+                        onClick = { open(DAYS_SHEET) },
                     )
+                    // Two budgets can't have the same day
+                    val firstFreeDay = if (!forceChange) startPeriodDate.toLocalDate() else
+                        (finishPeriodActualDate ?: finishPeriodDate)?.toLocalDate()?.plusDays(1)
+                            ?: LocalDate.now().minusDays(MOST_DAYS_AGO)
+                    if (isEdit && forceChange && firstFreeDay < LocalDate.now()) ButtonRow(
+                        icon = painterResource(R.drawable.ic_arrow_right),
+                        text = stringResource(R.string.starts_on),
+                        onClick = { isPickingStart = true },
+                        endCaption = startsOn?.let {
+                            prettyDate(it.toDate(), pattern = "d MMM", simplifyIfToday = false)
+                        } ?: stringResource(R.string.today),
+                    )
+                    if (isPickingStart) DatePickerDialog(
+                        initDate = startsOn ?: LocalDate.now(),
+                        disableBeforeDate = maxOf(firstFreeDay, LocalDate.now().minusDays(MOST_DAYS_AGO)),
+                        disableAfterDate = LocalDate.now(),
+                        onSelect = {
+                            startsOn = it.takeIf { day -> day < LocalDate.now() }
+                            isPickingStart = false
+                        },
+                        onClose = { isPickingStart = false },
+                    )
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_bill),
+                        text = stringResource(R.string.bills),
+                        onClick = { open(BILLS_SHEET) },
+                    )
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_currency),
+                        text = stringResource(R.string.in_currency_label),
+                        onClick = { open(CURRENCY_EDITOR) },
+                        endCaption = currencyCaption,
+                    )
+                    if (spends!!.isNotEmpty() || pastBudgets.isNotEmpty()) {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_search),
+                            text = stringResource(R.string.find_spends),
+                            onClick = {
+                                appViewModel.openSheet(PathState(FIND_SPENDS_SHEET))
+                            },
+                        )
+                    }
+                    if (pastBudgets.isNotEmpty()) {
+                        ButtonRow(
+                            icon = painterResource(R.drawable.ic_calendar),
+                            text = stringResource(R.string.past_budgets),
+                            onClick = {
+                                appViewModel.openSheet(PathState(PAST_BUDGETS_SHEET))
+                            },
+                        )
+                    }
                 }
                 AnimatedVisibility(
                     visible = !isChange && !isEdit,
@@ -375,66 +352,87 @@ fun Wallet(
                     ),
                 ) {
                     Column {
-                        ButtonRow(
-                            icon = painterResource(R.drawable.ic_balance_wallet),
-                            text = stringResource(R.string.budgets),
-                            onClick = { appViewModel.openSheet(PathState(BUDGETS_SHEET)) },
-                            endCaption = if (parked.isEmpty()) null else (parked.size + 1).toString(),
-                        )
-                        if (!isTracking) ButtonRow(
-                            icon = painterResource(R.drawable.ic_buy),
-                            text = stringResource(R.string.can_i_buy),
-                            onClick = { appViewModel.openSheet(PathState(CAN_I_BUY_SHEET)) },
-                        )
-                        if (!isTracking) ButtonRow(
-                            icon = painterResource(R.drawable.ic_money),
-                            text = stringResource(R.string.bank),
-                            onClick = { appViewModel.openSheet(PathState(BANK_SHEET)) },
-                        )
-                        ButtonRow(
-                            icon = painterResource(R.drawable.ic_goal),
-                            text = stringResource(R.string.goals),
-                            onClick = { appViewModel.openSheet(PathState(GOALS_SHEET)) },
-                        )
-                        ButtonRow(
-                            icon = painterResource(R.drawable.ic_people),
-                            text = stringResource(R.string.owed),
-                            onClick = { appViewModel.openSheet(PathState(OWED_SHEET)) },
-                        )
-                        ButtonRow(
-                            icon = painterResource(R.drawable.ic_basket),
-                            text = stringResource(R.string.basket),
-                            onClick = { appViewModel.openSheet(PathState(BASKET_SHEET)) },
-                        )
-                        ButtonRow(
-                            icon = painterResource(R.drawable.ic_calendar),
-                            text = stringResource(R.string.whole_period),
-                            onClick = {
-                                appViewModel.openSheet(PathState(WHOLE_PERIOD_SHEET))
-                            }
-                        )
-                        if (spends!!.isNotEmpty()) {
-                            ButtonRow(
-                                icon = painterResource(R.drawable.ic_analytics),
-                                text = stringResource(R.string.view_analytics),
-                                onClick = {
-                                    appViewModel.openSheet(PathState(ANALYTICS_SHEET))
-                                }
-                            )
-                        }
-
                         val exportCSVLaunch = rememberExportCSV(
                             appViewModel = appViewModel,
                             spendsViewModel = spendsViewModel,
                             activityResultRegistryOwner = activityResultRegistryOwner
                         )
+                        val hasSpends = spends!!.isNotEmpty()
+                        fun money(amount: BigDecimal) =
+                            amount.takeIf { it.signum() > 0 }?.let { numberFormat(context, it, currency!!).trim() }
 
-                        ButtonRow(
-                            icon = painterResource(R.drawable.ic_file_download),
-                            text = stringResource(R.string.export_to_csv),
-                            onClick = { exportCSVLaunch() }
+                        BudgetMenu(
+                            listOf(
+                                MenuGroup(
+                                    R.string.menu_buying,
+                                    listOfNotNull(
+                                        MenuRow(R.drawable.ic_buy, R.string.can_i_buy, R.string.can_i_buy_words) {
+                                            open(CAN_I_BUY_SHEET)
+                                        }.takeIf { !isTracking },
+                                        MenuRow(R.drawable.ic_basket, R.string.basket, R.string.basket_words) {
+                                            open(BASKET_SHEET)
+                                        },
+                                    ),
+                                ),
+                                MenuGroup(
+                                    R.string.menu_aside,
+                                    listOf(
+                                        MenuRow(
+                                            R.drawable.ic_bill, R.string.bills, R.string.bills_words, money(setAside.total()),
+                                        ) { open(BILLS_SHEET) },
+                                        MenuRow(R.drawable.ic_goal, R.string.goals) { open(GOALS_SHEET) },
+                                        MenuRow(R.drawable.ic_people, R.string.owed, R.string.owed_words) { open(OWED_SHEET) },
+                                    ),
+                                ),
+                                MenuGroup(
+                                    R.string.menu_back,
+                                    listOfNotNull(
+                                        MenuRow(R.drawable.ic_analytics, R.string.view_analytics, R.string.view_analytics_words) {
+                                            open(ANALYTICS_SHEET)
+                                        }.takeIf { hasSpends },
+                                        MenuRow(R.drawable.ic_calendar, R.string.whole_period) { open(WHOLE_PERIOD_SHEET) },
+                                        MenuRow(R.drawable.ic_search, R.string.find_spends, R.string.find_spends_words) {
+                                            open(FIND_SPENDS_SHEET)
+                                        }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
+                                        MenuRow(R.drawable.ic_clock, R.string.past_budgets, R.string.past_budgets_words) {
+                                            open(PAST_BUDGETS_SHEET)
+                                        }.takeIf { pastBudgets.isNotEmpty() },
+                                    ),
+                                ),
+                                MenuGroup(
+                                    R.string.menu_this_budget,
+                                    listOfNotNull(
+                                        MenuRow(R.drawable.ic_directions, R.string.rest_label, caption = leftOverCaption) {
+                                            open(DEFAULT_RECALC_BUDGET_CHOOSER)
+                                        }.takeIf { !isTracking },
+                                        MenuRow(
+                                            R.drawable.ic_autorenew, R.string.repeat, R.string.repeat_words, repeatLabel(repeat),
+                                        ) { open(REPEAT_SHEET) }.takeIf { !isTracking },
+                                        MenuRow(
+                                            R.drawable.ic_calendar, R.string.days_sheet, R.string.days_sheet_words, money(kept.total()),
+                                        ) { open(DAYS_SHEET) },
+                                        MenuRow(R.drawable.ic_money, R.string.bank, R.string.bank_words) { open(BANK_SHEET) }
+                                            .takeIf { !isTracking },
+                                        MenuRow(
+                                            R.drawable.ic_currency, R.string.in_currency_label, caption = currencyCaption,
+                                        ) { open(CURRENCY_EDITOR) },
+                                        MenuRow(
+                                            R.drawable.ic_balance_wallet, R.string.budgets, R.string.budgets_words,
+                                            if (parked.isEmpty()) null else (parked.size + 1).toString(),
+                                        ) { open(BUDGETS_SHEET) },
+                                    ),
+                                ),
+                                MenuGroup(
+                                    R.string.menu_take_along,
+                                    listOf(
+                                        MenuRow(R.drawable.ic_file_download, R.string.export_to_csv, R.string.export_words) {
+                                            exportCSVLaunch()
+                                        },
+                                        MenuRow(R.drawable.ic_ai, R.string.ai, R.string.ai_words) { open(AI_SHEET) },
+                                    ),
+                                ),
+                            )
                         )
-                        AiRow(appViewModel)
 
                         CompositionLocalProvider(
                             LocalContentColor provides MaterialTheme.colorScheme.error
