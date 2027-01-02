@@ -91,6 +91,8 @@ import com.danilkinkin.buckwheat.swap.SwapSheet
 import com.danilkinkin.buckwheat.wallet.*
 import com.danilkinkin.buckwheat.whatif.WHAT_IF_SHEET
 import com.danilkinkin.buckwheat.whatif.WhatIfSheet
+import com.danilkinkin.buckwheat.whatsnew.WHATS_NEW_SHEET
+import com.danilkinkin.buckwheat.whatsnew.WhatsNewSheet
 import com.danilkinkin.buckwheat.year.YEAR_SHEET
 import com.danilkinkin.buckwheat.year.YearSheet
 import kotlinx.coroutines.launch
@@ -360,6 +362,10 @@ fun BottomSheets(
         // Missing when Android restarts the app in the background
         @Suppress("UNCHECKED_CAST")
         SpendsIn(title.orEmpty(), (state.args[SPENDS_IN_SPENDS] as List<Transaction>?).orEmpty(), currency)
+    }
+
+    BottomSheetWrapper(name = WHATS_NEW_SHEET) {
+        WhatsNewSheet()
     }
 
     BottomSheetWrapper(

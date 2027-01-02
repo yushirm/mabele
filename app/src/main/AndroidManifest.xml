@@ -53,6 +53,18 @@
         </receiver>
 
         <receiver
+            android:name=".widget.square.SquareWidgetReceiver"
+            android:label="@string/app_widget_square_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/square_app_widget_provider" />
+        </receiver>
+
+        <receiver
             android:name=".widget.minimal.MinimalWidgetReceiver"
             android:label="@string/app_widget_minimal_name"
             android:exported="true">

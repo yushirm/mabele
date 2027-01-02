@@ -40,6 +40,7 @@ import com.danilkinkin.buckwheat.data.PathState
 import com.danilkinkin.buckwheat.widget.comingUp.ComingUpWidgetReceiver
 import com.danilkinkin.buckwheat.widget.extend.ExtendWidgetReceiver
 import com.danilkinkin.buckwheat.widget.minimal.MinimalWidgetReceiver
+import com.danilkinkin.buckwheat.widget.square.SquareWidgetReceiver
 
 const val SETTINGS_TRY_WIDGET_SHEET = "settings.tryWidget"
 
@@ -112,6 +113,18 @@ fun TryWidgetDialog() {
                         onClick = {
                             appWidgetManager.requestPinAppWidget(
                                 ComponentName(context, ExtendWidgetReceiver::class.java),
+                                null,
+                                null
+                            )
+                        },
+                    )
+
+                    WidgetRow(
+                        preview = painterResource(R.drawable.square_widget_preview),
+                        description = stringResource(R.string.app_widget_square_name),
+                        onClick = {
+                            appWidgetManager.requestPinAppWidget(
+                                ComponentName(context, SquareWidgetReceiver::class.java),
                                 null,
                                 null
                             )

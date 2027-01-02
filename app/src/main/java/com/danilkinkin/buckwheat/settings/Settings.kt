@@ -27,7 +27,6 @@ import com.danilkinkin.buckwheat.backup.AutoBackupRow
 import com.danilkinkin.buckwheat.backup.BackupRows
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
-import com.danilkinkin.buckwheat.base.TextRow
 import com.danilkinkin.buckwheat.calories.CaloriesRow
 import com.danilkinkin.buckwheat.data.AppViewModel
 import com.danilkinkin.buckwheat.data.PathState
@@ -40,6 +39,7 @@ import com.danilkinkin.buckwheat.reminder.RecapRow
 import com.danilkinkin.buckwheat.reminder.ReminderRow
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.wallet.ExportEverythingRow
+import com.danilkinkin.buckwheat.whatsnew.WHATS_NEW_SHEET
 
 const val SETTINGS_SHEET = "settings"
 
@@ -97,8 +97,10 @@ fun Settings(
                 ExportEverythingRow(activityResultRegistryOwner)
                 BackupRows(activityResultRegistryOwner)
                 AutoBackupRow(activityResultRegistryOwner)
-                TextRow(
+                ButtonRow(
                     text = stringResource(R.string.version, BuildConfig.VERSION_NAME),
+                    description = stringResource(R.string.whats_new),
+                    onClick = { appViewModel.openSheet(PathState(WHATS_NEW_SHEET)) },
                 )
                 About(Modifier.padding(start = 16.dp, end = 16.dp))
             }

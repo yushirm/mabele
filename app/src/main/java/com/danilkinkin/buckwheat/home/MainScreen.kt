@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.danilkinkin.buckwheat.LocalIsSideways
 import com.danilkinkin.buckwheat.LocalWindowInsets
 import com.danilkinkin.buckwheat.LocalWindowSize
 import com.danilkinkin.buckwheat.R
@@ -80,6 +81,7 @@ import com.danilkinkin.buckwheat.ui.isNightMode
 import com.danilkinkin.buckwheat.util.isLoaded
 import com.danilkinkin.buckwheat.util.observeLiveData
 import com.danilkinkin.buckwheat.util.setSystemStyle
+import com.danilkinkin.buckwheat.whatsnew.WhatsNewMessage
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -164,8 +166,15 @@ fun MainScreen(
     }
 
     AutoBackupWarning(appViewModel)
+    WhatsNewMessage(appViewModel, spendsViewModel)
     FillInSharedText()
     OpenShortcut()
+
+    if (LocalIsSideways.current) {
+        Sideways()
+        BottomSheets(activityResultRegistryOwner)
+        return
+    }
 
     BoxWithConstraints(
         modifier = Modifier
