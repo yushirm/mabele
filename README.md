@@ -16,9 +16,13 @@ It's a personal fork of [Buckwheat](https://github.com/danilkinkin/buckwheat) by
 
 ## Where it's at
 
-Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening, lock the app with your fingerprint and have it back itself up. Money for your bills can be set aside. Apart from that, the daily amount still works like Buckwheat 4.8.0. There's no release to download yet.
+Early days. It has its own name and icon, it keeps your past budgets, it shows top-ups, and you can log refunds and money coming in. You can also search your spends, see the budget day by day, get a reminder in the evening, lock the app with your fingerprint and have it back itself up. Money for your bills can be set aside. Apart from that, the daily amount still works like Buckwheat 4.8.0.
 
-If you'd like a budgeting app today, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
+## Get it
+
+[**Download the newest version**](https://github.com/yushirm/mabele/releases/latest/download/mabele.apk), open it on your phone and allow the install. It needs Android 10 or newer. [The releases page](https://github.com/yushirm/mabele/releases/latest) says what's new and how to check that you have the real one.
+
+It isn't in the Play Store, so your phone will ask if you're sure. If you'd like something more settled, please get [the original](https://github.com/danilkinkin/buckwheat#readme). It's good.
 
 ## What I'm changing
 

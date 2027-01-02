@@ -373,7 +373,6 @@ def keep_some_back():
     find("95 kept back now")
     tap(find("Undo"))
     find("100 kept back now")
-    back()
     shot("buffer")
     print("SCREEN buffer", texts())
     open_app()
