@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +35,7 @@ import com.danilkinkin.buckwheat.analytics.Bar
 import com.danilkinkin.buckwheat.analytics.BarsCard
 import com.danilkinkin.buckwheat.base.ButtonRow
 import com.danilkinkin.buckwheat.base.LocalBottomSheetScrollState
+import com.danilkinkin.buckwheat.base.TYPING_DIALOG
 import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.SpendsViewModel
 import com.danilkinkin.buckwheat.util.numberFormat
@@ -120,6 +122,8 @@ private fun GroupDialog(
     val all = (group?.tags.orEmpty() + tags.map { it.trim() }.filter { it.isNotEmpty() }).distinctBy { it.lowercase() }
 
     AlertDialog(
+        modifier = Modifier.imePadding(),
+        properties = TYPING_DIALOG,
         onDismissRequest = onClose,
         title = { Text(stringResource(if (group == null) R.string.groups_add else R.string.groups_change)) },
         text = {
