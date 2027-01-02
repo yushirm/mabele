@@ -520,6 +520,7 @@
   <string name="biggest_first">Biggest first</string>
   <string name="hide_amounts">Hide amounts outside the app</string>
   <string name="hide_amounts_description">On the widget and the tile. On Android 13 and up, in the list of recent apps too</string>
+  <string name="bill_is_goal">Put in a goal %1$s</string>
   <string name="save">Save</string>
   <string name="delete">Delete</string>
   <string name="adding_top_up">Top-up: %1$s</string>

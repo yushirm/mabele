@@ -466,6 +466,7 @@ def goals():
     # It's in the list of what's set aside, so it can go back from there
     wallet()
     scroll_and_tap("Bills and subscriptions")
+    find("Put in a goal")
     tap("Not this time")
     open_app()
     settled("185")
