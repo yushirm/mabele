@@ -48,9 +48,11 @@ import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
 import com.danilkinkin.buckwheat.analytics.PAST_BUDGETS_SHEET
 import com.danilkinkin.buckwheat.editor.dateTimeEdit.DatePickerDialog
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
+import com.danilkinkin.buckwheat.groups.GROUPS_SHEET
 import com.danilkinkin.buckwheat.history.BIN_SHEET
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
+import com.danilkinkin.buckwheat.payday.PAYDAY_SHEET
 import com.danilkinkin.buckwheat.payoff.PAY_OFF_SHEET
 import com.danilkinkin.buckwheat.shop.BASKET_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
@@ -381,6 +383,9 @@ fun Wallet(
                                 MenuGroup(
                                     R.string.menu_aside,
                                     listOf(
+                                        MenuRow(R.drawable.ic_money, R.string.payday, R.string.payday_words) {
+                                            open(PAYDAY_SHEET)
+                                        },
                                         MenuRow(
                                             R.drawable.ic_bill, R.string.bills, R.string.bills_words, money(setAside.total()),
                                         ) { open(BILLS_SHEET) },
@@ -401,6 +406,9 @@ fun Wallet(
                                         MenuRow(R.drawable.ic_search, R.string.find_spends, R.string.find_spends_words) {
                                             open(FIND_SPENDS_SHEET)
                                         }.takeIf { hasSpends || pastBudgets.isNotEmpty() },
+                                        MenuRow(R.drawable.ic_label, R.string.groups, R.string.groups_words) {
+                                            open(GROUPS_SHEET)
+                                        },
                                         MenuRow(R.drawable.ic_clock, R.string.lasts, R.string.lasts_words) {
                                             open(LASTS_SHEET)
                                         }.takeIf { hasSpends || pastBudgets.isNotEmpty() },

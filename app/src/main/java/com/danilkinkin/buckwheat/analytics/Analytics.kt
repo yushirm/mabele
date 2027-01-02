@@ -51,6 +51,8 @@ import com.danilkinkin.buckwheat.data.entities.withoutFullRefunds
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.analytics.categoriesChart.CategoriesChartCard
 import com.danilkinkin.buckwheat.data.isInWeekOf
+import com.danilkinkin.buckwheat.groups.GroupsCard
+import com.danilkinkin.buckwheat.groups.totalsOf
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DaysLeftCard
@@ -84,6 +86,7 @@ fun Analytics(
     val noSpendTarget by spendsViewModel.noSpendTarget.observeAsState()
     val weekLimits by spendsViewModel.weekLimits.observeAsState(TagLimits())
     val limits by spendsViewModel.tagLimits.observeAsState(TagLimits())
+    val groups by spendsViewModel.tagGroups.observeAsState(emptyList())
     val wholeBudget = spendsViewModel.budget.value!!
     val scrollState = rememberScrollState()
 
@@ -214,6 +217,11 @@ fun Analytics(
                                 Spacer(modifier = Modifier.height(16.dp))
                                 TagsNextToCard(R.string.tags_last_time, tagsNextTo, spendsViewModel.currency.value!!)
                             }
+                            val inGroups = remember(groups, spends) { totalsOf(groups, spends) }
+                            if (inGroups.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                GroupsCard(inGroups, spendsViewModel.currency.value!!)
+                            }
                             val partsOfDay = remember(spends, pastBudgets) {
                                 partsOfDay(
                                     spends + pastBudgets
@@ -299,6 +307,11 @@ fun Analytics(
                         activityResultRegistryOwner = activityResultRegistryOwner
                     )
 
+                    ButtonRow(
+                        icon = painterResource(R.drawable.ic_photo),
+                        text = stringResource(R.string.picture),
+                        onClick = { appViewModel.openSheet(PathState(SUMMARY_PICTURE_SHEET)) },
+                    )
                     ButtonRow(
                         icon = painterResource(R.drawable.ic_file_download),
                         text = stringResource(R.string.export_to_csv),

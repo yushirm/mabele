@@ -14,6 +14,8 @@ import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
 import com.danilkinkin.buckwheat.ai.CheckListSheet
 import com.danilkinkin.buckwheat.analytics.LASTS_SHEET
 import com.danilkinkin.buckwheat.analytics.LastsSheet
+import com.danilkinkin.buckwheat.analytics.SUMMARY_PICTURE_SHEET
+import com.danilkinkin.buckwheat.analytics.SummaryPictureSheet
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.analytics.WholePeriod
 import com.danilkinkin.buckwheat.bank.BANK_SHEET
@@ -49,6 +51,8 @@ import com.danilkinkin.buckwheat.analytics.VIEWER_HISTORY_SHEET
 import com.danilkinkin.buckwheat.analytics.ViewerHistory
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
 import com.danilkinkin.buckwheat.goals.GoalsSheet
+import com.danilkinkin.buckwheat.groups.GROUPS_SHEET
+import com.danilkinkin.buckwheat.groups.GroupsSheet
 import com.danilkinkin.buckwheat.history.BIN_SHEET
 import com.danilkinkin.buckwheat.history.BinSheet
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
@@ -59,6 +63,8 @@ import com.danilkinkin.buckwheat.onboarding.ON_BOARDING_SHEET
 import com.danilkinkin.buckwheat.onboarding.Onboarding
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
 import com.danilkinkin.buckwheat.owed.OwedSheet
+import com.danilkinkin.buckwheat.payday.PAYDAY_SHEET
+import com.danilkinkin.buckwheat.payday.PaydaySheet
 import com.danilkinkin.buckwheat.payoff.PAY_OFF_SHEET
 import com.danilkinkin.buckwheat.payoff.PayOffSheet
 import com.danilkinkin.buckwheat.quick.QUICK_SHEET
@@ -185,6 +191,19 @@ fun BottomSheets(
                 coroutineScope.launch { state.hide() }
             },
         )
+    }
+
+    // Opens from the summary
+    BottomSheetWrapper(name = SUMMARY_PICTURE_SHEET) {
+        SummaryPictureSheet(spendsViewModel)
+    }
+
+    BottomSheetWrapper(name = GROUPS_SHEET) {
+        GroupsSheet(spendsViewModel)
+    }
+
+    BottomSheetWrapper(name = PAYDAY_SHEET) {
+        PaydaySheet(spendsViewModel, appViewModel)
     }
 
     BottomSheetWrapper(name = FIND_SPENDS_SHEET) {

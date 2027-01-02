@@ -46,6 +46,10 @@ import com.danilkinkin.buckwheat.goals.GoalProgress
 import com.danilkinkin.buckwheat.goals.progressOf
 import com.danilkinkin.buckwheat.goals.readGoals
 import com.danilkinkin.buckwheat.goals.writeGoals
+import com.danilkinkin.buckwheat.groups.TagGroup
+import com.danilkinkin.buckwheat.groups.readGroups
+import com.danilkinkin.buckwheat.groups.renamed
+import com.danilkinkin.buckwheat.groups.writeGroups
 import com.danilkinkin.buckwheat.history.Binned
 import com.danilkinkin.buckwheat.history.readBin
 import com.danilkinkin.buckwheat.history.stillThere
@@ -133,6 +137,9 @@ val shoppingListStoreKey = stringPreferencesKey("shoppingList")
 /** What things cost last time, as JSON. Missing until something with a name is paid for. */
 val pricesStoreKey = stringPreferencesKey("prices")
 
+/** See [com.danilkinkin.buckwheat.groups.TagGroup], as JSON. Missing when there are none. */
+val tagGroupsStoreKey = stringPreferencesKey("tagGroups")
+
 /** Limits per tag for a week, like [tagLimitsStoreKey]. */
 val weekLimitsStoreKey = stringPreferencesKey("weekLimits")
 
@@ -179,6 +186,7 @@ data class RenamedTag(
     val shopTags: String?,
     val favourites: String?,
     val weekLimits: TagLimits = TagLimits(),
+    val groups: String? = null,
 )
 
 class SpendsRepository @Inject constructor(
@@ -248,6 +256,9 @@ class SpendsRepository @Inject constructor(
                 writeFavourites(readFavourites(text).map { it.copy(comment = renamed(it.comment)) })
             },
             weekLimits = changeTagLimits(weekLimitsStoreKey) { it.renamed(from, to) },
+            groups = changeText(tagGroupsStoreKey) { text ->
+                writeGroups(readGroups(text).renamed(from, to))
+            },
         )
     }
 
@@ -257,6 +268,13 @@ class SpendsRepository @Inject constructor(
         changeTagLimits(weekLimitsStoreKey) { renamed.weekLimits }
         changeText(shopTagsStoreKey) { renamed.shopTags }
         changeText(favouritesStoreKey) { renamed.favourites }
+        changeText(tagGroupsStoreKey) { renamed.groups }
+    }
+
+    fun getTagGroups() = context.budgetDataStore.data.map { readGroups(it[tagGroupsStoreKey]) }
+
+    suspend fun changeTagGroups(change: (List<TagGroup>) -> List<TagGroup>) {
+        changeText(tagGroupsStoreKey) { writeGroups(change(readGroups(it))) }
     }
 
     fun getTagLimits() = context.budgetDataStore.data.map { TagLimits.read(it[tagLimitsStoreKey]) }
@@ -769,6 +787,17 @@ class SpendsRepository @Inject constructor(
         startBudget(newBudget, newFinishDate, if (isEarlier) start!!.toDate() else now)
         if (isEarlier) setDailyBudget(whatBudgetForDay())
         updateRepeatDates(oldFinishDate)
+    }
+
+    /**
+     * Starts a budget the way it was planned. The bills set themselves aside, like for any new budget, and
+     * the [buffer] is what every budget keeps back from now on.
+     */
+    suspend fun startPayday(amount: BigDecimal, lastDay: Date, buffer: BigDecimal?, goals: List<Pair<Goal, BigDecimal>>) {
+        // First, so the new budget starts with it
+        changeText(bufferStoreKey) { buffer?.toPlainString() }
+        setBudget(amount, lastDay)
+        goals.forEach { (goal, forGoal) -> putInGoal(goal, forGoal) }
     }
 
     // More than one budget

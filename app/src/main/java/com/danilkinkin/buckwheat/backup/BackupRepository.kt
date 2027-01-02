@@ -48,11 +48,13 @@ import com.danilkinkin.buckwheat.di.shoppingListStoreKey
 import com.danilkinkin.buckwheat.di.spentFromDailyBudgetStoreKey
 import com.danilkinkin.buckwheat.di.spentStoreKey
 import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
+import com.danilkinkin.buckwheat.di.tagGroupsStoreKey
 import com.danilkinkin.buckwheat.di.tagLimitsStoreKey
 import com.danilkinkin.buckwheat.di.weekLimitsStoreKey
 import com.danilkinkin.buckwheat.di.weekendShareStoreKey
 import com.danilkinkin.buckwheat.di.wishesStoreKey
 import com.danilkinkin.buckwheat.goals.readGoals
+import com.danilkinkin.buckwheat.groups.readGroups
 import com.danilkinkin.buckwheat.history.readBin
 import com.danilkinkin.buckwheat.owed.readDebts
 import com.danilkinkin.buckwheat.quick.readFavourites
@@ -81,7 +83,7 @@ private val MONEY_KEYS =
 private val TEXT_KEYS =
     listOf(currencyStoreKey, restedBudgetDistributionMethodStoreKey, repeatStoreKey, tagLimitsStoreKey, wishesStoreKey, billsStoreKey, goalsStoreKey, debtsStoreKey,
         shopTagsStoreKey, favouritesStoreKey, weekendShareStoreKey, bufferStoreKey, noSpendTargetStoreKey, bankAccountStoreKey,
-        parkedStoreKey, budgetNameStoreKey, shoppingListStoreKey, pricesStoreKey, weekLimitsStoreKey, binStoreKey)
+        parkedStoreKey, budgetNameStoreKey, shoppingListStoreKey, pricesStoreKey, weekLimitsStoreKey, binStoreKey, tagGroupsStoreKey)
 private val DATE_KEYS =
     listOf(lastChangeDailyBudgetDateStoreKey, startPeriodDateStoreKey, finishPeriodDateStoreKey)
 private val OPTIONAL_DATE_KEYS = listOf(finishPeriodActualDateStoreKey)
@@ -298,6 +300,7 @@ class BackupRepository @Inject constructor(
         readThings(budget[shoppingListStoreKey] as String?)
         readBin(budget[binStoreKey] as String?)
         readPrices(budget[pricesStoreKey] as String?)
+        readGroups(budget[tagGroupsStoreKey] as String?)
         readWishes(budget[wishesStoreKey] as String?)
         readBills(budget[billsStoreKey] as String?)
         readGoals(budget[goalsStoreKey] as String?)

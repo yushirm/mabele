@@ -38,6 +38,7 @@ import com.danilkinkin.buckwheat.ai.AiViewModel
 import com.danilkinkin.buckwheat.ai.CHECK_LIST_SHEET
 import com.danilkinkin.buckwheat.ai.ListProblem
 import com.danilkinkin.buckwheat.analytics.ANALYTICS_SHEET
+import com.danilkinkin.buckwheat.analytics.SUMMARY_PICTURE_SHEET
 import com.danilkinkin.buckwheat.analytics.WHOLE_PERIOD_SHEET
 import com.danilkinkin.buckwheat.await
 import com.danilkinkin.buckwheat.backup.AutoBackup
@@ -71,10 +72,14 @@ import com.danilkinkin.buckwheat.di.startPeriodDateStoreKey
 import com.danilkinkin.buckwheat.editor.EditorViewModel
 import com.danilkinkin.buckwheat.finishSaving
 import com.danilkinkin.buckwheat.goals.GOALS_SHEET
+import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.groups.GROUPS_SHEET
+import com.danilkinkin.buckwheat.groups.TagGroup
 import com.danilkinkin.buckwheat.history.FIND_SPENDS_SHEET
 import com.danilkinkin.buckwheat.lock.AppLock
 import com.danilkinkin.buckwheat.lock.LockViewModel
 import com.danilkinkin.buckwheat.owed.OWED_SHEET
+import com.danilkinkin.buckwheat.payday.PAYDAY_SHEET
 import com.danilkinkin.buckwheat.quick.QUICK_SHEET
 import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.reminder.Reminder
@@ -85,6 +90,7 @@ import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.shop.CHEAPER_SHEET
 import com.danilkinkin.buckwheat.ui.BuckwheatTheme
 import com.danilkinkin.buckwheat.util.toDate
+import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.wallet.DAYS_SHEET
 import com.danilkinkin.buckwheat.wallet.REPEAT_SHEET
 import com.danilkinkin.buckwheat.wallet.WALLET_SHEET
@@ -231,6 +237,68 @@ class SheetsTest {
         compose.onNodeWithText("Day by day").assertIsDisplayed()
         compose.onAllNodesWithText("R90 of R100").onFirst().assertIsDisplayed()
         compose.onNodeWithText("Today").assertIsDisplayed()
+    }
+
+    @Test
+    fun paydayPlan() {
+        runBlocking { repository.changeGoals { it + Goal("Laptop", BigDecimal(900)) } }
+        show(PAYDAY_SHEET)
+        val fields = compose.onAllNodes(hasSetTextAction())
+
+        fields[0].performTextReplacement("900")
+        settle()
+        fields[1].performTextReplacement("100")
+        fields[2].performTextReplacement("1000")
+        settle()
+        // 900 - 100 - 1000
+        scrollTo("That's everything that came in, and R200 more").assertIsDisplayed()
+        scrollTo("Start this budget").assertIsNotEnabled()
+    }
+
+    @Test
+    fun startsFromThePaydayPlan() {
+        show(PAYDAY_SHEET)
+        compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("930")
+        settle()
+        scrollTo("R930 is for the days").assertIsDisplayed()
+
+        scrollTo("Start this budget").performClick()
+
+        settleUntil { spendsViewModel.budget.value?.compareTo(BigDecimal(930)) == 0 }
+        settleUntil { appViewModel.sheetStates.value!!.isEmpty() }
+        assertEquals(LocalDate.now(), spendsViewModel.startPeriodDate.await()!!.toLocalDate())
+    }
+
+    @Test
+    fun groupsOfTags() {
+        show(GROUPS_SHEET)
+        settleUntil { compose.onAllNodesWithText("Add a group").fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithText("Add a group").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).performTextReplacement("Food")
+        compose.onNodeWithText("Lunch").performClick()
+        settle()
+        compose.onNodeWithText("Save").performClick()
+
+        spendsViewModel.tagGroups.observeForever { }
+        settleUntil { spendsViewModel.tagGroups.value == listOf(TagGroup("Food", listOf("Lunch"))) }
+        compose.onNodeWithText("Food").assertIsDisplayed()
+    }
+
+    @Test
+    fun pictureOfTheSummary() {
+        show(SUMMARY_PICTURE_SHEET)
+
+        // 270 of 1000, and percents until someone asks for more
+        compose.onNodeWithText("27%").assertIsDisplayed()
+        compose.onNodeWithText("100%").assertIsDisplayed()
+        compose.onNodeWithText("R270").assertDoesNotExist()
+
+        compose.onNodeWithText("Show the amounts").performClick()
+        settle()
+        compose.onNodeWithText("spent of", substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("R270").assertCountEquals(2)
     }
 
     @Test

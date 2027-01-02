@@ -21,6 +21,7 @@ import com.danilkinkin.buckwheat.di.DatabaseModule
 import com.danilkinkin.buckwheat.di.FakeGetCurrentDateUseCase
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.groups.TagGroup
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.quick.ShopTag
 import com.danilkinkin.buckwheat.shop.BasketItem
@@ -166,6 +167,7 @@ class BackupTest {
         repository.setWeekendShare("1.5".toBigDecimal())
         repository.setBuffer(50.toBigDecimal())
         repository.setNoSpendTarget(8)
+        repository.changeTagGroups { it + TagGroup("Food", listOf("Lunch")) }
         repository.putInBin(listOf(Transaction(TransactionType.SPENT, 5.toBigDecimal(), clock.value, "Gone")))
         repository.setBankAccount(BankAccount(200.toBigDecimal(), withGoals = true))
         repository.changeShopTags { it + ShopTag("CHECKERS", "Groceries") }
@@ -180,7 +182,7 @@ class BackupTest {
 
         // All of them, so a new one can't be forgotten here
         // The bills are with the budget that waits
-        assertEquals(32, stored.size)
+        assertEquals(33, stored.size)
         assertEquals(stored, restored)
     }
 

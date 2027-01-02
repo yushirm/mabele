@@ -900,6 +900,43 @@ def analytics():
     shot("analytics2")
 
 @step
+def groups_and_a_picture():
+    open_app()
+    wallet()
+    scroll_and_tap("Tag groups")
+    tap("Add a group")
+    typed("Name of the group", "Drinks")
+    tap("Coffee", exact=True)
+    shot("group")
+    tap("Save", exact=True)
+    find("Drinks", exact=True)
+    open_app()
+    wallet()
+    scroll_and_tap("View analytics")
+    time.sleep(1.5)
+    scroll_to("Everything else", tries=16)
+    shot("groups")
+    print("SCREEN groups", texts())
+    find("Drinks", exact=True)
+    scroll_to("Share as a picture", tries=20)
+    tap("Share as a picture")
+    time.sleep(1.5)
+    find("of the budget spent")
+    shot("picture")
+    tap("Show the amounts")
+    find("spent of")
+    shot("picture_amounts")
+    print("SCREEN picture", texts())
+    tap("Share", exact=True)
+    time.sleep(3)
+    shot("picture_shared")
+    print("SCREEN picture shared", texts())
+    # The phone's own window, with the picture in it
+    assert not is_there("Show the amounts"), "Nothing opened to share it with"
+    assert not is_there("couldn't be made"), "No picture"
+    back()
+
+@step
 def repeat():
     open_app()
     wallet()
@@ -1381,6 +1418,27 @@ def just_track():
     shell("cmd statusbar expand-settings")
     find("spent today", timeout=30)
     shell("cmd statusbar collapse")
+
+@step
+def payday():
+    open_app()
+    tap("Spent today")
+    find("Make it a budget")
+    scroll_and_tap("Payday plan")
+    typed("What came in", "3100")
+    typed("Keep back for surprises", "100")
+    back()
+    # 3100 - 100
+    scroll_to("is for the days")
+    shot("payday")
+    print("SCREEN payday", texts())
+    find("3000 is for the days")
+    scroll_and_tap("Start this budget")
+    time.sleep(3)
+    # It's a real budget now, and what was tracked is in the past budgets
+    find("For today", exact=True)
+    shot("payday_started")
+    print("SCREEN payday started", texts())
 
 @step
 def start_over_and_restore():

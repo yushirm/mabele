@@ -79,6 +79,8 @@ Everything is in `app/src/main/java/com/danilkinkin/buckwheat/`.
 | `shop/` | The shopping basket, and which of two packs is cheaper. Only adds up, never saves a spend |
 | `bills/` | Bills and subscriptions: the list, and what a budget sets aside for them |
 | `budgets/` | More than one budget at a time, and going from one to another |
+| `payday/` | Dividing what came in, and starting a budget like that |
+| `groups/` | Tags that are added up together in the summary |
 | `payoff/` | Paying off a debt. Only works it out, and keeps nothing |
 | `calories/` | Counting calories: the pill, the list and the row in settings. Never touches money |
 | `lock/` | Asking for the phone's fingerprint or PIN before showing the app |

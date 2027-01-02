@@ -11,11 +11,8 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 **Agreed, third batch**
 
-- Payday plan: divide what came in over bills, goals, a buffer and every day.
-- Tag groups.
 - The day ends later, so a midnight snack counts for the evening before.
 - Two phones, one budget, by swapping a file.
-- A picture of the summary.
 
 **Agreed, fourth batch.**
 
@@ -36,6 +33,9 @@ Yushir approved all of these on 2 January 2027, also the ones that change the da
 
 ## Done
 
+- **Payday plan** (0.54.0). In the budget. Type what came in, and it takes off the bills, your goals and what you keep back, and says what's left for each day. Then it starts the budget like that.
+- **Tag groups** (0.54.0). Put lunch and groceries together in Food, and the summary adds them up. The tags stay as they are.
+- **The summary as a picture** (0.54.0). To send to someone. With percents only, unless you turn the amounts on.
 - **Recently deleted** (0.53.0). Deleted spends stay for 30 days, and go back into the budget they came from, also when that one is over.
 - **Backups with a password** (0.53.0). In Settings. Locks the ones you make and the automatic ones, so nobody else can read them. Without the password, nobody can.
 - **A limit for each week** (0.52.0). Next to the one for the whole budget, or instead of it. From Monday to Sunday, also when a new budget starts halfway.

@@ -15,6 +15,7 @@ import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.data.entities.UsualSpend
 import com.danilkinkin.buckwheat.di.SpendsRepository
 import com.danilkinkin.buckwheat.goals.Goal
+import com.danilkinkin.buckwheat.groups.TagGroup
 import com.danilkinkin.buckwheat.history.Binned
 import com.danilkinkin.buckwheat.owed.Debt
 import com.danilkinkin.buckwheat.quick.ShopTag
@@ -23,6 +24,7 @@ import com.danilkinkin.buckwheat.quick.with
 import com.danilkinkin.buckwheat.shop.BasketItem
 import com.danilkinkin.buckwheat.util.countDaysToToday
 import com.danilkinkin.buckwheat.util.isToday
+import com.danilkinkin.buckwheat.util.toDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -76,6 +78,7 @@ class SpendsViewModel @Inject constructor(
     val bankAccount = spendsRepository.getBankAccount().asLiveData()
     val noSpendTarget = spendsRepository.getNoSpendTarget().asLiveData()
     val favourites = spendsRepository.getFavourites().asLiveData()
+    val tagGroups = spendsRepository.getTagGroups().asLiveData()
     val shopTags = spendsRepository.getShopTags().asLiveData()
     val goals = spendsRepository.getGoals().asLiveData()
     val debts = spendsRepository.getDebts().asLiveData()
@@ -111,6 +114,14 @@ class SpendsViewModel @Inject constructor(
             requireSetBudget.value = false
             periodFinished.value = false
         }
+    }
+
+    fun startPayday(
+        amount: BigDecimal, lastDay: LocalDate, buffer: BigDecimal?, goals: List<Pair<Goal, BigDecimal>>, onDone: () -> Unit,
+    ) = switchBudget(onDone) { spendsRepository.startPayday(amount, lastDay.toDate(), buffer, goals) }
+
+    fun changeTagGroups(change: (List<TagGroup>) -> List<TagGroup>) {
+        viewModelScope.launch { spendsRepository.changeTagGroups(change) }
     }
 
     fun addBudget(name: String, amount: BigDecimal, lastDay: Date, onDone: () -> Unit) =
